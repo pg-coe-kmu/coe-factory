@@ -1,0 +1,175 @@
+{
+ "pruefart": "statisch",
+ "art": "Statische Prüfung des Generators v4.9.4, nicht ausgeführt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "gpt-4o-2024-08-06 (Plan); claude-opus-5-5, claude-sonnet-5-5 (Workflows)",
+ "ausfuehrung": "1063",
+ "lieferung": "kp-01/test-del-kp-01-2026-11-18-183750",
+ "ticket_set_sha": "92d2e5e4d3c8a67713c1867296ce7300482ffd75",
+ "kette_ok": true,
+ "testfaelle_datei": "kp-01-testfaelle.json",
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-1#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Zeitplan, Konfiguration, Offene Termine holen, Faellige Termine, Termin faellig?, Termin als erledigt markieren zugeordnet; Workflow klausurvorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-1#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Konfiguration, Aufruf datenabruf, Ergebnis gesamt zugeordnet; Workflow klausurvorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen EspoCRM abrufen, Grafana abrufen, NocoDB abrufen, Normalisieren, Protokoll Abruf zugeordnet; Workflow datenabruf ohne Prüffehler."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-2#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Normalisieren, Quelle ausgefallen?, Fehlerbenachrichtigung Geschaeftsfuehrung, Uebergabe textsynthese zugeordnet; Workflow datenabruf ohne Prüffehler."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-2#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen EspoCRM abrufen, Normalisieren zugeordnet; Workflow datenabruf ohne Prüffehler."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Normalisieren zugeordnet; Workflow datenabruf ohne Prüffehler."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Normalisieren zugeordnet; Workflow datenabruf ohne Prüffehler."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-7#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Normalisieren, Antwort bauen zugeordnet; Workflow datenabruf ohne Prüffehler."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-9#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Normalisieren, Uebergabe textsynthese, Antwort bauen, Protokoll Abruf zugeordnet; Workflow datenabruf ohne Prüffehler."
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-5#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Prompt bauen, Ollama Synthese, Claude Fallback, Draft bauen zugeordnet; Workflow textsynthese ohne Prüffehler."
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-5#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Ollama Synthese, Claude Fallback, Fehler melden, Benachrichtigung Geschaeftsfuehrung, Fehlerantwort zugeordnet; Workflow textsynthese ohne Prüffehler."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-8#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Draft bauen, Uebergabe draftablage, Aufruf draftablage zugeordnet; Workflow textsynthese ohne Prüffehler."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingabe pruefen, Draft in Nextcloud ablegen, Geschaeftsfuehrung benachrichtigen zugeordnet; Workflow draftablage ohne Prüffehler."
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-6#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingabe pruefen, Ergebnis abgelegt zugeordnet; Workflow draftablage ohne Prüffehler."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-7#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingabe pruefen, Benachrichtigung vorbereiten, Geschaeftsfuehrung benachrichtigen zugeordnet; Workflow draftablage ohne Prüffehler."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-1#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Format erkennen, Extraktion noetig, Ist Audio, Transkription Whisper, OCR PaddleOCR zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-1#2",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen KI Protokoll, Protokollentwurf bauen zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-2#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Text bereitstellen, Protokollentwurf bauen zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-2#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Protokoll in Nextcloud ablegen, Zugriff beschraenken zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen KI OKR, OKR aufbereiten, OKR ins Tooling eintragen zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-3#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen OKR ins Tooling eintragen zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-3#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen OKR-Datei in Nextcloud ablegen zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Protokoll in Nextcloud ablegen, OKR ins Tooling eintragen, Ergebnis zusammenfassen zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-4#2",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-5#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Transkription Whisper, Protokollentwurf bauen zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Protokollentwurf bauen, OKR aufbereiten zugeordnet; Workflow protokollverarbeitung ohne Prüffehler."
+  }
+ ]
+}

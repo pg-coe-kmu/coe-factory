@@ -1,0 +1,320 @@
+{
+  "name": "kp-01 · 4/5 Draft-Ablage und Freigabe",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -240
+      ],
+      "parameters": {
+        "content": "## kp-01 · 4/5 Draft-Ablage und Freigabe\nBC4 v4.9.4 · 2026-11-23 · Lieferung `del-kp-01-2026-11-18-183750`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Ablage des Drafts in Nextcloud Hub und Unterstützung des Freigabeprozesses.\n**Auslöser:** Aufruf durch „kp-01 · 3/5 Textsynthese Lagebild und Agenda“\n**Bekommt:** `klausurtermin`, `draft`\n**Gibt zurück:** `status`\n\n**Einrichten:**\n- Zugang **HTTP (httpBasicAuth)**: Draft in Nextcloud ablegen\n- Zugang **emailSend**: Geschaeftsfuehrung benachrichtigen\n- In „Konfiguration“ eintragen: `EINTRAGEN_NEXTCLOUD_URL`, `EINTRAGEN_NEXTCLOUD_BENUTZER`, `EINTRAGEN_NEXTCLOUD_ORDNER`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_GESCHAEFTSFUEHRUNG`\n- Settings → Error Workflow: „kp-01 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-01 · 3/5 Textsynthese Lagebild und Agenda“ gestartet\n\nStories: st-703c-a5c0-a016-79366fe7cea8-6, st-592d-60c5-c0cd-4eab59bdbf35-7",
+        "height": 502,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Aufruf durch Textsynthese",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6: Eingang klausurtermin, draft"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const e=$input.first().json;return [{json:{klausurtermin:e.klausurtermin==null?'':String(e.klausurtermin),draft:e.draft==null?'':String(e.draft),nextcloud_url:'EINTRAGEN_NEXTCLOUD_URL',nextcloud_benutzer:'EINTRAGEN_NEXTCLOUD_BENUTZER',nextcloud_ordner:'EINTRAGEN_NEXTCLOUD_ORDNER',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_EMPFAENGER_GESCHAEFTSFUEHRUNG'}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6: Eingang lesen und Konfiguration"
+    },
+    {
+      "id": "n3",
+      "name": "Eingabe pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const c=$input.first().json;const hinweis='Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';const ok=c.draft.trim().length>0;const t=c.klausurtermin.replace(/[^0-9A-Za-z-]/g,'_')||'ohne_termin';const dateiname='Klausur-Draft_'+t+'_ENTWURF_NICHT_FREIGEGEBEN.md';const kopf='STATUS: ENTWURF - NICHT FREIGEGEBEN. Dieses Dokument gilt erst nach Freigabe durch die Geschaeftsfuehrung als finales Klausurdokument.\\nKlausurtermin: '+c.klausurtermin+'\\n\\n';const draft_entwurf=hinweis+'\\n\\n'+kopf+c.draft;return [{json:{...c,gueltig:ok,dateiname,draft_entwurf,kuenstlich_erzeugt:true,freigabestatus:'nicht_freigegeben',ablage_url:c.nextcloud_url.replace(/\\/$/,'')+'/remote.php/dav/files/'+encodeURIComponent(c.nextcloud_benutzer)+'/'+c.nextcloud_ordner.split('/').filter(Boolean).map(encodeURIComponent).join('/')+'/'+encodeURIComponent(dateiname)}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6: Draft mit KI-Hinweis und Status ENTWURF versehen"
+    },
+    {
+      "id": "n4",
+      "name": "Draft vorhanden",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.gueltig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6: leerer Draft wird nicht abgelegt"
+    },
+    {
+      "id": "n5",
+      "name": "Draft in Nextcloud ablegen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        -100
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json.ablage_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/markdown",
+        "body": "={{ $json.draft_entwurf }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6#1: WebDAV-Upload in Freigabeordner"
+    },
+    {
+      "id": "n6",
+      "name": "Benachrichtigung vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        -150
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Eingabe pruefen').first().json;const text='Hinweis: Die bereitgestellten Inhalte wurden durch ein KI-System erzeugt (Art. 50 Abs. 1 AI-Act).\\n\\nDer Draft fuer die Klausur am '+d.klausurtermin+' liegt zur Pruefung und Freigabe in Nextcloud: '+d.nextcloud_ordner+'/'+d.dateiname+'\\n\\nDer Draft ist ein ENTWURF und gilt erst nach Ihrer Freigabe als finales Klausurdokument. Ohne Freigabe vor Klausurbeginn ist er nicht final.';return [{json:{...d,mail_text:text}}];"
+      },
+      "notes": "st-592d-60c5-c0cd-4eab59bdbf35-7#1: KI-Hinweis an Geschaeftsfuehrung"
+    },
+    {
+      "id": "n7",
+      "name": "Geschaeftsfuehrung benachrichtigen",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1500,
+        -150
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "={{ 'KI-generierter Klausur-Draft zur Freigabe: ' + $json.klausurtermin }}",
+        "emailFormat": "text",
+        "text": "={{ $json.mail_text }}",
+        "options": {}
+      },
+      "notes": "st-592d-60c5-c0cd-4eab59bdbf35-7#1, st-703c-a5c0-a016-79366fe7cea8-6#1: Freigabe anstossen"
+    },
+    {
+      "id": "n8",
+      "name": "Ergebnis abgelegt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        -200
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Eingabe pruefen').first().json;return [{json:{status:'abgelegt_wartet_auf_freigabe',freigabestatus:'nicht_freigegeben',final:false,datei:d.nextcloud_ordner+'/'+d.dateiname,kuenstlich_erzeugt:true}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6#2: Draft nicht final bis Freigabe"
+    },
+    {
+      "id": "n9",
+      "name": "Ergebnis Benachrichtigung fehlgeschlagen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Eingabe pruefen').first().json;return [{json:{status:'abgelegt_benachrichtigung_fehlgeschlagen',freigabestatus:'nicht_freigegeben',final:false,datei:d.nextcloud_ordner+'/'+d.dateiname,fehler:String($json.error||'Mailversand fehlgeschlagen')}}];"
+      },
+      "notes": "st-592d-60c5-c0cd-4eab59bdbf35-7#1: Fehlerfall Versand"
+    },
+    {
+      "id": "n10",
+      "name": "Ergebnis Ablage fehlgeschlagen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        50
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{status:'technischer_fehler',final:false,fehler:String($json.error||'Upload nach Nextcloud fehlgeschlagen')}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6#1: Fehlerfall Ablage"
+    },
+    {
+      "id": "n11",
+      "name": "Ergebnis Eingabefehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        150
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{status:'eingabefehler',final:false,hinweis:'Kein Draft uebergeben, nichts abgelegt.'}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-6: leerer Draft"
+    }
+  ],
+  "connections": {
+    "Aufruf durch Textsynthese": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Eingabe pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe pruefen": {
+      "main": [
+        [
+          {
+            "node": "Draft vorhanden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft vorhanden": {
+      "main": [
+        [
+          {
+            "node": "Draft in Nextcloud ablegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis Eingabefehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft in Nextcloud ablegen": {
+      "main": [
+        [
+          {
+            "node": "Benachrichtigung vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis Ablage fehlgeschlagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benachrichtigung vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Geschaeftsfuehrung benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geschaeftsfuehrung benachrichtigen": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis abgelegt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis Benachrichtigung fehlgeschlagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

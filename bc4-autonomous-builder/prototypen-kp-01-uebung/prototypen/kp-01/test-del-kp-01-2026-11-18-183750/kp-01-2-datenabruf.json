@@ -1,0 +1,477 @@
+{
+  "name": "kp-01 · 2/5 Datenabruf und Normalisierung",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        110
+      ],
+      "parameters": {
+        "content": "## kp-01 · 2/5 Datenabruf und Normalisierung\nBC4 v4.9.4 · 2026-11-23 · Lieferung `del-kp-01-2026-11-18-183750`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Daten aus EspoCRM, Grafana und NocoDB abrufen und normalisieren.\n**Auslöser:** Aufruf durch „kp-01 · 1/5 Klausurvorbereitung“\n**Bekommt:** `klausurtermin`\n**Ruft auf:** „kp-01 · 3/5 Textsynthese Lagebild und Agenda“ – wenn nach Datenabruf – mit `klausurtermin`, `daten.espo.name`, `daten.espo.email`, `daten.grafana.metric`, `daten.nocodb.record`\n**Gibt zurück:** `daten`, `status`, `message`\n**Tabelle:** kp01gen_workflow_log (nocodb, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (httpHeaderAuth)**: EspoCRM abrufen, Grafana abrufen, NocoDB abrufen, Protokoll Abruf, Protokoll Ende\n- Zugang **emailSend**: Fehlerbenachrichtigung Geschaeftsfuehrung\n- In „Konfiguration“ eintragen: `EINTRAGEN_ESPOCRM_URL`, `EINTRAGEN_GRAFANA_ABFRAGE_URL`, `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_KB`, `EINTRAGEN_NOCODB_TABELLE_KP01GEN_WORKFLOW_LOG`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_GESCHAEFTSFUEHRUNG`\n- In „Aufruf textsynthese“ den Workflow „kp-01 · 3/5 Textsynthese Lagebild und Agenda“ auswählen (From list)\n- Settings → Error Workflow: „kp-01 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-01 · 1/5 Klausurvorbereitung“ gestartet\n\nStories: st-703c-a5c0-a016-79366fe7cea8-2, st-703c-a5c0-a016-79366fe7cea8-3, st-703c-a5c0-a016-79366fe7cea8-4, st-703c-a5c0-a016-79366fe7cea8-7, st-703c-a5c0-a016-79366fe7cea8-9",
+        "height": 580,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Ausloeser",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Aufruf durch Klausurvorbereitung mit klausurtermin"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const klausurtermin = String($json.klausurtermin || '');\nreturn [{ json: { klausurtermin, abrufzeit: new Date().toISOString(), espocrm_url: 'EINTRAGEN_ESPOCRM_URL', grafana_abfrage_url: 'EINTRAGEN_GRAFANA_ABFRAGE_URL', nocodb_url: 'EINTRAGEN_NOCODB_URL', nocodb_tabelle_kb: 'EINTRAGEN_NOCODB_TABELLE_KB', nocodb_tabelle_log: 'EINTRAGEN_NOCODB_TABELLE_KP01GEN_WORKFLOW_LOG', absender: 'EINTRAGEN_ABSENDER', empfaenger: 'EINTRAGEN_EMPFAENGER_GESCHAEFTSFUEHRUNG' } }];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Eingang klausurtermin und Einstellungen"
+    },
+    {
+      "id": "n3",
+      "name": "EspoCRM abrufen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.espocrm_url }}/api/v1/Contact?maxSize=50&select=name,emailAddress",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Abruf EspoCRM nur Name und E-Mail"
+    },
+    {
+      "id": "n4",
+      "name": "Grafana abrufen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.grafana_abfrage_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Abruf Grafana-Metriken"
+    },
+    {
+      "id": "n5",
+      "name": "NocoDB abrufen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.nocodb_tabelle_kb }}/records?limit=100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2, st-703c-a5c0-a016-79366fe7cea8-4: Abruf KB-Input aus NocoDB"
+    },
+    {
+      "id": "n6",
+      "name": "Normalisieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const k = $('Konfiguration').first().json;\nconst lese = n => { const a = $(n).all().map(i => i.json).filter(j => j && Object.keys(j).length); return { fehler: a.length === 0 || a.some(j => j.error), a }; };\nconst e = lese('EspoCRM abrufen'), g = lese('Grafana abrufen'), d = lese('NocoDB abrufen');\nconst ausgefallen = [];\nif (e.fehler) ausgefallen.push('EspoCRM'); if (g.fehler) ausgefallen.push('Grafana'); if (d.fehler) ausgefallen.push('NocoDB');\nconst zeit = k.abrufzeit;\nconst zuordnung = {};\nlet name = 'unbekannt', email = 'unbekannt';\nif (!e.fehler) { const list = (e.a[0].list || []); const p = list[0] || {};\n if (p.name) { zuordnung['PERSON_1'] = String(p.name); name = 'PERSON_1'; }\n if (p.emailAddress) { zuordnung['KONTAKT_1'] = String(p.emailAddress); email = 'KONTAKT_1'; } }\nconst vorlaeufig = ausgefallen.length > 0;\nconst vermerk = q => `[Quelle: ${q}, Abrufzeitpunkt: ${zeit}${vorlaeufig ? ', LAGEBILD VORLAEUFIG - unvollstaendige Datenbasis (' + ausgefallen.join(', ') + ' nicht erreichbar)' : ''}] `;\nlet metric = g.fehler ? 'nicht erreichbar' : JSON.stringify(g.a.length === 1 ? g.a[0] : g.a).slice(0, 4000);\nlet record;\nif (d.fehler) record = 'KB-Abschnitt: AUSSTEHEND - NocoDB nicht erreichbar, manuelle Ergaenzung durch die Geschaeftsfuehrung erforderlich';\nelse { const list = d.a[0].list; const strukturiert = Array.isArray(list) && list.length > 0 && list.every(r => r && typeof r === 'object' && Object.values(r).some(v => v !== null && v !== ''));\n record = strukturiert ? JSON.stringify(list).slice(0, 4000) : 'KB-Abschnitt: AUSSTEHEND - KB-Input liegt nicht strukturiert vor, manuelle Ergaenzung durch die Geschaeftsfuehrung erforderlich'; }\nconst daten = { espo: { name: vermerk('EspoCRM') + name, email }, grafana: { metric: vermerk('Grafana') + metric }, nocodb: { record: vermerk('NocoDB') + record } };\nconst status = vorlaeufig ? 'teilweise' : 'erfolgreich';\nconst meldung = vorlaeufig ? `Datenquellen nicht erreichbar: ${ausgefallen.join(', ')}` : 'Abruf aus EspoCRM, Grafana und NocoDB erfolgreich';\nreturn [{ json: { klausurtermin: k.klausurtermin, daten, zuordnung, ausgefallen, vorlaeufig, status, meldung, abrufzeit: zeit } }];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2, st-703c-a5c0-a016-79366fe7cea8-3, st-703c-a5c0-a016-79366fe7cea8-4, st-703c-a5c0-a016-79366fe7cea8-7, st-703c-a5c0-a016-79366fe7cea8-9: Normalisierung, Minimierung, Pseudonymisierung, Vermerke"
+    },
+    {
+      "id": "n7",
+      "name": "Protokoll Abruf",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.nocodb_tabelle_log }}/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ zeitstempel: $json.abrufzeit, status: $json.status, meldung: 'Datenabruf: ' + $json.meldung + '; Pseudonymisiert: ' + Object.keys($json.zuordnung).join(',') }) }}",
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2, st-703c-a5c0-a016-79366fe7cea8-9: Workflow-Protokoll in kp01gen_workflow_log"
+    },
+    {
+      "id": "n8",
+      "name": "Quelle ausgefallen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Normalisieren').first().json.vorlaeufig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Pruefung auf nicht erreichbare Quelle"
+    },
+    {
+      "id": "n9",
+      "name": "Fehlerbenachrichtigung Geschaeftsfuehrung",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2000,
+        150
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "Klausurvorbereitung: Datenquelle nicht erreichbar",
+        "emailFormat": "text",
+        "text": "={{ 'Beim Datenabruf fuer die Klausur am ' + $('Normalisieren').first().json.klausurtermin + ' waren folgende Quellen nicht erreichbar: ' + $('Normalisieren').first().json.ausgefallen.join(', ') + '. Der Draft wird mit Hinweis als vorlaeufiges Lagebild erzeugt.' }}",
+        "options": {}
+      },
+      "onError": "continueRegularOutput",
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Fehlerbenachrichtigung an Geschaeftsfuehrung"
+    },
+    {
+      "id": "n10",
+      "name": "Uebergabe textsynthese",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const n = $('Normalisieren').first().json;\nreturn [{ json: { klausurtermin: n.klausurtermin, daten: n.daten } }];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2, st-703c-a5c0-a016-79366fe7cea8-9: Uebergabe nur pseudonymisierter Daten"
+    },
+    {
+      "id": "n11",
+      "name": "Aufruf textsynthese",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2500,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "EINTRAGEN_WORKFLOW_ID_TEXTSYNTHESE"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Aufruf Textsynthese Lagebild und Agenda"
+    },
+    {
+      "id": "n12",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const n = $('Normalisieren').first().json;\nlet t = typeof $json.draft === 'string' ? $json.draft : JSON.stringify($json.draft ?? '');\nfor (const [kenn, wert] of Object.entries(n.zuordnung)) t = t.split(kenn).join(wert);\nconst out = { ...$json };\nif (out.daten === undefined) out.daten = n.daten;\nif (out.status === undefined) out.status = n.status;\nif (out.message === undefined) out.message = n.meldung;\nout.draft_aufgeloest = t;\nout.ki_hinweis = n.vorlaeufig ? 'Lagebild vorlaeufig: ' + n.meldung : 'Datenbasis vollstaendig';\nreturn [{ json: out }];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-9, st-703c-a5c0-a016-79366fe7cea8-7: Rueckweg vollstaendig, Kennungen nach LLM wieder aufloesen"
+    },
+    {
+      "id": "n13",
+      "name": "Fehler Aufruf",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const n = $('Normalisieren').first().json;\nreturn [{ json: { daten: n.daten, status: 'technischer_fehler', message: 'Textsynthese konnte nicht aufgerufen werden: ' + String(($json.error && $json.error.message) || $json.error || 'unbekannt') } }];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Fehlerzweig mit status und message"
+    },
+    {
+      "id": "n14",
+      "name": "Protokoll Ende",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3000,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.nocodb_tabelle_log }}/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ zeitstempel: new Date().toISOString(), status: String($json.status), meldung: 'Datenabruf abgeschlossen: ' + String($json.message) }) }}",
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Abschlussprotokoll"
+    },
+    {
+      "id": "n15",
+      "name": "Ausgabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "let a;\ntry { a = $('Antwort bauen').first().json; } catch (e) { a = null; }\nif (!a) a = $('Fehler Aufruf').first().json;\nreturn [{ json: a }];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-2: Rueckgabe daten, status, message an Klausurvorbereitung"
+    }
+  ],
+  "connections": {
+    "Ausloeser": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "EspoCRM abrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EspoCRM abrufen": {
+      "main": [
+        [
+          {
+            "node": "Grafana abrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grafana abrufen": {
+      "main": [
+        [
+          {
+            "node": "NocoDB abrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NocoDB abrufen": {
+      "main": [
+        [
+          {
+            "node": "Normalisieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalisieren": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Abruf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Abruf": {
+      "main": [
+        [
+          {
+            "node": "Quelle ausgefallen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quelle ausgefallen?": {
+      "main": [
+        [
+          {
+            "node": "Fehlerbenachrichtigung Geschaeftsfuehrung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Uebergabe textsynthese",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehlerbenachrichtigung Geschaeftsfuehrung": {
+      "main": [
+        [
+          {
+            "node": "Uebergabe textsynthese",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uebergabe textsynthese": {
+      "main": [
+        [
+          {
+            "node": "Aufruf textsynthese",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufruf textsynthese": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler Aufruf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort bauen": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Ende",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler Aufruf": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Ende",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Ende": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
