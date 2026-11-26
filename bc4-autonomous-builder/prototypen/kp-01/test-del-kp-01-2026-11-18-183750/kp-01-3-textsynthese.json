@@ -1,0 +1,499 @@
+{
+  "name": "kp-01 · 3/5 Textsynthese Lagebild und Agenda",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        60
+      ],
+      "parameters": {
+        "content": "## kp-01 · 3/5 Textsynthese Lagebild und Agenda\nBC4 v4.9.4 · 2026-11-23 · Lieferung `del-kp-01-2026-11-18-183750`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Generierung von Lagebild und Agenda-Entwurf durch LLM.\n**Auslöser:** Aufruf durch „kp-01 · 2/5 Datenabruf und Normalisierung“\n**Bekommt:** `klausurtermin`, `daten.espo.name`, `daten.espo.email`, `daten.grafana.metric`, `daten.nocodb.record`\n**Ruft auf:** „kp-01 · 4/5 Draft-Ablage und Freigabe“ – wenn nach Textsynthese – mit `klausurtermin`, `draft`\n**Gibt zurück:** `draft`, `status`, `message`\n\n**Einrichten:**\n- Zugang **lmChatAnthropic**: Claude Modell\n- Zugang **emailSend**: Benachrichtigung Geschaeftsfuehrung\n- In „Konfiguration“ eintragen: `EINTRAGEN_OLLAMA_URL`, `EINTRAGEN_OLLAMA_MODELL`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_GESCHAEFTSFUEHRUNG`\n- In „Aufruf draftablage“ den Workflow „kp-01 · 4/5 Draft-Ablage und Freigabe“ auswählen (From list)\n- Settings → Error Workflow: „kp-01 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-01 · 2/5 Datenabruf und Normalisierung“ gestartet\n\nStories: st-703c-a5c0-a016-79366fe7cea8-5, st-703c-a5c0-a016-79366fe7cea8-8",
+        "height": 554,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Ausloeser",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5: Aufruf durch Datenabruf"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const j=$json;\nconst g=(v)=>v===undefined||v===null?'':String(v);\nreturn [{json:{ollama_url:'EINTRAGEN_OLLAMA_URL',ollama_modell:'EINTRAGEN_OLLAMA_MODELL',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_EMPFAENGER_GESCHAEFTSFUEHRUNG',klausurtermin:g(j.klausurtermin),name:g(j.daten && j.daten.espo && j.daten.espo.name),email:g(j.daten && j.daten.espo && j.daten.espo.email),metric:g(j.daten && j.daten.grafana && j.daten.grafana.metric),record:g(j.daten && j.daten.nocodb && j.daten.nocodb.record)}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5: Eingang lesen und Einstellungen"
+    },
+    {
+      "id": "n3",
+      "name": "Prompt bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$json;\nconst esc=(s)=>s.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&');\nlet rec=c.record;\nif(c.email) rec=rec.replace(new RegExp(esc(c.email),'gi'),'[KONTAKT_EMAIL]');\nif(c.name) rec=rec.replace(new RegExp(esc(c.name),'gi'),'[KONTAKT_A]');\nrec=rec.replace(/[\\w.+-]+@[\\w-]+\\.[\\w.]+/g,'[EMAIL]');\nconst prompt='Du erstellst fuer die Geschaeftsfuehrung den Entwurf fuer eine Strategieklausur am '+c.klausurtermin+'.\\nGliedere genau in zwei Teile:\\n## Lagebild\\nNenne ALLE folgenden Metriken einzeln mit Wert und kurzer Bewertung.\\n## Agenda-Entwurf\\nNummerierte Liste der wesentlichen strategischen Themen mit Zeitbedarf.\\nPersonen sind pseudonymisiert; erfinde keine Namen.\\n\\nMetriken (Grafana):\\n'+(c.metric||'keine Angaben')+'\\n\\nKontakt (EspoCRM): [KONTAKT_A]\\n\\nDatensatz (NocoDB):\\n'+(rec||'keine Angaben');\nreturn [{json:{prompt,ollama_url:c.ollama_url,ollama_modell:c.ollama_modell}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5: Pseudonymisierter Prompt fuer Lagebild und Agenda"
+    },
+    {
+      "id": "n4",
+      "name": "Ollama Synthese",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.ollama_url }}/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model: $json.ollama_modell, prompt: $json.prompt, stream: false, options: {temperature: 0}}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5#1: Primaeres LLM Ollama"
+    },
+    {
+      "id": "n5",
+      "name": "Ollama pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const t=String($json.response||'').trim();\nreturn [{json:{llm_text:t,quelle:'ollama',ok:t.length>0,prompt:$('Prompt bauen').first().json.prompt}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5: Ollama-Antwort lesen"
+    },
+    {
+      "id": "n6",
+      "name": "Ollama Antwort vorhanden",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1250,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5#2: Sonst Fallback Claude"
+    },
+    {
+      "id": "n7",
+      "name": "Claude Fallback",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1500,
+        400
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt || $('Prompt bauen').first().json.prompt }}"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5#1: Fallback-LLM Claude"
+    },
+    {
+      "id": "n8",
+      "name": "Claude Modell",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5: Modell fuer Fallback"
+    },
+    {
+      "id": "n9",
+      "name": "Draft bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const c=$('Konfiguration').first().json;\nconst istOllama=$json.llm_text!==undefined;\nconst t=String(istOllama?$json.llm_text:($json.text||'')).trim();\nconst hinweis='Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';\nconst meta={ki_generiert:true,kuenstlich_erzeugt:true,standard:'AI-Act Art. 50 Abs. 2',modell:istOllama?('ollama:'+c.ollama_modell):'anthropic:claude-sonnet-5-5',erstellt_am:new Date().toISOString(),klausurtermin:c.klausurtermin};\nlet body=t;\nif(c.metric && !body.includes(c.metric)) body+='\\n\\n## Metriken (Rohdaten Grafana)\\n'+c.metric;\nconst draft=hinweis+'\\n<!-- ki-metadaten: '+JSON.stringify(meta)+' -->\\n---\\nki_generiert: true\\nkuenstlich_erzeugt: true\\nmodell: '+meta.modell+'\\nerstellt_am: '+meta.erstellt_am+'\\n---\\n\\n# Klausur '+c.klausurtermin+'\\n\\n'+body;\nreturn [{json:{klausurtermin:c.klausurtermin,draft,kuenstlich_erzeugt:true,ki_metadaten:meta}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5#1, st-703c-a5c0-a016-79366fe7cea8-8#1: Draft mit KI-Hinweis im Kopf und Metadaten"
+    },
+    {
+      "id": "n10",
+      "name": "Uebergabe draftablage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{klausurtermin:$json.klausurtermin,draft:$json.draft}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-8#1: Uebergabe an Draft-Ablage"
+    },
+    {
+      "id": "n11",
+      "name": "Aufruf draftablage",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2250,
+        200
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "EINTRAGEN_WORKFLOW_ID_DRAFTABLAGE"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-8#1: Ablage in Nextcloud, menschliche Freigabe (st-703c-a5c0-a016-79366fe7cea8-6)"
+    },
+    {
+      "id": "n12",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Draft bauen').first().json;\nconst r=$json;\nreturn [{json:{...r,draft:r.draft??d.draft,status:r.status??'unbekannt',message:r.message??'',kuenstlich_erzeugt:r.kuenstlich_erzeugt??true,ki_hinweis:'Draft KI-gekennzeichnet erzeugt und an Draft-Ablage uebergeben; Freigabe durch Geschaeftsfuehrung erforderlich.'}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5: Rueckgabe an Datenabruf"
+    },
+    {
+      "id": "n13",
+      "name": "Ablage Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Draft bauen').first().json;\nreturn [{json:{draft:d.draft,status:'fehler_ablage',message:'Draft erzeugt, Aufruf der Draft-Ablage fehlgeschlagen: '+String(($json.error&&$json.error.message)||$json.error||'unbekannt'),kuenstlich_erzeugt:true}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-8: Fehler bei Ablage melden"
+    },
+    {
+      "id": "n14",
+      "name": "Fehler melden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const c=$('Konfiguration').first().json;\nconst f=String(($json.error&&$json.error.message)||$json.error||'keine Antwort');\nreturn [{json:{betreff:'Klausur-Draft '+c.klausurtermin+': LLM nicht erreichbar',text:'Weder Ollama noch Claude API waren erreichbar. Der Draft fuer die Klausur am '+c.klausurtermin+' wurde NICHT erzeugt.\\nFehler: '+f+'\\nZeit: '+new Date().toISOString(),fehler:f}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5#2: Fehlermeldung aufbauen"
+    },
+    {
+      "id": "n15",
+      "name": "Benachrichtigung Geschaeftsfuehrung",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2000,
+        500
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "={{ $json.betreff }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {}
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5#2: Fehlerbenachrichtigung senden"
+    },
+    {
+      "id": "n16",
+      "name": "Fehlerantwort",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const f=$('Fehler melden').first().json;\nreturn [{json:{draft:'',status:'fehler_llm_nicht_erreichbar',message:'LLM nicht erreichbar, kein Draft erzeugt, Geschaeftsfuehrung benachrichtigt. '+f.fehler}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5#2: Rueckgabe ohne Draft"
+    },
+    {
+      "id": "n17",
+      "name": "Prompt fuer Fallback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        400
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{prompt:$('Prompt bauen').first().json.prompt}}];"
+      },
+      "notes": "st-703c-a5c0-a016-79366fe7cea8-5: Prompt fuer Claude als $json bereitstellen"
+    }
+  ],
+  "connections": {
+    "Ausloeser": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Prompt bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt bauen": {
+      "main": [
+        [
+          {
+            "node": "Ollama Synthese",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Synthese": {
+      "main": [
+        [
+          {
+            "node": "Ollama pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prompt fuer Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama pruefen": {
+      "main": [
+        [
+          {
+            "node": "Ollama Antwort vorhanden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Antwort vorhanden": {
+      "main": [
+        [
+          {
+            "node": "Draft bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prompt fuer Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt fuer Fallback": {
+      "main": [
+        [
+          {
+            "node": "Claude Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Modell": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Claude Fallback",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Fallback": {
+      "main": [
+        [
+          {
+            "node": "Draft bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft bauen": {
+      "main": [
+        [
+          {
+            "node": "Uebergabe draftablage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uebergabe draftablage": {
+      "main": [
+        [
+          {
+            "node": "Aufruf draftablage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufruf draftablage": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ablage Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler melden": {
+      "main": [
+        [
+          {
+            "node": "Benachrichtigung Geschaeftsfuehrung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benachrichtigung Geschaeftsfuehrung": {
+      "main": [
+        [
+          {
+            "node": "Fehlerantwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
