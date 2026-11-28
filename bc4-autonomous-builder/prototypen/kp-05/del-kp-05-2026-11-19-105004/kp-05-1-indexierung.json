@@ -1,0 +1,800 @@
+{
+  "name": "kp-05 · 1/2 Dokumentenindizierung",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        10
+      ],
+      "parameters": {
+        "content": "## kp-05 · 1/2 Dokumentenindizierung\nBC4 v4.9.4 · 2026-11-28 · Lieferung `del-kp-05-2026-11-19-105004`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Dokumente aus Nextcloud periodisch indizieren und in Qdrant speichern.\n**Auslöser:** Zeitplan (0 6 * * *)\n**Bekommt:** –\n**Gibt zurück:** `status`\n**Tabelle:** kp05gen_protokoll (Supabase, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (googleDriveOAuth2Api)**: Dateien der Quelle auflisten, Berechtigungen holen, Inhalt laden\n- Zugang **HTTP (supabaseApi)**: Indexstand holen, Dokument entfernen, Dokument im Index ersetzen, Protokoll schreiben\n- Zugang **HTTP (openAiApi)**: Embeddings berechnen\n- In „Konfiguration“ eintragen: `EINTRAGEN_DRIVE_ORDNER_IDS`, `EINTRAGEN_SUPABASE_URL`\n- Settings → Error Workflow: „kp-05 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-35ec-f2fb-68d5-6d6dddfa6fa7-1, st-35ec-f2fb-68d5-6d6dddfa6fa7-2, st-35ec-f2fb-68d5-6d6dddfa6fa7-6, st-35ec-f2fb-68d5-6d6dddfa6fa7-7",
+        "height": 554,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Zeitplan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1, st-35ec-f2fb-68d5-6d6dddfa6fa7-6: Lauf"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{ordner:'EINTRAGEN_DRIVE_ORDNER_IDS',supabase_url:'EINTRAGEN_SUPABASE_URL',embedding_modell:'text-embedding-3-small',standard_berechtigt:['*']}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-7: Ordner-IDs (kommagetrennt), Zugaenge"
+    },
+    {
+      "id": "n3",
+      "name": "Ordner aufteilen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$input.first().json;return String(c.ordner).split(',').map(o=>o.trim()).filter(Boolean).map(o=>({json:{ordner:o}}));"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-7: freigegebene Ordner"
+    },
+    {
+      "id": "n4",
+      "name": "Dateien der Quelle auflisten",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files?q='{{ $json.ordner }}'+in+parents+and+trashed=false&fields=files(id,name,mimeType,modifiedTime,md5Checksum,webViewLink)&pageSize=1000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Dateien aus Google Drive lesen"
+    },
+    {
+      "id": "n5",
+      "name": "Indexstand Anfrage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{body:{}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6: Body"
+    },
+    {
+      "id": "n6",
+      "name": "Indexstand holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        300
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/rpc/kp05gen_indexstand",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6: Stand lesen"
+    },
+    {
+      "id": "n7",
+      "name": "Indexstand vergleichen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const cfg=$('Konfiguration').first().json;\nconst liste=$('Dateien der Quelle auflisten').all().map(i=>i.json||{});\nconst lf=liste.some(f=>f.error)||liste.length===0;\nconst alle=[];for(const l of liste){if(Array.isArray(l.files))for(const f of l.files)alle.push(f);}\nconst dateien=alle.filter(f=>f.id&&f.mimeType!=='application/vnd.google-apps.folder');\nconst index={};for(const i of $input.all()){const j=i.json||{};if(j.dokument_id)index[j.dokument_id]=String(j.stand);}\nconst out=[];let unv=0;const g=new Set();\nfor(const f of dateien){const id=f.id;if(g.has(id))continue;g.add(id);const stand=String(f.md5Checksum||f.modifiedTime||'');if(index[id]!==undefined&&index[id]===stand){unv++;continue;}out.push({json:{aktion:'indexieren',dokument_id:id,name:f.name||id,pfad:f.name||id,stand,geaendert_am:f.modifiedTime||null,content_type:f.mimeType||'',quelle_url:f.webViewLink||('https://drive.google.com/file/d/'+id+'/view')}});}\nlet entf=0;if(!lf){for(const id of Object.keys(index)){if(!g.has(id)){entf++;out.push({json:{aktion:'entfernen',dokument_id:id}});}}}\nout.push({json:{aktion:'lauf',ordner:cfg.ordner,dateien_gesamt:dateien.length,unveraendert:unv,neu_oder_geaendert:out.filter(o=>o.json.aktion==='indexieren').length,zu_entfernen:entf,listen_fehler:lf}});\nreturn out;"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6, st-35ec-f2fb-68d5-6d6dddfa6fa7-7: Vergleich"
+    },
+    {
+      "id": "n8",
+      "name": "Zu indexieren?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.aktion }}",
+              "rightValue": "indexieren",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Indexzweig"
+    },
+    {
+      "id": "n9",
+      "name": "Zu entfernen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        600
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.aktion }}",
+              "rightValue": "entfernen",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-7: Entfernen"
+    },
+    {
+      "id": "n10",
+      "name": "Entfernen Anfrage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        550
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map(i=>({json:{dokument_id:i.json.dokument_id,body:{p_dokument_id:i.json.dokument_id}}}));"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-7: Body"
+    },
+    {
+      "id": "n11",
+      "name": "Dokument entfernen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2500,
+        550
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/rpc/kp05gen_entferne_dokument",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-7: aus Index loeschen"
+    },
+    {
+      "id": "n12",
+      "name": "Berechtigungen holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.dokument_id }}/permissions?fields=permissions(type,role,emailAddress,domain)",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2: Berechtigungen aus Drive lesen"
+    },
+    {
+      "id": "n13",
+      "name": "Berechtigungen auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((it,i)=>{const d={...$('Zu indexieren?').itemMatching(i).json};const r=it.json||{};\nconst p=Array.isArray(r.permissions)?r.permissions:[];\nif(r.error||!p.length){d.ausgeschlossen=true;d.status_dok='fehler_berechtigungen';d.berechtigt=[];return {json:d};}\nlet k=false;const b=new Set();\nfor(const s of p){if(s.type==='user'&&s.emailAddress)b.add(String(s.emailAddress).toLowerCase());else if(s.type==='anyone'||s.type==='domain')b.add('*');else k=true;}\nd.berechtigt=[...b];\nif(k||!b.size){d.ausgeschlossen=true;d.status_dok='ausgeschlossen_rechte';}else d.ausgeschlossen=false;\nreturn {json:d};});"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2, st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Rechte spiegeln"
+    },
+    {
+      "id": "n14",
+      "name": "Inhalt laden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2500,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.content_type.startsWith('application/vnd.google-apps.') ? 'https://www.googleapis.com/drive/v3/files/' + $json.dokument_id + '/export?mimeType=text/plain' : 'https://www.googleapis.com/drive/v3/files/' + $json.dokument_id + '?alt=media' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Inhalt aus Google Drive laden"
+    },
+    {
+      "id": "n15",
+      "name": "Text in Abschnitte zerlegen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const cfg=$('Konfiguration').first().json;\nreturn $input.all().map((it,i)=>{const d={...$('Berechtigungen auswerten').itemMatching(i).json};d.chunks=[];\nif(d.ausgeschlossen)return {json:d};\nif(it.json.error){d.status_dok='fehler_laden';return {json:d};}\nconst tt=/^text\\//.test(d.content_type)||d.content_type==='application/vnd.google-apps.document'||/\\.(txt|md|markdown|csv)$/i.test(d.name);\nconst text=typeof it.json.data==='string'?it.json.data:'';\nif(!tt||!text.trim()){d.status_dok='leer';return {json:d};}\nconst teile=[];let ab='Einleitung',buf=[];\nfor(const z of text.split(/\\r?\\n/)){const m=z.match(/^#{1,6}\\s+(.*)/);if(m){if(buf.join('\\n').trim())teile.push({ab,t:buf.join('\\n')});ab=m[1].trim();buf=[];}else buf.push(z);}\nif(buf.join('\\n').trim())teile.push({ab,t:buf.join('\\n')});\nfor(const p of teile){let s=0;while(s<p.t.length){const st=p.t.slice(s,s+1200).trim();if(st)d.chunks.push({chunk_id:d.dokument_id+'::'+d.chunks.length,titel:d.name,abschnitt:p.ab+' ('+d.pfad+', geaendert '+(d.geaendert_am||'unbekannt')+')',inhalt:st});if(s+1200>=p.t.length)break;s+=1050;}}\nif(!d.chunks.length){d.status_dok='leer';return {json:d};}\nd.status_dok='zerlegt';d.body={model:cfg.embedding_modell,input:d.chunks.map(c=>c.titel+'\\n'+c.inhalt)};\nreturn {json:d};});"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Chunks bilden"
+    },
+    {
+      "id": "n16",
+      "name": "Chunks vorhanden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.chunks.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: leere nicht indexieren"
+    },
+    {
+      "id": "n17",
+      "name": "Embeddings berechnen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3250,
+        100
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Vektoren"
+    },
+    {
+      "id": "n18",
+      "name": "Embedding ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3500,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ Array.isArray($json.data) && $json.data.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6: alten Index schuetzen"
+    },
+    {
+      "id": "n19",
+      "name": "Dokument-Anfrage bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3750,
+        50
+      ],
+      "parameters": {
+        "jsCode": "return $input.all().map((it,i)=>{const d=$('Chunks vorhanden?').itemMatching(i).json;const e=it.json.data;const ch=d.chunks.map((c,k)=>({...c,embedding:(e[k]||{}).embedding||[]}));return {json:{dokument_id:d.dokument_id,body:{p_dokument:{dokument_id:d.dokument_id,name:d.name,quelle_url:d.quelle_url,stand:d.stand,berechtigt:d.berechtigt},p_chunks:ch}}};});"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1, st-35ec-f2fb-68d5-6d6dddfa6fa7-2: Body"
+    },
+    {
+      "id": "n20",
+      "name": "Dokument im Index ersetzen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4000,
+        50
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/rpc/kp05gen_ersetze_dokument",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6, st-35ec-f2fb-68d5-6d6dddfa6fa7-1: ersetzen"
+    },
+    {
+      "id": "n21",
+      "name": "Zweige zusammenfuehren",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4250,
+        400
+      ],
+      "parameters": {
+        "numberInputs": 5
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Ergebnisse"
+    },
+    {
+      "id": "n22",
+      "name": "Laufprotokoll bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4500,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const lauf=$('Indexstand vergleichen').all().map(i=>i.json).find(j=>j.aktion==='lauf')||{};\nlet docs=[];try{docs=$('Text in Abschnitte zerlegen').all().map(i=>({dokument:i.json.dokument_id,status:i.json.status_dok,chunks:(i.json.chunks||[]).length}));}catch(e){}\nlet g=0;try{g=$('Dokument-Anfrage bauen').all().length;}catch(e){}\nlet en=0;try{en=$('Entfernen Anfrage').all().length;}catch(e){}\nconst fehler=$input.all().filter(i=>i.json&&i.json.error).length;\nconst status=(fehler||lauf.listen_fehler)?'indexlauf_fehler':'indexlauf_ok';\nreturn [{json:{status,body:{art:'indexlauf',status,nutzer:null,frage:null,details:{zeitstempel:new Date().toISOString(),ordner:lauf.ordner,dateien_gesamt:lauf.dateien_gesamt||0,unveraendert:lauf.unveraendert||0,neu_oder_geaendert:lauf.neu_oder_geaendert||0,indexiert:g,entfernt:en,fehler,listen_fehler:!!lauf.listen_fehler,dokumente:docs}}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Protokoll"
+    },
+    {
+      "id": "n23",
+      "name": "Protokoll schreiben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4750,
+        400
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/kp05gen_protokoll",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: schreiben"
+    },
+    {
+      "id": "n24",
+      "name": "Ausgabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5000,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Laufprotokoll bauen').first().json;const r=$input.first().json||{};return [{json:{status:p.status,protokoll_geschrieben:!r.error,details:p.body.details}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1: Status"
+    }
+  ],
+  "connections": {
+    "Zeitplan": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Ordner aufteilen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ordner aufteilen": {
+      "main": [
+        [
+          {
+            "node": "Dateien der Quelle auflisten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dateien der Quelle auflisten": {
+      "main": [
+        [
+          {
+            "node": "Indexstand Anfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indexstand Anfrage": {
+      "main": [
+        [
+          {
+            "node": "Indexstand holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indexstand holen": {
+      "main": [
+        [
+          {
+            "node": "Indexstand vergleichen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indexstand vergleichen": {
+      "main": [
+        [
+          {
+            "node": "Zu indexieren?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zu indexieren?": {
+      "main": [
+        [
+          {
+            "node": "Berechtigungen holen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Zu entfernen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zu entfernen?": {
+      "main": [
+        [
+          {
+            "node": "Entfernen Anfrage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Zweige zusammenfuehren",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Entfernen Anfrage": {
+      "main": [
+        [
+          {
+            "node": "Dokument entfernen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokument entfernen": {
+      "main": [
+        [
+          {
+            "node": "Zweige zusammenfuehren",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Berechtigungen holen": {
+      "main": [
+        [
+          {
+            "node": "Berechtigungen auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Berechtigungen auswerten": {
+      "main": [
+        [
+          {
+            "node": "Inhalt laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inhalt laden": {
+      "main": [
+        [
+          {
+            "node": "Text in Abschnitte zerlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text in Abschnitte zerlegen": {
+      "main": [
+        [
+          {
+            "node": "Chunks vorhanden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunks vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Embeddings berechnen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Zweige zusammenfuehren",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Embeddings berechnen": {
+      "main": [
+        [
+          {
+            "node": "Embedding ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embedding ok?": {
+      "main": [
+        [
+          {
+            "node": "Dokument-Anfrage bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Zweige zusammenfuehren",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Dokument-Anfrage bauen": {
+      "main": [
+        [
+          {
+            "node": "Dokument im Index ersetzen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dokument im Index ersetzen": {
+      "main": [
+        [
+          {
+            "node": "Zweige zusammenfuehren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zweige zusammenfuehren": {
+      "main": [
+        [
+          {
+            "node": "Laufprotokoll bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Laufprotokoll bauen": {
+      "main": [
+        [
+          {
+            "node": "Protokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll schreiben": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

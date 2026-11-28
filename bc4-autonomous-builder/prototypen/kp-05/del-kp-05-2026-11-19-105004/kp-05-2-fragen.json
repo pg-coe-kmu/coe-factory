@@ -1,0 +1,750 @@
+{
+  "name": "kp-05 · 2/2 Fragebeantwortung",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        260
+      ],
+      "parameters": {
+        "content": "## kp-05 · 2/2 Fragebeantwortung\nBC4 v4.9.4 · 2026-11-28 · Lieferung `del-kp-05-2026-11-19-105004`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Fragen beantworten und Quellen angeben.\n**Auslöser:** Chat (Nachricht in chatInput)\n**Bekommt:** `frage`, `email`\n**Gibt zurück:** `antwort`, `status`, `message`\n**Tabelle:** kp05gen_protokoll (Supabase, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (supabaseApi)**: Protokoll Eingabefehler, Suche im Vektorspeicher, Protokoll keine Belege, Protokoll Antwort, Protokoll Fehler\n- Zugang **HTTP (openAiApi)**: Frage einbetten\n- Zugang **lmChatAnthropic**: Claude Modell\n- In „Konfiguration“ eintragen: `EINTRAGEN_NUTZER_EMAIL`, `EINTRAGEN_SUPABASE_URL`\n- Settings → Error Workflow: „kp-05 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-35ec-f2fb-68d5-6d6dddfa6fa7-1, st-35ec-f2fb-68d5-6d6dddfa6fa7-2, st-35ec-f2fb-68d5-6d6dddfa6fa7-3, st-35ec-f2fb-68d5-6d6dddfa6fa7-4, st-35ec-f2fb-68d5-6d6dddfa6fa7-5, st-35ec-f2fb-68d5-6d6dddfa6fa7-8, st-35ec-f2fb-68d5-6d6dddfa6fa7-9, st-35ec-f2fb-68d5-6d6dddfa6fa7-10, st-35ec-f2fb-68d5-6d6dddfa6fa7-11",
+        "height": 554,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Chat Eingang",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {},
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Chat"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const j=$json;const frage=String(j.chatInput||'').trim();let email=String(j.email||'EINTRAGEN_NUTZER_EMAIL').trim().toLowerCase();return [{json:{frage,email,supabase_url:'EINTRAGEN_SUPABASE_URL',embedding_modell:'text-embedding-3-small',ki_modell:'claude-sonnet-5-5',max_laenge:2000,min_aehnlichkeit:0.7,ki_hinweis:'Diese Antwort wurde von einem KI-System generiert.'}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Konfiguration, Felder frage, email"
+    },
+    {
+      "id": "n3",
+      "name": "Eingabe pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$json;const re=/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g;const map={};const pseudo=s=>s.replace(re,m=>{let h=2166136261;for(const ch of m.toLowerCase()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}const k='PERSON_'+h.toString(16);map[k]=m;return k;});const leer=!c.frage;const zulang=c.frage.length>c.max_laenge;const fp=pseudo(c.frage);return [{json:{...c,gueltig:!leer&&!zulang,fehlergrund:leer?'leer':(zulang?'zu_lang':''),frage_pseudo:fp,nutzer_kennung:c.email?pseudo(c.email):null,pseudonym_map:map,body:{model:c.embedding_modell,input:[fp]}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3, st-35ec-f2fb-68d5-6d6dddfa6fa7-11: Pruefung, Pseudonymisierung"
+    },
+    {
+      "id": "n4",
+      "name": "Eingabe gueltig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.gueltig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: verzweigen"
+    },
+    {
+      "id": "n5",
+      "name": "Eingabefehler melden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Eingabe pruefen').first().json;const msg=e.fehlergrund==='leer'?'Bitte geben Sie eine Frage ein.':'Ihre Frage ist zu lang (hoechstens '+e.max_laenge+' Zeichen).';return [{json:{antwort:e.ki_hinweis+'\\n\\n'+msg,status:'eingabefehler',message:'ungueltige Eingabe: '+msg,body:{art:'frage',status:'eingabefehler',nutzer:e.email||null,frage:e.frage.slice(0,e.max_laenge),details:{grund:e.fehlergrund,laenge:e.frage.length,zeitstempel:new Date().toISOString()}}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Zurueckweisen"
+    },
+    {
+      "id": "n6",
+      "name": "Protokoll Eingabefehler",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        600
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/kp05gen_protokoll",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Protokoll"
+    },
+    {
+      "id": "n7",
+      "name": "Ausgabe Eingabefehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const r=$('Eingabefehler melden').first().json;return [{json:{antwort:r.antwort,status:r.status,message:r.message,ki_generiert:false,output:r.antwort}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Ausgabe"
+    },
+    {
+      "id": "n8",
+      "name": "Frage einbetten",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/embeddings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Embedding"
+    },
+    {
+      "id": "n9",
+      "name": "Suche vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "jsCode": "const e=$('Eingabe pruefen').first().json;const v=$json.data&&$json.data[0]?$json.data[0].embedding:null;if(!v)throw new Error('Kein Embedding erhalten');return [{json:{body:{anfrage_embedding:JSON.stringify(v),anzahl:6,nutzer:e.email||null}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2: Suche mit Person"
+    },
+    {
+      "id": "n10",
+      "name": "Suche im Vektorspeicher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/rpc/kp05gen_suche",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2: berechtigte Dokumente"
+    },
+    {
+      "id": "n11",
+      "name": "Treffer auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$('Konfiguration').first().json;const t=$input.all().map(i=>i.json).filter(j=>j&&j.chunk_id&&Number(j.aehnlichkeit||0)>=c.min_aehnlichkeit);return [{json:{treffer:t,treffer_anzahl:t.length}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Treffer filtern"
+    },
+    {
+      "id": "n12",
+      "name": "Treffer vorhanden",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.treffer_anzahl }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: ohne Belege keine KI"
+    },
+    {
+      "id": "n13",
+      "name": "Keine Belege melden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Eingabe pruefen').first().json;const a='Zu Ihrer Frage liegen keine hinreichend gesicherten Belege vor. Es konnte kein gesicherter Antwortvorschlag erzeugt werden.';return [{json:{antwort:e.ki_hinweis+'\\n\\n'+a,status:'keine_belege',message:'keine Antwort im Bestand',body:{art:'frage',status:'keine_belege',nutzer:e.email||null,frage:e.frage,details:{treffer:0,zeitstempel:new Date().toISOString()}}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Hinweis"
+    },
+    {
+      "id": "n14",
+      "name": "Protokoll keine Belege",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2500,
+        600
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/kp05gen_protokoll",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Protokoll"
+    },
+    {
+      "id": "n15",
+      "name": "Ausgabe keine Belege",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const r=$('Keine Belege melden').first().json;return [{json:{antwort:r.antwort,status:r.status,message:r.message,ki_generiert:false,output:r.antwort}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Ausgabe"
+    },
+    {
+      "id": "n16",
+      "name": "Prompt bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Eingabe pruefen').first().json;const t=$json.treffer;const q=t.map(x=>'[chunk_id: '+x.chunk_id+'] Dokument: '+x.titel+' | Abschnitt: '+(x.abschnitt||'')+' | Stand: '+(x.stand||'unbekannt')+'\\n'+x.inhalt).join('\\n\\n---\\n\\n');const prompt='Beantworte die Frage nur anhand der Quellen. Antworte nur mit JSON: {\"antwort\":\"...\",\"offene_teile\":[\"...\"],\"zitierte_ids\":[\"chunk_id\"],\"widersprueche\":[{\"beschreibung\":\"...\",\"chunk_ids\":[\"...\"]}]}. Nicht beantwortbare Teile in offene_teile. Widersprechen sich Quellen, alle in widersprueche. Woertliche Zitate nur exakt aus den Quellen in „...“. PERSON_-Kennungen unveraendert lassen.\\n\\nFrage: '+e.frage_pseudo+'\\n\\nQuellen:\\n'+q;return [{json:{prompt}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-11: Prompt mit pseudonymisierter Frage"
+    },
+    {
+      "id": "n17",
+      "name": "KI Antwort",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2500,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Antwortgenerierung"
+    },
+    {
+      "id": "n18",
+      "name": "Claude Modell",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2500,
+        500
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-5: Claude API"
+    },
+    {
+      "id": "n19",
+      "name": "Antwort pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$('Konfiguration').first().json;const e=$('Eingabe pruefen').first().json;const t=$('Treffer auswerten').first().json.treffer;const by={};t.forEach(x=>by[String(x.chunk_id)]=x);const ts=new Date().toISOString();let r=null;try{const s=String($json.text||'');r=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));}catch(x){r=null;}\nif(!r||typeof r.antwort!=='string'){return [{json:{antwort:c.ki_hinweis+'\\n\\nTechnischer Fehler: Modellantwort nicht lesbar.',status:'technischer_fehler',message:'technischer Fehler',quellen:[],body:{art:'frage',status:'technischer_fehler',nutzer:e.email||null,frage:e.frage,details:{fehler:'KI-Antwort kein JSON',modell:c.ki_modell,zeitstempel:ts}}}}];}\nconst roh=(r.zitierte_ids||[]).map(String);const ids=[...new Set(roh.filter(i=>by[i]))];const ung=roh.filter(i=>!by[i]);const nb=[];let ant=r.antwort.replace(/„([^“]+)“/g,(m,z)=>{if(ids.some(i=>String(by[i].inhalt).includes(z)))return m;nb.push(z);return '[nicht belegtes Zitat entfernt]';});\nfor(const [k,v] of Object.entries(e.pseudonym_map||{}))ant=ant.split(k).join(v);\nconst wid=(r.widersprueche||[]).map(w=>({beschreibung:String(w.beschreibung||''),chunk_ids:(w.chunk_ids||[]).map(String).filter(i=>by[i])})).filter(w=>w.chunk_ids.length>0);const offen=(r.offene_teile||[]).filter(Boolean).map(String);\nconst status=ids.length===0&&wid.length===0?'keine_belege':wid.length?'widerspruch':(offen.length||nb.length)?'teilweise_beantwortet':'beantwortet';const alle=[...new Set([...ids,...wid.flatMap(w=>w.chunk_ids)])];const quellen=alle.map(i=>({chunk_id:i,dokument:by[i].titel,pfad:by[i].quelle_url,abschnitt:by[i].abschnitt||'',stand:by[i].stand||'unbekannt'}));\nlet x=c.ki_hinweis+'\\n\\n';if(status==='keine_belege'){x+='Zu Ihrer Frage liegen keine hinreichend gesicherten Belege vor. Es konnte kein gesicherter Antwortvorschlag erzeugt werden.';}else{if(status==='teilweise_beantwortet')x+='TEILANTWORT\\n';if(status==='widerspruch')x+='WIDERSPRUCH zwischen Quellen\\n';x+=ant;if(offen.length)x+='\\n\\nOffen (nicht beantwortbar): '+offen.join('; ');wid.forEach(w=>{x+='\\n\\nWiderspruch: '+w.beschreibung+' - Quellen: '+w.chunk_ids.map(i=>by[i].titel+' ('+(by[i].abschnitt||'')+')').join(', ');});x+='\\n\\nQuellen:\\n'+quellen.map((s,n)=>(n+1)+'. '+s.dokument+' | Pfad: '+s.pfad+' | Abschnitt: '+s.abschnitt+' | Stand: '+s.stand).join('\\n');}\nconst lab={beantwortet:'beantwortet',teilweise_beantwortet:'teilweise beantwortet',widerspruch:'Widerspruch',keine_belege:'keine Antwort im Bestand'};\nreturn [{json:{antwort:x,status,message:'Status: '+lab[status]+(nb.length?'; nicht belegte Zitate entfernt':''),quellen,body:{art:'frage',status,nutzer:e.email||null,frage:e.frage,details:{quellen,zitierte_ids:alle,ungueltige_ids:ung,nicht_belegte_zitate:nb,offene_teile:offen,widersprueche:wid,modell:c.ki_modell,pseudonym:e.nutzer_kennung,ki_generiert:true,zeitstempel:ts}}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3, st-35ec-f2fb-68d5-6d6dddfa6fa7-4, st-35ec-f2fb-68d5-6d6dddfa6fa7-8, st-35ec-f2fb-68d5-6d6dddfa6fa7-9, st-35ec-f2fb-68d5-6d6dddfa6fa7-2: Pruefung, Status, Quellen"
+    },
+    {
+      "id": "n20",
+      "name": "Protokoll Antwort",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3000,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/kp05gen_protokoll",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Protokoll"
+    },
+    {
+      "id": "n21",
+      "name": "Ausgabe Antwort",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const r=$('Antwort pruefen').first().json;return [{json:{antwort:r.antwort,status:r.status,message:r.message,quellen:r.quellen,ki_generiert:true,'data-ai-generated':true,output:r.antwort}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-10: Tag"
+    },
+    {
+      "id": "n22",
+      "name": "Technischer Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        800
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Eingabe pruefen').first().json;const f=$json.error?($json.error.message||JSON.stringify($json.error)):'unbekannter Fehler';return [{json:{antwort:e.ki_hinweis+'\\n\\nTechnischer Fehler bei Suche oder Modellaufruf. Bitte spaeter erneut versuchen.',status:'technischer_fehler',message:'technischer Fehler: '+f,body:{art:'frage',status:'technischer_fehler',nutzer:e.email||null,frage:e.frage,details:{fehler:f,zeitstempel:new Date().toISOString()}}}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Fehler"
+    },
+    {
+      "id": "n23",
+      "name": "Protokoll Fehler",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3000,
+        800
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.supabase_url }}/rest/v1/kp05gen_protokoll",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Protokoll"
+    },
+    {
+      "id": "n24",
+      "name": "Ausgabe Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3250,
+        800
+      ],
+      "parameters": {
+        "jsCode": "const r=$('Technischer Fehler').first().json;return [{json:{antwort:r.antwort,status:r.status,message:r.message,ki_generiert:false,output:r.antwort}}];"
+      },
+      "notes": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3: Ausgabe"
+    }
+  ],
+  "connections": {
+    "Chat Eingang": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Eingabe pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe pruefen": {
+      "main": [
+        [
+          {
+            "node": "Eingabe gueltig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe gueltig": {
+      "main": [
+        [
+          {
+            "node": "Frage einbetten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Eingabefehler melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabefehler melden": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Eingabefehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Eingabefehler": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe Eingabefehler",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ausgabe Eingabefehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frage einbetten": {
+      "main": [
+        [
+          {
+            "node": "Suche vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suche vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Suche im Vektorspeicher",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suche im Vektorspeicher": {
+      "main": [
+        [
+          {
+            "node": "Treffer auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Treffer auswerten": {
+      "main": [
+        [
+          {
+            "node": "Treffer vorhanden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Treffer vorhanden": {
+      "main": [
+        [
+          {
+            "node": "Prompt bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keine Belege melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keine Belege melden": {
+      "main": [
+        [
+          {
+            "node": "Protokoll keine Belege",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll keine Belege": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe keine Belege",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ausgabe keine Belege",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt bauen": {
+      "main": [
+        [
+          {
+            "node": "KI Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Modell": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "KI Antwort",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI Antwort": {
+      "main": [
+        [
+          {
+            "node": "Antwort pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort pruefen": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Antwort": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ausgabe Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technischer Fehler": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Fehler": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ausgabe Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

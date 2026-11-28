@@ -1,0 +1,176 @@
+{
+ "pruefart": "statisch",
+ "art": "Statische Prüfung des Generators v4.9.4, nicht ausgeführt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "gpt-4o-2024-08-06 (Plan); claude-opus-5-5 (Workflows)",
+ "ausfuehrung": "1096",
+ "lieferung": "kp-05/del-kp-05-2026-11-19-105004",
+ "ticket_set_sha": "48539c4b8c9b7953d0ccc292cb0a0822d77efc6b",
+ "kette_ok": true,
+ "testfaelle_datei": "kp-05-testfaelle.json",
+ "vermerke": [],
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Dateien der Quelle auflisten, Inhalt laden, Text in Abschnitte zerlegen, Embeddings berechnen, Dokument im Index ersetzen zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Indexstand vergleichen, Dokument im Index ersetzen, Laufprotokoll bauen, Protokoll schreiben zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Berechtigungen auswerten, Chunks vorhanden? zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#4",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Text in Abschnitte zerlegen, Chunks vorhanden? zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Berechtigungen auswerten, Dokument-Anfrage bauen, Suche vorbereiten, Suche im Vektorspeicher zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Berechtigungen auswerten, Dokument-Anfrage bauen, Suche im Vektorspeicher, Antwort pruefen zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Indexstand vergleichen, Dokument im Index ersetzen zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Indexstand vergleichen zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-7#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Konfiguration, Ordner aufteilen, Dokument entfernen zugeordnet; Workflow indexierung ohne Prüffehler."
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Berechtigungen auswerten, Chunks vorhanden? zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Berechtigungen auswerten, Dokument-Anfrage bauen, Suche vorbereiten, Suche im Vektorspeicher zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Berechtigungen auswerten, Dokument-Anfrage bauen, Suche im Vektorspeicher, Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Antwort pruefen, Protokoll Antwort zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Prompt bauen, Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Treffer vorhanden, Keine Belege melden zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#4",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#5",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingabe pruefen, Eingabe gueltig, Eingabefehler melden zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#6",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Technischer Fehler, Protokoll Fehler zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#7",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Antwort pruefen, Ausgabe Antwort zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#8",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Keine Belege melden, Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-4#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-5#1",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „einrichtung“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-8#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-9#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Konfiguration, Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-10#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Ausgabe Antwort zugeordnet; Workflow fragen ohne Prüffehler."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-11#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingabe pruefen, Prompt bauen, Antwort pruefen zugeordnet; Workflow fragen ohne Prüffehler."
+  }
+ ]
+}

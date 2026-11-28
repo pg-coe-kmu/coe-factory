@@ -1,0 +1,207 @@
+{
+ "pruefart": "trockenlauf",
+ "art": "Trockenlauf: Workflows in einem lokalen n8n ausgeführt, externe Systeme und Sprachmodell durch Attrappen ersetzt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "keines (Antworten des Sprachmodells sind im Trockenlauf fest vorgegeben)",
+ "ausfuehrung": "1096",
+ "zeit": "2026-11-28T13:15:04.839Z",
+ "umgebung": "n8n 1.123 lokal; Attrappen für Google Drive (Inhalt: drei fiktive Testdokumente aus dem Drive-Ordner kp05-test), OpenAI-Embeddings, Supabase (Tabellen und Funktionen nur laut Datenvertrag der Lieferung, Rechtefilter der Suche wie in kp05gen_suche) und das Sprachmodell",
+ "testfaelle_datei": "kp-05-testfaelle.json",
+ "befunde": [
+  "Workflow 2, Testfall 18 (Suche fällt aus): Die Ausgabe ist richtig „technischer_fehler“. Zusätzlich läuft aber der Zweig „keine Belege“ mit, weil der Baustein „Suche im Vektorspeicher“ bei einem Fehler auch auf dem Normalausgang ein leeres Element liefert. Folge: zwei Protokolleinträge für eine Anfrage (keine_belege und technischer_fehler). Beobachtet im lokalen n8n 1.123.",
+  "Workflow 1: Der Inhalt eines Dokuments wird auch dann aus Drive geladen, wenn es wegen seiner Freigaben ausgeschlossen ist (Testfall 3). Es wird danach weder eingebettet noch gespeichert; der Abruf ist unnötig.",
+  "Nicht geprüft ist die Güte: ob die Suche die richtigen Abschnitte findet und ob das Sprachmodell richtig antwortet. Suchtreffer und Modellantwort waren je Testfall fest vorgegeben. Die SQL-Funktionen des Datenvertrags liefen nicht in einer echten Datenbank.",
+  "Erster Bau derselben Lieferung (Ausführung 1090, nicht abgegeben): Workflow 2 bestand die statische Prüfung, fiel im Trockenlauf aber in allen 16 Testfällen durch (Tabelle kp05gen_anfragen fehlte im Datenvertrag; im Baustein „Protokoll schreiben“ stand die Zeichenfolge }} mitten im Ausdruck). Dieser zweite Bau (1096) entstand mit drei zusätzlichen Projektannahmen, die im Prüfbericht stehen."
+ ],
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 5 von 5 Prüfungen bestanden: Dokument wird mit Name, Pfad und Stand in den Index geschrieben; Text ist nach Überschriften zerlegt; jeder Abschnitt trägt Name, Pfad, Änderungsdatum und einen Vektor mit 1536 Stellen; Lauf endet mit indexlauf_ok; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: nur das neue Dokument wird indiziert; Protokoll nennt Zeitstempel und indexiert = 1; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Dokument mit Gruppenfreigabe wird nicht eingebettet und nicht indiziert; Protokoll führt das Dokument mit Status ausgeschlossen_rechte; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#4",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Datei ohne Textebene wird nicht eingebettet und nicht indiziert; Protokoll führt die Datei mit Status leer; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: berechtigt enthält die Adresse, klein geschrieben; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: berechtigt enthält nur die freigegebene Person, nicht b@example.org und nicht „*“; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: geändertes Dokument wird über kp05gen_ersetze_dokument neu geschrieben, mit neuem Stand; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-6#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: kein Schreibaufruf, kein Embedding, nichts entfernt; Protokoll: indexiert = 0, entfernt = 0, unverändert = 1; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-7#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 5 von 5 Prüfungen bestanden: nur der eingestellte Ordner wird gelesen; Dokument aus dem eingestellten Ordner wird indiziert; Dokument außerhalb des Ordners wird aus dem Index entfernt; genau ein Protokolleintrag je Lauf, Protokoll geschrieben; nur bekannte Aufrufe an Drive, Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-1#3",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Der Generator hat dieses Kriterium für den Fragen-Workflow als „offen“ markiert; der Ausschluss geschieht beim Indizieren und ist in Testfall 3 ausgeführt."
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: die Suche bekommt die E-Mail-Adresse der anfragenden Person; Quellen nennen nur das freigegebene Dokument, auch wenn das Modell ein anderes zitiert; das nicht freigegebene Dokument steht nicht im Prompt; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-2#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Ablauf endet mit keine_belege; das Sprachmodell wird nicht aufgerufen; das gesperrte Dokument wird nirgends genannt; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Ablauf endet mit beantwortet; genau die zitierte Quelle aus dem Index ist genannt; Protokoll enthält Status und Quellen; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Ablauf endet mit widerspruch; alle betroffenen Quellen sind genannt; die Ausgabe weist auf den Widerspruch hin und nennt beide Abschnitte; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Ablauf endet mit keine_belege; das Sprachmodell wird nicht aufgerufen; im Protokoll steht keine_belege; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#4",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Ablauf endet mit teilweise_beantwortet; Ausgabe trägt TEILANTWORT und die Offen-Liste; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#5",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Ablauf endet mit eingabefehler und Hinweis; weder Embedding noch Suche noch Sprachmodell werden aufgerufen; im Protokoll steht eingabefehler; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#6",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Ablauf endet mit technischer_fehler, wenn die Suche ausfällt; das Sprachmodell wird nicht aufgerufen; im Protokoll steht technischer_fehler mit Fehlertext; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#7",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: status ist ein Wert der festen Liste; derselbe Status steht im Protokoll; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-3#8",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: zu schwache Treffer führen zum Hinweis auf fehlende Belege; das Sprachmodell wird nicht aufgerufen; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: jede Quelle nennt Dokument, Pfad und Stand; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-4#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: das wörtliche Zitat aus dem Beleg bleibt stehen; das nicht belegte Zitat wird entfernt und im Protokoll vermerkt; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-5#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Kriterium zum Claude-Fallback: vom Generator als Einrichtung/offen eingestuft (Entscheidung eines Menschen), kein Baustein."
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-8#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: die Ausgabe enthält eine Quellenliste mit Dokument, Pfad, Abschnitt und Stand; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-9#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: die Antwort beginnt mit dem KI-Hinweis; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-10#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: die Ausgabe trägt data-ai-generated = true; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-35ec-f2fb-68d5-6d6dddfa6fa7-11#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: der Prompt enthält die Kennung PERSON_ und nicht die E-Mail-Adresse; auch der Embedding-Dienst bekommt keine E-Mail-Adresse; in der Antwort steht wieder die Adresse; nur bekannte Aufrufe an Embedding-Dienst und Supabase."
+  }
+ ]
+}
