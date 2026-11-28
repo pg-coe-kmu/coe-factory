@@ -1,0 +1,291 @@
+{
+  "name": "kp-06 · 4/4 Benachrichtigungsentwürfe erstellen",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -240
+      ],
+      "parameters": {
+        "content": "## kp-06 · 4/4 Benachrichtigungsentwürfe erstellen\nBC4 v4.9.4 · 2026-11-26 · Lieferung `del-kp-06-2026-11-19-104358`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Erstellt Benachrichtigungsentwürfe für Kunden und kennzeichnet sie als künstlich erzeugt.\n**Auslöser:** Aufruf durch „kp-06 · 3/4 Automatisierte Reservierung und Buchungsmanagement“\n**Bekommt:** `reservierungsnummer`, `status`, `zahlungsinformation`, `stornierbarkeit`\n**Gibt zurück:** `benachrichtigungsentwurf`, `status`, `message`\n**Tabelle:** vorgangsliste (nocodb, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (httpHeaderAuth)**: Vorgangsliste schreiben\n- Zugang **emailSend**: Sachbearbeitung informieren\n- In „Konfiguration“ eintragen: `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_VORGANGSLISTE`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG`\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 3/4 Automatisierte Reservierung und Buchungsmanagement“ gestartet\n\nStories: st-26d9-5ed3-1682-ce59de66b523-6, st-26d9-5ed3-1682-ce59de66b523-9",
+        "height": 528,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Aufruf durch Reservierung"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const e=$input.first().json;\nreturn [{json:{reservierungsnummer:e.reservierungsnummer==null?'':String(e.reservierungsnummer),status:e.status==null?'':String(e.status),zahlungsinformation:e.zahlungsinformation==null?'':String(e.zahlungsinformation),stornierbarkeit:e.stornierbarkeit==null?'':String(e.stornierbarkeit),nocodb_url:'EINTRAGEN_NOCODB_URL',nocodb_tabelle:'EINTRAGEN_NOCODB_TABELLE_VORGANGSLISTE',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG',api_basis:'https://bc04-travel-mock-api.onrender.com'}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Eingangsfelder lesen und Konfiguration"
+    },
+    {
+      "id": "n3",
+      "name": "Eingabe pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const e=$input.first().json;\nconst fehler=[];\nif(!e.reservierungsnummer.trim())fehler.push('reservierungsnummer fehlt');\nif(!e.status.trim())fehler.push('status fehlt');\nreturn [{json:{...e,gueltig:fehler.length===0,fehler:fehler.join('; ')}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Pflichtangaben pruefen"
+    },
+    {
+      "id": "n4",
+      "name": "Eingabe gueltig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.gueltig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Verzweigung gueltig/ungueltig"
+    },
+    {
+      "id": "n5",
+      "name": "Entwurf erstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "const e=$input.first().json;\nconst H='Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';\nconst s=e.status.toLowerCase();\nlet kern;\nif(s.includes('storn'))kern='wir bestaetigen Ihnen die Stornierung Ihrer Buchung zur Reservierung '+e.reservierungsnummer+'.';\nelse if(s.includes('buch')||s.includes('paid'))kern='hier der aktuelle Stand Ihrer Buchung zur Reservierung '+e.reservierungsnummer+'.';\nelse kern='wir haben Ihre Reservierung '+e.reservierungsnummer+' beim Anbieter angelegt.';\nconst text=H+'\\n\\nSehr geehrte Kundin, sehr geehrter Kunde,\\n\\n'+kern+'\\nStatus: '+e.status+'\\nZahlungsinformation: '+(e.zahlungsinformation||'unbekannt')+'\\nStornierbarkeit: '+(e.stornierbarkeit||'unbekannt')+'\\n\\nMit freundlichen Gruessen\\nIhr Reiseteam';\nconst status='entwurf_zur_freigabe';\nconst message='Benachrichtigungsentwurf erstellt; Versand erst nach manueller Freigabe durch die Sachbearbeitung.';\nreturn [{json:{benachrichtigungsentwurf:text,kuenstlich_erzeugt:true,kennzeichnung:{kuenstlich_erzeugt:true,standard:'AI-Act Art. 50 Abs. 2'},freigabe_erforderlich:true,versendet:false,status,message,reservierungsnummer:e.reservierungsnummer,nocodb_body:{zeitstempel:new Date().toISOString(),reservierungsnummer:e.reservierungsnummer,status,message,zahlungsinformation:e.zahlungsinformation,stornierbarkeit:e.stornierbarkeit}}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6, st-26d9-5ed3-1682-ce59de66b523-9: Entwurf mit Kennzeichnung erstellen"
+    },
+    {
+      "id": "n6",
+      "name": "Vorgangsliste schreiben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        -100
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.nocodb_tabelle }}/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.nocodb_body) }}",
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Vorgang zur Freigabe in Vorgangsliste"
+    },
+    {
+      "id": "n7",
+      "name": "Sachbearbeitung informieren",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1500,
+        -200
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "=Freigabe erforderlich: Benachrichtigungsentwurf {{ $('Entwurf erstellen').first().json.reservierungsnummer }}",
+        "emailFormat": "text",
+        "text": "=Bitte pruefen und freigeben. Versand an den Kunden erst nach manueller Freigabe. Kennzeichnung kuenstlich_erzeugt=true.\n\n{{ $('Entwurf erstellen').first().json.benachrichtigungsentwurf }}",
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Entwurf der Sachbearbeitung zur Freigabe vorlegen (kein Kundenversand)"
+    },
+    {
+      "id": "n8",
+      "name": "Antwort",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        -200
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Entwurf erstellen').first().json;\nreturn [{json:{benachrichtigungsentwurf:d.benachrichtigungsentwurf,kuenstlich_erzeugt:true,kennzeichnung:d.kennzeichnung,freigabe_erforderlich:true,status:d.status,message:d.message}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6, st-26d9-5ed3-1682-ce59de66b523-9: Rueckgabe an Aufrufer"
+    },
+    {
+      "id": "n9",
+      "name": "Technischer Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        50
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Entwurf erstellen').first().json;\nconst err=$input.first().json.error;\nreturn [{json:{benachrichtigungsentwurf:d.benachrichtigungsentwurf,kuenstlich_erzeugt:true,kennzeichnung:d.kennzeichnung,freigabe_erforderlich:true,status:'technischer_fehler',message:'Entwurf erstellt, aber Vorgangsliste nicht beschreibbar: '+(err&&err.message?err.message:'unbekannt')+'. Nicht versenden, Sachbearbeitung pruefen.'}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Fehlerzweig NocoDB"
+    },
+    {
+      "id": "n10",
+      "name": "Eingabefehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        150
+      ],
+      "parameters": {
+        "jsCode": "const e=$input.first().json;\nconst H='Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';\nreturn [{json:{benachrichtigungsentwurf:H+' Kein Entwurf erstellt.',kuenstlich_erzeugt:true,status:'eingabefehler',message:'Eingabe unvollstaendig: '+e.fehler}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Eingabefehler melden"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Eingabe pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe pruefen": {
+      "main": [
+        [
+          {
+            "node": "Eingabe gueltig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe gueltig": {
+      "main": [
+        [
+          {
+            "node": "Entwurf erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Eingabefehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entwurf erstellen": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsliste schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorgangsliste schreiben": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung informieren",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung informieren": {
+      "main": [
+        [
+          {
+            "node": "Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

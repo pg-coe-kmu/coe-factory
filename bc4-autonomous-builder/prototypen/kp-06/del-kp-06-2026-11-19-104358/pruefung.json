@@ -1,0 +1,203 @@
+{
+ "pruefart": "statisch",
+ "art": "Statische Prüfung des Generators v4.9.4, nicht ausgeführt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "gpt-4o-2024-08-06 (Plan); claude-opus-5-5 (Workflows)",
+ "ausfuehrung": "1076",
+ "lieferung": "kp-06/del-kp-06-2026-11-19-104358",
+ "ticket_set_sha": "3ca5f3239275e4dddfd377620a337ad68a67863a",
+ "kette_ok": true,
+ "testfaelle_datei": "kp-06-testfaelle.json",
+ "vermerke": [
+  "Workflow extraktionsemails: vom Generator v4.9.4 als Entwurf ausgeliefert (2 Meldungen der Datumsregel). Die Regel schlug falsch an: Der Baustein schützt Datumsangaben vor der Maskierung. Nachprüfung mit der korrigierten Regel (v4.9.5): ohne Fehler.",
+  "4 Kriterien hat der Generator als organisatorisch eingestuft (Dokumentation, Migration, manueller Ablauf). Sie bekommen je einen Testfall „organisatorisch“ mit Ergebnis nicht bestanden: Der Workflow setzt sie nicht um, den Nachweis führt ein Mensch."
+ ],
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen E-Mail Eingang, Konfiguration zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Ollama Extraktion, Extraktion auswerten, Erfassungsbogen schreiben, Vorgangsprotokoll schreiben zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen KI Anfrage bauen, Extraktion auswerten zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingang pruefen und pseudonymisieren, Ausnahme vorhanden, Ausnahme melden zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-5#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Extraktion auswerten, Erfassungsbogen schreiben zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Protokoll vorbereiten, Vorgangsprotokoll schreiben zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingang pruefen und pseudonymisieren, Ausnahme melden zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen KI Anfrage bauen, Extraktion auswerten zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#3",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-8#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Extraktion auswerten, Erfassungsbogen schreiben zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-9#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingang pruefen und pseudonymisieren, KI Anfrage bauen zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-10#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eingang pruefen und pseudonymisieren, Extraktion auswerten zugeordnet; Workflow extraktionsemails ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Pflichtfelder pruefen, Luecken vorhanden?, Rueckfrage-Entwurf erstellen, Sachbearbeitung zur Freigabe informieren zugeordnet; Workflow pflichtfeldpruefung ohne Prüffehler."
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-4#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Rueckfrage-Entwurf erstellen, Sachbearbeitung zur Freigabe informieren, Ausgabe zugeordnet; Workflow pflichtfeldpruefung ohne Prüffehler."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Reservierung anlegen, Anbieterantwort auswerten, Vorgangsliste schreiben, Aufruf benachrichtigungsentwurf zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-3#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Anbieterantwort auswerten, Vorgangsliste schreiben zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Buchungsstatus abrufen, Anbieterantwort auswerten, Vorgangsliste schreiben, Aufruf benachrichtigungsentwurf zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-4#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Vorgangsliste schreiben zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Stornierung ausloesen, Anbieterantwort auswerten, Vorgangsliste schreiben, Aufruf benachrichtigungsentwurf zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Anbieterantwort auswerten, Ausnahme vorhanden, Sachbearbeitung benachrichtigen zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Vorgangsliste schreiben zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Uebergabe benachrichtigungsentwurf, Aufruf benachrichtigungsentwurf, Antwort bauen, Entwurf erstellen, Vorgangsliste schreiben, Sachbearbeitung informieren … zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-7#2",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „einrichtung“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-8#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Konfiguration, Anbieterantwort auswerten, Vorgangsliste schreiben zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-9#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Aufruf benachrichtigungsentwurf, Antwort bauen, Entwurf erstellen, Antwort zugeordnet; Workflow reservierung ohne Prüffehler."
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Uebergabe benachrichtigungsentwurf, Aufruf benachrichtigungsentwurf, Antwort bauen, Entwurf erstellen, Vorgangsliste schreiben, Sachbearbeitung informieren … zugeordnet; Workflow benachrichtigungsentwurf ohne Prüffehler."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-9#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Aufruf benachrichtigungsentwurf, Antwort bauen, Entwurf erstellen, Antwort zugeordnet; Workflow benachrichtigungsentwurf ohne Prüffehler."
+  },
+  {
+   "nr": 28,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-1#1",
+   "bestanden": false,
+   "beobachtung": "Vom Generator als organisatorisch eingestuft, nicht im Workflow umgesetzt. Nachweis durch einen Menschen."
+  },
+  {
+   "nr": 29,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-1#1",
+   "bestanden": false,
+   "beobachtung": "Vom Generator als organisatorisch eingestuft, nicht im Workflow umgesetzt. Nachweis durch einen Menschen."
+  },
+  {
+   "nr": 30,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-2#1",
+   "bestanden": false,
+   "beobachtung": "Vom Generator als organisatorisch eingestuft, nicht im Workflow umgesetzt. Nachweis durch einen Menschen."
+  },
+  {
+   "nr": 31,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-7#1",
+   "bestanden": false,
+   "beobachtung": "Vom Generator als organisatorisch eingestuft, nicht im Workflow umgesetzt. Nachweis durch einen Menschen."
+  }
+ ]
+}

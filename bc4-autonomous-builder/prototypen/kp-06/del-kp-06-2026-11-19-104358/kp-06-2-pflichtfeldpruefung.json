@@ -1,0 +1,401 @@
+{
+  "name": "kp-06 · 2/4 Pflichtfeldprüfung und Rückfrage-Entwurf",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        60
+      ],
+      "parameters": {
+        "content": "## kp-06 · 2/4 Pflichtfeldprüfung und Rückfrage-Entwurf\nBC4 v4.9.4 · 2026-11-26 · Lieferung `del-kp-06-2026-11-19-104358`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Prüft auf fehlende Pflichtfelder und erstellt Rückfrage-Entwürfe.\n**Auslöser:** Aufruf durch „kp-06 · 1/4 Extraktion von Reisedaten aus E-Mails“\n**Bekommt:** `extraktionsergebnis`\n**Gibt zurück:** `rueckfrageentwurf`, `status`, `message`\n**Tabelle:** vorgangsprotokoll (Postgres, schreibt)\n\n**Einrichten:**\n- Zugang **emailSend**: Sachbearbeitung zur Freigabe informieren\n- Zugang **postgres**: Protokoll schreiben\n- In „Konfiguration“ eintragen: `EINTRAGEN_ABSENDER`, `EINTRAGEN_SACHBEARBEITUNG_EMAIL`\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 1/4 Extraktion von Reisedaten aus E-Mails“ gestartet\n\nStories: st-5df5-0da1-9841-5793dbd06895-4",
+        "height": 528,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Ausloeser",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Aufruf durch Extraktion"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const e = $json.extraktionsergebnis;\nreturn [{ json: { absender: 'EINTRAGEN_ABSENDER', empfaenger: 'EINTRAGEN_SACHBEARBEITUNG_EMAIL', pflichtfelder: ['abreiseort','zielort','hinreisedatum','rueckreisedatum','erwachsene','leistungsarten','budget'], extraktionsergebnis: e === undefined ? null : e } }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Konfiguration und Eingang extraktionsergebnis"
+    },
+    {
+      "id": "n3",
+      "name": "Pflichtfelder pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Konfiguration').first().json;\nconst e = cfg.extraktionsergebnis;\nif (!e || typeof e !== 'object' || Array.isArray(e)) {\n  return [{ json: { eingabe_gueltig: false, extraktionsergebnis: e, fehlende_felder: [], luecken: false } }];\n}\nconst leer = v => v === null || v === undefined || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0);\nconst fehlende = cfg.pflichtfelder.filter(f => leer(e[f]));\nreturn [{ json: { eingabe_gueltig: true, extraktionsergebnis: e, fehlende_felder: fehlende, luecken: fehlende.length > 0 } }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Pflichtfeldpruefung"
+    },
+    {
+      "id": "n4",
+      "name": "Eingabe gueltig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.eingabe_gueltig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Eingabe vorhanden"
+    },
+    {
+      "id": "n5",
+      "name": "Luecken vorhanden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.luecken }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Lueckenerkennung"
+    },
+    {
+      "id": "n6",
+      "name": "Rueckfrage-Entwurf erstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\nconst namen = {abreiseort:'Abreiseort',zielort:'Reiseziel',hinreisedatum:'Hinreisedatum',rueckreisedatum:'Rückreisedatum',erwachsene:'Anzahl der erwachsenen Reisenden',leistungsarten:'gewünschte Leistungen (Flug, Hotel, Mietwagen)',budget:'Budget'};\nconst liste = d.fehlende_felder.map(f => '- ' + (namen[f] || f)).join('\\n');\nconst text = 'Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.\\n\\nGuten Tag,\\n\\nvielen Dank für Ihre Reiseanfrage. Damit wir Ihnen ein passendes Angebot erstellen können, benötigen wir noch folgende Angaben:\\n' + liste + '\\n\\nMit freundlichen Grüßen\\nIhr Reiseteam';\nreturn [{ json: { rueckfrageentwurf: text, kuenstlich_erzeugt: true, freigabe_status: 'ausstehend', fehlende_felder: d.fehlende_felder, extraktionsergebnis: d.extraktionsergebnis, status: 'rueckfrage_entwurf_erstellt', message: 'Fehlende Pflichtfelder: ' + d.fehlende_felder.join(', ') + '. Rückfrage-Entwurf liegt der Sachbearbeitung zur Freigabe vor; Versand erst nach manueller Freigabe.' } }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Rueckfrage-Entwurf mit Kennzeichnung, Freigabe ausstehend"
+    },
+    {
+      "id": "n7",
+      "name": "Sachbearbeitung zur Freigabe informieren",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1500,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "Freigabe erforderlich: Rückfrage-Entwurf zu unvollständiger Reiseanfrage",
+        "emailFormat": "text",
+        "text": "={{ 'Bitte prüfen und freigeben. Der Entwurf wird NICHT automatisch an den Kunden versendet; Versand nur nach Ihrer manuellen Freigabe.\\n\\nFehlende Pflichtfelder: ' + $json.fehlende_felder.join(', ') + '\\n\\n--- Entwurf ---\\n' + $json.rueckfrageentwurf }}",
+        "options": {}
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Vorlage zur Freigabe an Sachbearbeitung (nicht an Kunden)"
+    },
+    {
+      "id": "n8",
+      "name": "Vollstaendig melden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const h = 'Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';\nreturn [{ json: { rueckfrageentwurf: h + '\\n\\nKeine Rückfrage nötig: Alle Pflichtfelder sind vorhanden.', kuenstlich_erzeugt: true, extraktionsergebnis: $json.extraktionsergebnis, status: 'vollstaendig', message: 'Alle Pflichtfelder vorhanden, keine Rückfrage nötig.' } }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: keine Luecken"
+    },
+    {
+      "id": "n9",
+      "name": "Eingabefehler melden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        450
+      ],
+      "parameters": {
+        "jsCode": "const h = 'Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';\nreturn [{ json: { rueckfrageentwurf: h + '\\n\\nKein Entwurf möglich: extraktionsergebnis fehlt oder ist kein Objekt.', kuenstlich_erzeugt: true, extraktionsergebnis: $json.extraktionsergebnis, status: 'eingabefehler', message: 'extraktionsergebnis fehlt oder ist kein Objekt; Pflichtfeldprüfung nicht möglich.' } }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Fehlerzweig"
+    },
+    {
+      "id": "n10",
+      "name": "Ergebnis vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        300
+      ],
+      "parameters": {
+        "jsCode": "for (const n of ['Rueckfrage-Entwurf erstellen','Vollstaendig melden','Eingabefehler melden']) {\n  if ($(n).isExecuted) { const j = $(n).first().json; return [{ json: { ...j, zeitstempel: new Date().toISOString(), email: null, extraktionsergebnis_text: JSON.stringify(j.extraktionsergebnis ?? null) } }]; }\n}\nreturn [{ json: { rueckfrageentwurf: '', status: 'eingabefehler', message: 'Kein Ergebnis', zeitstempel: new Date().toISOString(), email: null, extraktionsergebnis_text: 'null' } }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Ergebnis fuer Protokoll und Ausgabe"
+    },
+    {
+      "id": "n11",
+      "name": "Protokoll schreiben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2000,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "vorgangsprotokoll"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "zeitstempel": "={{ $json.zeitstempel }}",
+            "email": "={{ $json.email }}",
+            "extraktionsergebnis": "={{ $json.extraktionsergebnis_text }}",
+            "status": "={{ $json.status }}",
+            "message": "={{ $json.message }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Protokoll in vorgangsprotokoll"
+    },
+    {
+      "id": "n12",
+      "name": "Ausgabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const r = $('Ergebnis vorbereiten').first().json;\nconst out = { rueckfrageentwurf: r.rueckfrageentwurf, status: r.status, message: r.message };\nif (r.kuenstlich_erzeugt) out.kuenstlich_erzeugt = true;\nif (r.status === 'rueckfrage_entwurf_erstellt') out.freigabe_status = 'ausstehend';\nreturn [{ json: out }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-4: Rueckgabe an Extraktion"
+    }
+  ],
+  "connections": {
+    "Ausloeser": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Pflichtfelder pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pflichtfelder pruefen": {
+      "main": [
+        [
+          {
+            "node": "Eingabe gueltig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe gueltig?": {
+      "main": [
+        [
+          {
+            "node": "Luecken vorhanden?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Eingabefehler melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Luecken vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Rueckfrage-Entwurf erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vollstaendig melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rueckfrage-Entwurf erstellen": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung zur Freigabe informieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung zur Freigabe informieren": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vollstaendig melden": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabefehler melden": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Protokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll schreiben": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

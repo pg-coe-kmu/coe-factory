@@ -1,0 +1,594 @@
+{
+  "name": "kp-06 · 1/4 Extraktion von Reisedaten aus E-Mails",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -40
+      ],
+      "parameters": {
+        "content": "## kp-06 · 1/4 Extraktion von Reisedaten aus E-Mails\nBC4 v4.9.4 · 2026-11-26 · Lieferung `del-kp-06-2026-11-19-104358`\n**Stand:** ENTWURF – statische Prüfung nicht bestanden (2 Fehler, siehe Bericht).\n\n**Aufgabe:** Extrahiert Reisedaten aus E-Mails und überträgt sie in den Erfassungsbogen.\n**Auslöser:** E-Mail-Postfach (IMAP, INBOX)\n**Bekommt:** `email`, `email_adresse`, `telefonnummer`\n**Ruft auf:** „kp-06 · 2/4 Pflichtfeldprüfung und Rückfrage-Entwurf“ – wenn Pflichtfelder fehlen – mit `extraktionsergebnis`\n**Gibt zurück:** `extraktionsergebnis`, `status`, `message`\n**Tabelle:** vorgangsprotokoll (Postgres, schreibt)\n\n**Einrichten:**\n- Zugang **emailReadImap**: E-Mail Eingang\n- Zugang **HTTP (httpHeaderAuth)**: Erfassungsbogen schreiben\n- Zugang **postgres**: Vorgangsprotokoll schreiben\n- In „Konfiguration“ eintragen: `EINTRAGEN_OLLAMA_URL`, `EINTRAGEN_OLLAMA_MODELL`, `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_ID`\n- In „Aufruf pflichtfeldpruefung“ den Workflow „kp-06 · 2/4 Pflichtfeldprüfung und Rückfrage-Entwurf“ auswählen (From list)\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-5df5-0da1-9841-5793dbd06895-2, st-5df5-0da1-9841-5793dbd06895-3, st-5df5-0da1-9841-5793dbd06895-5, st-5df5-0da1-9841-5793dbd06895-6, st-5df5-0da1-9841-5793dbd06895-7, st-5df5-0da1-9841-5793dbd06895-8, st-5df5-0da1-9841-5793dbd06895-9, st-5df5-0da1-9841-5793dbd06895-10",
+        "height": 606,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "E-Mail Eingang",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "format": "simple",
+        "options": {}
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-2: liest eingehende E-Mails aus dem Postfach"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const m=$json;const text=String(m.text||m.textPlain||'');const from=String(m.from||'');const ma=from.match(/[\\w.+-]+@[\\w-]+\\.[\\w.-]+/);const dd=[];let t=text;const sch=r=>{t=t.replace(r,d=>{dd.push(d);return '§D'+(dd.length-1)+'§';});};sch(/\\b\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}\\b/g);sch(/\\b\\d{4}-\\d{2}-\\d{2}\\b/g);sch(/\\b\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}\\b/g);let tel='';for(const k of (t.match(/(?:\\+|\\b0)[\\d \\/()-]{7,}\\d/g)||[])){if(k.replace(/\\D/g,'').length>=9){tel=k.trim();break;}}return [{json:{ollama_url:'EINTRAGEN_OLLAMA_URL',ollama_modell:'EINTRAGEN_OLLAMA_MODELL',nocodb_url:'EINTRAGEN_NOCODB_URL',nocodb_tabelle:'EINTRAGEN_NOCODB_TABELLE_ID',betreff:String(m.subject||''),email:text,email_adresse:ma?ma[0].toLowerCase():'',telefonnummer:tel}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-2: Konfiguration und Eingangsfelder email, email_adresse, telefonnummer (Datumsangaben vorher geschuetzt)"
+    },
+    {
+      "id": "n3",
+      "name": "Eingang pruefen und pseudonymisieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const j=$json;const email=String(j.email||'');const email_adresse=String(j.email_adresse||'');const telefonnummer=String(j.telefonnummer||'');const dates=[];let t=email;const sch=r=>{t=t.replace(r,d=>{dates.push(d);return '§D'+(dates.length-1)+'§';});};sch(/\\b\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}\\b/g);sch(/\\b\\d{4}-\\d{2}-\\d{2}\\b/g);sch(/\\b\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}\\b/g);let zug=false;t=t.replace(/^.*\\b(passwort|password|kennwort|pin|zugangsdaten|login|benutzername|username|tan)\\b\\s*[:=].*$/gim,()=>{zug=true;return '[ZUGANGSDATEN_ENTFERNT]';});let ne=0,nt=0;t=t.replace(/[\\w.+-]+@[\\w-]+\\.[\\w.-]+/g,()=>'[EMAIL_'+(++ne)+']');t=t.replace(/(?:\\+|\\b0)[\\d \\/()-]{7,}\\d/g,s=>s.replace(/\\D/g,'').length>=9?'[TEL_'+(++nt)+']':s);t=t.replace(/§D(\\d+)§/g,(_,i)=>dates[i]);const w=t.toLowerCase();const de=(w.match(/\\b(und|der|die|das|ich|wir|nach|reise|bitte|personen|mit|von)\\b/g)||[]).length;const en=(w.match(/\\b(and|the|we|to|trip|please|persons|people|with|from)\\b/g)||[]).length;const sprache=de+en<2?'unbekannt':(de>=en?'de':'en');const telAnfrage=/telefonnotiz|telefonanfrage|anruf vom|phone call/i.test(String(j.betreff||'')+' '+email);let grund='';if(!email.trim())grund='Kein E-Mail-Inhalt (z. B. Telefonanfrage); Anfrage verbleibt im manuellen Ablauf.';else if(telAnfrage)grund='Anfrage ist nicht per E-Mail eingegangen (Telefonanfrage); Anfrage verbleibt im manuellen Ablauf.';else if(sprache==='unbekannt')grund='Sprache nicht erkannt (nur Deutsch oder Englisch); manuelle Bearbeitung erforderlich.';return [{json:{email_pseudonym:t,email_adresse,telefonnummer,zugangsdaten_entfernt:zug,sprache,ausnahme:!!grund,ausnahme_grund:grund}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-9, st-5df5-0da1-9841-5793dbd06895-10, st-5df5-0da1-9841-5793dbd06895-3, st-5df5-0da1-9841-5793dbd06895-7: Pseudonymisierung (Datumsangaben vorher geschuetzt, Telefon ab 9 Ziffern), Zugangsdaten entfernen, Sprache und Ausnahmen erkennen"
+    },
+    {
+      "id": "n4",
+      "name": "Ausnahme vorhanden",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ausnahme }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-7: Ausnahmen in den manuellen Ablauf leiten"
+    },
+    {
+      "id": "n5",
+      "name": "Ausnahme melden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const F=['abreiseort','zielort','hinreisedatum','rueckreisedatum','erwachsene','kinder','leistungsarten','budget'];return [{json:{extraktionsergebnis:Object.fromEntries(F.map(f=>[f,null])),status:'ausnahme',message:$json.ausnahme_grund,ki_hinweis:'Hinweis: Die Extraktion von Reisedaten erfolgt durch ein KI-System.'}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-7, st-5df5-0da1-9841-5793dbd06895-3: Ausnahme markieren, manuelle Bearbeitung"
+    },
+    {
+      "id": "n6",
+      "name": "KI Anfrage bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Konfiguration').first().json;const prompt='Du extrahierst Reisedaten aus einer Kunden-E-Mail (Deutsch oder Englisch). Antworte NUR als JSON mit den Feldern abreiseort, zielort, hinreisedatum (JJJJ-MM-TT), rueckreisedatum (JJJJ-MM-TT), erwachsene (Zahl), kinder (Zahl), leistungsarten (Liste aus flug, hotel, mietwagen), budget (Zahl in EUR), unsichere_felder (Liste der Feldnamen, bei denen du unsicher bist), ungewoehnlich (true bei Mehrstoppreise, Gruppenreise ueber 9 Personen oder sonst nicht abbildbarer Kombination), ungewoehnlich_grund (Text). Setze ein Feld NUR, wenn der Wert ausdruecklich in der E-Mail steht, sonst null. Gib niemals Zugangsdaten, Passwoerter, E-Mail-Adressen oder Telefonnummern aus.\\n\\nE-Mail:\\n'+$json.email_pseudonym;return [{json:{body:{model:k.ollama_modell,prompt,stream:false,format:'json',options:{temperature:0}}}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3: Prompt nur mit pseudonymisiertem Text"
+    },
+    {
+      "id": "n7",
+      "name": "Ollama Extraktion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.ollama_url }}/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "onError": "continueErrorOutput",
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3: lokales LLM extrahiert Felder"
+    },
+    {
+      "id": "n8",
+      "name": "Extraktion auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const ein=$('Eingang pruefen und pseudonymisieren').first().json;const F=['abreiseort','zielort','hinreisedatum','rueckreisedatum','erwachsene','kinder','leistungsarten','budget'];const P=['abreiseort','zielort','hinreisedatum','rueckreisedatum','erwachsene','leistungsarten','budget'];const hinweis='Hinweis: Die Extraktion von Reisedaten erfolgt durch ein KI-System. Bitte alle Felder pruefen.';let d=null;try{d=JSON.parse($json.response||'');}catch(e){d=null;}const e={};if(!d||typeof d!=='object'){F.forEach(f=>e[f]=null);return [{json:{extraktionsergebnis:e,bogen:{...e,unsichere_felder:'',status:'ausnahme',ki_hinweis:hinweis},pflicht_fehlen:false,status:'ausnahme',message:'KI-Antwort nicht lesbar; manuelle Bearbeitung erforderlich.',ki_hinweis:hinweis,unsichere_felder:[]}}];}const src=ein.email_pseudonym.toLowerCase();const uns=new Set(Array.isArray(d.unsichere_felder)?d.unsichere_felder.filter(f=>F.includes(f)):[]);for(const f of F){let v=d[f];if(v===''||v===undefined)v=null;if(Array.isArray(v))v=v.length?v.join(', '):null;if(v!==null&&/ZUGANGSDATEN|passw|kennwort|\\[EMAIL_|\\[TEL_/i.test(String(v)))v=null;if(v!==null&&(f==='abreiseort'||f==='zielort')&&!src.includes(String(v).toLowerCase()))uns.add(f);if(v!==null&&(f==='erwachsene'||f==='kinder')){const n=Number(v);if(Number.isInteger(n)&&n>=0)v=n;else{v=null;}}if(v!==null&&f==='budget'){const n=Number(String(v).replace(/[^\\d.,]/g,'').replace(',','.'));if(isFinite(n)&&n>0)v=n;else uns.add(f);}if(v!==null&&(f==='hinreisedatum'||f==='rueckreisedatum')&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v)))uns.add(f);if(v===null)uns.delete(f);e[f]=v;}const fehlend=P.filter(f=>e[f]===null);const unsicher=[...uns];const ungew=d.ungewoehnlich===true;const status=ungew?'ausnahme':(fehlend.length?'rueckfrage':'erfasst');const bogen={};for(const f of F){const v=e[f];bogen[f]=(v!==null&&uns.has(f)&&typeof v==='string')?'[UNSICHER] '+v:v;}bogen.unsichere_felder=unsicher.join(', ');bogen.status=status;bogen.ki_hinweis=hinweis;let message=ungew?'Ungewoehnliche Anfrage ('+(d.ungewoehnlich_grund||'nicht vollstaendig abbildbar')+'); manuelle Nachpruefung erforderlich.':(fehlend.length?'Fehlende Pflichtfelder: '+fehlend.join(', '):'Alle Pflichtfelder erkannt; zur Pruefung im Erfassungsbogen bereitgestellt.');if(unsicher.length)message+=' Unsichere Felder: '+unsicher.join(', ')+'.';if(ein.zugangsdaten_entfernt)message+=' Zugangsdaten wurden entfernt und nicht verarbeitet.';return [{json:{extraktionsergebnis:e,bogen,fehlende_pflichtfelder:fehlend,pflicht_fehlen:status==='rueckfrage',status,message,ki_hinweis:hinweis,unsichere_felder:unsicher}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3, st-5df5-0da1-9841-5793dbd06895-5, st-5df5-0da1-9841-5793dbd06895-7, st-5df5-0da1-9841-5793dbd06895-8, st-5df5-0da1-9841-5793dbd06895-10: nur belegte Werte, Unsicherheit und Ausnahmen kennzeichnen"
+    },
+    {
+      "id": "n9",
+      "name": "Erfassungsbogen schreiben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1750,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.nocodb_tabelle }}/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.bogen) }}",
+        "options": {}
+      },
+      "onError": "continueErrorOutput",
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3, st-5df5-0da1-9841-5793dbd06895-5, st-5df5-0da1-9841-5793dbd06895-8: Erfassungsbogen in NocoDB mit Unsicherheits- und KI-Hinweis"
+    },
+    {
+      "id": "n10",
+      "name": "Pflichtfelder fehlen",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Extraktion auswerten').first().json.pflicht_fehlen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3: Pflichtfeldpruefung anstossen, wenn Felder fehlen"
+    },
+    {
+      "id": "n11",
+      "name": "Uebergabe pflichtfeldpruefung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { extraktionsergebnis: $('Extraktion auswerten').first().json.extraktionsergebnis } }];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3: Uebergabe an Pflichtfeldpruefung"
+    },
+    {
+      "id": "n12",
+      "name": "Aufruf pflichtfeldpruefung",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2500,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "EINTRAGEN_WORKFLOW_ID_PFLICHTFELDPRUEFUNG"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3: Rueckfrage-Entwurf bei Luecken"
+    },
+    {
+      "id": "n13",
+      "name": "Antwort uebernehmen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const x=$('Extraktion auswerten').first().json;return [{json:{...$json,extraktionsergebnis:$json.extraktionsergebnis??x.extraktionsergebnis,status:$json.status??x.status,message:$json.message??x.message,ki_hinweis:x.ki_hinweis,unsichere_felder:x.unsichere_felder}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3: Antwort der Pflichtfeldpruefung vollstaendig weitergeben"
+    },
+    {
+      "id": "n14",
+      "name": "Ergebnis abschliessen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const x=$('Extraktion auswerten').first().json;return [{json:{extraktionsergebnis:x.extraktionsergebnis,status:x.status,message:x.message,ki_hinweis:x.ki_hinweis,unsichere_felder:x.unsichere_felder}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3, st-5df5-0da1-9841-5793dbd06895-7: vollstaendige oder ausnahmebehaftete Erfassung abschliessen"
+    },
+    {
+      "id": "n15",
+      "name": "Technischer Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        450
+      ],
+      "parameters": {
+        "jsCode": "const F=['abreiseort','zielort','hinreisedatum','rueckreisedatum','erwachsene','kinder','leistungsarten','budget'];let e=Object.fromEntries(F.map(f=>[f,null]));try{e=$('Extraktion auswerten').first().json.extraktionsergebnis||e;}catch(x){}const fehler=$json.error?(typeof $json.error==='string'?$json.error:($json.error.message||'unbekannt')):'unbekannt';return [{json:{extraktionsergebnis:e,status:'technischer_fehler',message:'Technischer Fehler ('+fehler+'); Anfrage manuell bearbeiten.',ki_hinweis:'Hinweis: Die Extraktion von Reisedaten erfolgt durch ein KI-System.'}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-6: technische Fehler melden und protokollieren"
+    },
+    {
+      "id": "n16",
+      "name": "Protokoll vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        250
+      ],
+      "parameters": {
+        "jsCode": "const ein=$('Eingang pruefen und pseudonymisieren').first().json;return [{json:{...$json,zeitstempel:new Date().toISOString(),protokoll_email:ein.email_pseudonym}}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-6: Protokolleintrag mit pseudonymisiertem E-Mail-Text"
+    },
+    {
+      "id": "n17",
+      "name": "Vorgangsprotokoll schreiben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3250,
+        250
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "vorgangsprotokoll"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "zeitstempel": "={{ $json.zeitstempel }}",
+            "email": "={{ $json.protokoll_email }}",
+            "extraktionsergebnis": "={{ JSON.stringify($json.extraktionsergebnis) }}",
+            "status": "={{ $json.status }}",
+            "message": "={{ $json.message }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "st-5df5-0da1-9841-5793dbd06895-6, st-5df5-0da1-9841-5793dbd06895-7: Vorgangsprotokoll je verarbeiteter E-Mail"
+    },
+    {
+      "id": "n18",
+      "name": "Ausgabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3500,
+        250
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Protokoll vorbereiten').first().json;const {protokoll_email,...r}=p;return [{json:r}];"
+      },
+      "notes": "st-5df5-0da1-9841-5793dbd06895-3: Ausgabe extraktionsergebnis, status, message"
+    }
+  ],
+  "connections": {
+    "E-Mail Eingang": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Eingang pruefen und pseudonymisieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingang pruefen und pseudonymisieren": {
+      "main": [
+        [
+          {
+            "node": "Ausnahme vorhanden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ausnahme vorhanden": {
+      "main": [
+        [
+          {
+            "node": "Ausnahme melden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "KI Anfrage bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ausnahme melden": {
+      "main": [
+        [
+          {
+            "node": "Protokoll vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI Anfrage bauen": {
+      "main": [
+        [
+          {
+            "node": "Ollama Extraktion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Extraktion": {
+      "main": [
+        [
+          {
+            "node": "Extraktion auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraktion auswerten": {
+      "main": [
+        [
+          {
+            "node": "Erfassungsbogen schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erfassungsbogen schreiben": {
+      "main": [
+        [
+          {
+            "node": "Pflichtfelder fehlen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pflichtfelder fehlen": {
+      "main": [
+        [
+          {
+            "node": "Uebergabe pflichtfeldpruefung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis abschliessen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uebergabe pflichtfeldpruefung": {
+      "main": [
+        [
+          {
+            "node": "Aufruf pflichtfeldpruefung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufruf pflichtfeldpruefung": {
+      "main": [
+        [
+          {
+            "node": "Antwort uebernehmen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort uebernehmen": {
+      "main": [
+        [
+          {
+            "node": "Protokoll vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis abschliessen": {
+      "main": [
+        [
+          {
+            "node": "Protokoll vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technischer Fehler": {
+      "main": [
+        [
+          {
+            "node": "Protokoll vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorgangsprotokoll schreiben": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

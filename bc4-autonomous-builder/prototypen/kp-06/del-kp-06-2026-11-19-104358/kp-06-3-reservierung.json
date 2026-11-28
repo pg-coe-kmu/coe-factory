@@ -1,0 +1,711 @@
+{
+  "name": "kp-06 · 3/4 Automatisierte Reservierung und Buchungsmanagement",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        110
+      ],
+      "parameters": {
+        "content": "## kp-06 · 3/4 Automatisierte Reservierung und Buchungsmanagement\nBC4 v4.9.4 · 2026-11-26 · Lieferung `del-kp-06-2026-11-19-104358`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Legt Reservierungen beim Anbieter an, ruft Buchungsstatus ab, löst Stornierungen aus und erstellt Benachrichtigungsentwürfe.\n**Auslöser:** formTrigger\n**Bekommt:** `anfrage`, `angebotnummer`, `buchungsnummer`\n**Ruft auf:** „kp-06 · 4/4 Benachrichtigungsentwürfe erstellen“ – wenn Aktion abgeschlossen – mit `reservierungsnummer`, `status`, `zahlungsinformation`, `stornierbarkeit`\n**Gibt zurück:** `reservierungsnummer`, `status`, `zahlungsinformation`, `stornierbarkeit`, `message`\n**Tabelle:** vorgangsliste (nocodb, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (httpHeaderAuth)**: Vorgangsliste schreiben\n- Zugang **emailSend**: Sachbearbeitung benachrichtigen\n- In „Konfiguration“ eintragen: `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_VORGANGSLISTE`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG`\n- In „Aufruf benachrichtigungsentwurf“ den Workflow „kp-06 · 4/4 Benachrichtigungsentwürfe erstellen“ auswählen (From list)\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-26d9-5ed3-1682-ce59de66b523-3, st-26d9-5ed3-1682-ce59de66b523-4, st-26d9-5ed3-1682-ce59de66b523-5, st-26d9-5ed3-1682-ce59de66b523-6, st-26d9-5ed3-1682-ce59de66b523-7, st-26d9-5ed3-1682-ce59de66b523-8, st-26d9-5ed3-1682-ce59de66b523-9",
+        "height": 580,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Formular",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Reservierung, Buchungsprüfung, Stornierung",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "aktion",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "reservierung"
+                  },
+                  {
+                    "option": "buchungspruefung"
+                  },
+                  {
+                    "option": "stornierung"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "freigabe",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "nein"
+                  },
+                  {
+                    "option": "ja, geprueft und freigegeben"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "angebotnummer"
+            },
+            {
+              "fieldLabel": "buchungsnummer"
+            },
+            {
+              "fieldLabel": "origin"
+            },
+            {
+              "fieldLabel": "destination"
+            },
+            {
+              "fieldLabel": "departureDate"
+            },
+            {
+              "fieldLabel": "returnDate"
+            },
+            {
+              "fieldLabel": "adults"
+            },
+            {
+              "fieldLabel": "flightId"
+            },
+            {
+              "fieldLabel": "returnFlightId"
+            },
+            {
+              "fieldLabel": "hotelId"
+            },
+            {
+              "fieldLabel": "roomId"
+            },
+            {
+              "fieldLabel": "carId"
+            },
+            {
+              "fieldLabel": "providerId"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3, st-26d9-5ed3-1682-ce59de66b523-4, st-26d9-5ed3-1682-ce59de66b523-5: Manueller Start mit Freigabe durch Sachbearbeitung"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const f=$json;const s=v=>String(v??'').trim();return [{json:{api_basis:'https://bc04-travel-mock-api.onrender.com',nocodb_url:'EINTRAGEN_NOCODB_URL',nocodb_tabelle:'EINTRAGEN_NOCODB_TABELLE_VORGANGSLISTE',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG',feldzuordnung:{FLIGHT:{schluessel:'flight',felder:['direction','flightId','airline','flightNumber','departureAt','arrivalAt']},HOTEL:{schluessel:'hotel',felder:['hotelId','roomId','hotelName','roomName','checkIn','checkOut']},CAR:{schluessel:'car',felder:['carId','providerId','vehicleName','pickupAt','returnAt','pickupLocation']}},spalte:{FLIGHT:'flug',HOTEL:'hotel',CAR:'mietwagen'},anfrage:{origin:s(f.origin),destination:s(f.destination),departureDate:s(f.departureDate),returnDate:s(f.returnDate),adults:s(f.adults),flightId:s(f.flightId),returnFlightId:s(f.returnFlightId),hotelId:s(f.hotelId),roomId:s(f.roomId),carId:s(f.carId),providerId:s(f.providerId)},angebotnummer:s(f.angebotnummer),buchungsnummer:s(f.buchungsnummer),aktion:s(f.aktion),freigabe:s(f.freigabe)}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-8: Konfiguration, anbieterindividuelle Feldzuordnung je Leistungsart, Eingangsfelder"
+    },
+    {
+      "id": "n3",
+      "name": "Eingabe pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$json;const a=c.anfrage;const fehler=[];if(!c.freigabe.startsWith('ja'))fehler.push('Keine menschliche Freigabe erteilt');if(!['reservierung','buchungspruefung','stornierung'].includes(c.aktion))fehler.push('Unbekannte Aktion');if(c.aktion==='reservierung'){if(!c.angebotnummer)fehler.push('angebotnummer fehlt');for(const k of ['origin','destination','departureDate'])if(!a[k])fehler.push(k+' fehlt');if(!(Number(a.adults)>0))fehler.push('adults muss eine Zahl > 0 sein');if(a.returnFlightId&&!a.returnDate)fehler.push('returnFlightId braucht returnDate');if(!a.flightId&&!a.hotelId&&!a.carId)fehler.push('mindestens flightId, hotelId oder carId angeben');}else if(c.aktion&&!c.buchungsnummer)fehler.push('buchungsnummer fehlt');const body={origin:a.origin,destination:a.destination,departureDate:a.departureDate,adults:Number(a.adults)||0,children:0,infants:0,currency:'EUR'};for(const k of ['returnDate','flightId','returnFlightId','hotelId','roomId','carId','providerId'])if(a[k])body[k]=a[k];return [{json:{...c,gueltig:fehler.length===0,message:fehler.join('; '),reservierung_body:body,storno_body:{bookingNumber:c.buchungsnummer}}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3, st-26d9-5ed3-1682-ce59de66b523-5: Freigabe und Pflichtangaben je Aktion pruefen"
+    },
+    {
+      "id": "n4",
+      "name": "Eingabe gueltig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.gueltig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3: Weiter nur bei gueltiger, freigegebener Eingabe"
+    },
+    {
+      "id": "n5",
+      "name": "Eingabefehler melden",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        550
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{reservierungsnummer:'',status:'eingabefehler',zahlungsinformation:'unbekannt',stornierbarkeit:'unbekannt',message:'Eingabe unvollstaendig: '+$json.message}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3: Verstaendlicher Hinweis bei fehlender Freigabe oder Angabe"
+    },
+    {
+      "id": "n6",
+      "name": "Aktion Reservierung",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.aktion === 'reservierung' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3: Verzweigung Reservierung"
+    },
+    {
+      "id": "n7",
+      "name": "Aktion Stornierung",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1250,
+        450
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.aktion === 'stornierung' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-5: Verzweigung Stornierung oder Buchungspruefung"
+    },
+    {
+      "id": "n8",
+      "name": "Reservierung anlegen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        150
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.api_basis + '/reservation/create' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.reservierung_body) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3: POST /reservation/create beim Anbieter"
+    },
+    {
+      "id": "n9",
+      "name": "Stornierung ausloesen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        350
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.api_basis + '/booking/cancel' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.storno_body) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-5: POST /booking/cancel beim Anbieter"
+    },
+    {
+      "id": "n10",
+      "name": "Buchungsstatus abrufen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        550
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.api_basis + '/booking/snapshot?bookingNumber=' + encodeURIComponent($json.buchungsnummer) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-4: GET /booking/snapshot beim Anbieter"
+    },
+    {
+      "id": "n11",
+      "name": "Anbieterantwort auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        350
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Konfiguration').first().json;const e=$('Eingabe pruefen').first().json;const r=$json||{};const sc=Number(r.statusCode||0);let b=r.body;if(typeof b==='string'){try{b=JSON.parse(b)}catch(x){b={}}}b=b||{};const akt=e.aktion;const res=b.reservation||b;const items=Array.isArray(res.items)?res.items:[];const l={flug:[],hotel:[],mietwagen:[]};for(const it of items){const m=k.feldzuordnung[it.type];if(!m)continue;const q=it[m.schluessel]||{};const o={preis:it.price??null};for(const f of m.felder)o[f]=q[f]??null;l[k.spalte[it.type]].push(o);}const preis=res.price?res.price.totalPrice+' '+res.price.currency:'unbekannt';const grund=b.message||(sc?'HTTP '+sc:'keine Antwort des Anbieters');let status='fehlgeschlagen',ergebnis='fehlgeschlagen',zahl='unbekannt',storno='unbekannt',msg='',ausnahme=true;if(akt==='reservierung'){if(sc===201&&b.reservationNumber){status='reserviert';ergebnis='reserviert';ausnahme=false;zahl='offen: Reservierung '+(b.status||'')+' gueltig bis '+(b.expiresAt||'unbekannt')+', Gesamtpreis '+preis;msg='Reservierung '+b.reservationNumber+' zu Angebot '+e.angebotnummer+' angelegt.';}else msg='Reservierung fehlgeschlagen: '+grund;}else if(akt==='buchungspruefung'){if(sc===200&&b.bookingNumber){status=b.cancelledAt?'storniert':String(res.status||'unbekannt');ergebnis='abgerufen';ausnahme=false;zahl=b.paidAt?'bezahlt am '+b.paidAt+', '+preis:'unbekannt';storno=b.cancelledAt?'nein, bereits storniert am '+b.cancelledAt:'unbekannt (entscheidet der Anbieter beim Storno nach Zimmer-/Mietwagenbedingungen)';msg='Buchungsstatus '+b.bookingNumber+' abgerufen.';}else if(sc===404){status='nicht_gefunden';ergebnis='nicht gefunden';msg='Buchung nicht gefunden: '+grund;}else msg='Buchungsabruf fehlgeschlagen: '+grund;}else{if(sc===200&&b.cancelledAt){status='storniert';ergebnis='storniert';ausnahme=false;storno='storniert am '+b.cancelledAt;zahl=b.paidAt?'bezahlt am '+b.paidAt+', '+preis:'unbekannt';msg='Buchung '+b.bookingNumber+' storniert.';}else if(sc===404){status='nicht_gefunden';ergebnis='nicht gefunden';msg='Stornierung: Buchung nicht gefunden: '+grund;}else if(sc===409){storno='nein: '+grund;msg='Stornierung abgelehnt: '+grund;}else msg='Stornierung nicht eindeutig oder fehlgeschlagen: '+grund;}const d={zeitstempel:new Date().toISOString(),reservierungsnummer:String(b.reservationNumber||res.reservationNumber||''),status,message:msg,zahlungsinformation:zahl,stornierbarkeit:storno,aktion:akt,ergebnis,ausnahme,angebotnummer:e.angebotnummer,buchungsnummer:String(b.bookingNumber||e.buchungsnummer||''),flug:JSON.stringify(l.flug),hotel:JSON.stringify(l.hotel),mietwagen:JSON.stringify(l.mietwagen),gesamtpreis:preis,http_status:sc,freigabe_durch:'Sachbearbeitung (Formular)',entwurf_status:'zur Freigabe, nicht versendet'};return [{json:{...d,datensatz:d}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3, st-26d9-5ed3-1682-ce59de66b523-4, st-26d9-5ed3-1682-ce59de66b523-5, st-26d9-5ed3-1682-ce59de66b523-8: Ergebnis, Status, Zahlung, Stornierbarkeit, Flug/Hotel/Mietwagen extrahieren, Ausnahme markieren"
+    },
+    {
+      "id": "n12",
+      "name": "Vorgangsliste schreiben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        350
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url + '/api/v2/tables/' + $('Konfiguration').first().json.nocodb_tabelle + '/records' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.datensatz) }}",
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-3, st-26d9-5ed3-1682-ce59de66b523-4, st-26d9-5ed3-1682-ce59de66b523-5, st-26d9-5ed3-1682-ce59de66b523-7, st-26d9-5ed3-1682-ce59de66b523-8: Eintrag mit Zeitstempel und Status in NocoDB-Vorgangsliste"
+    },
+    {
+      "id": "n13",
+      "name": "Uebergabe benachrichtigungsentwurf",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        350
+      ],
+      "parameters": {
+        "jsCode": "const v=$('Anbieterantwort auswerten').first().json;return [{json:{reservierungsnummer:String(v.reservierungsnummer),status:String(v.status),zahlungsinformation:String(v.zahlungsinformation),stornierbarkeit:String(v.stornierbarkeit)}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Daten fuer Benachrichtigungsentwurf nach abgeschlossener Aktion"
+    },
+    {
+      "id": "n14",
+      "name": "Aufruf benachrichtigungsentwurf",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2500,
+        350
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "EINTRAGEN_WORKFLOW_ID_BENACHRICHTIGUNGSENTWURF"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6, st-26d9-5ed3-1682-ce59de66b523-9: Gekennzeichneten Entwurf zur Freigabe erstellen lassen"
+    },
+    {
+      "id": "n15",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        350
+      ],
+      "parameters": {
+        "jsCode": "const v=$('Anbieterantwort auswerten').first().json;const o={...$json};for(const k of ['reservierungsnummer','status','zahlungsinformation','stornierbarkeit','message'])if(o[k]===undefined)o[k]=v[k];return [{json:{...o,vorgang_message:v.message,vorgang_status:v.status,aktion:v.aktion,ausnahme:v.ausnahme,buchungsnummer:v.buchungsnummer,ki_hinweis:'Entwurf nur zur Freigabe durch die Sachbearbeitung; kein Versand an Kunden durch diesen Workflow.',kennzeichnung_vorhanden:o.kuenstlich_erzeugt===true}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6, st-26d9-5ed3-1682-ce59de66b523-9: Antwort des Ziels vollstaendig uebernehmen, Kennzeichnung pruefen"
+    },
+    {
+      "id": "n16",
+      "name": "Ausnahme vorhanden",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        350
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ausnahme === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-5: Ausnahmen eskalieren"
+    },
+    {
+      "id": "n17",
+      "name": "Sachbearbeitung benachrichtigen",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3250,
+        250
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "={{ 'Ausnahme: ' + $json.aktion + ' ' + ($json.buchungsnummer || $json.reservierungsnummer) }}",
+        "emailFormat": "text",
+        "text": "={{ 'Vorgang als Ausnahme markiert. Aktion: ' + $json.aktion + '\\nStatus: ' + $json.vorgang_status + '\\nMeldung: ' + $json.vorgang_message + '\\nBitte manuell pruefen. Der Kundenentwurf wurde NICHT versendet.' }}",
+        "options": {}
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-5: Sachbearbeitung aktiv benachrichtigen, nichts an Kunden"
+    },
+    {
+      "id": "n18",
+      "name": "Ergebnis nach Eskalation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3500,
+        250
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{...$('Antwort bauen').first().json,eskaliert:true}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-5: Ausgabe nach Eskalation"
+    },
+    {
+      "id": "n19",
+      "name": "Ergebnis ausgeben",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3250,
+        450
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{...$('Antwort bauen').first().json,eskaliert:false}}];"
+      },
+      "notes": "st-26d9-5ed3-1682-ce59de66b523-6: Ausgabe ohne Ausnahme"
+    }
+  ],
+  "connections": {
+    "Formular": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Eingabe pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe pruefen": {
+      "main": [
+        [
+          {
+            "node": "Eingabe gueltig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe gueltig": {
+      "main": [
+        [
+          {
+            "node": "Aktion Reservierung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Eingabefehler melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aktion Reservierung": {
+      "main": [
+        [
+          {
+            "node": "Reservierung anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aktion Stornierung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aktion Stornierung": {
+      "main": [
+        [
+          {
+            "node": "Stornierung ausloesen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buchungsstatus abrufen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reservierung anlegen": {
+      "main": [
+        [
+          {
+            "node": "Anbieterantwort auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stornierung ausloesen": {
+      "main": [
+        [
+          {
+            "node": "Anbieterantwort auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buchungsstatus abrufen": {
+      "main": [
+        [
+          {
+            "node": "Anbieterantwort auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anbieterantwort auswerten": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsliste schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorgangsliste schreiben": {
+      "main": [
+        [
+          {
+            "node": "Uebergabe benachrichtigungsentwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uebergabe benachrichtigungsentwurf": {
+      "main": [
+        [
+          {
+            "node": "Aufruf benachrichtigungsentwurf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufruf benachrichtigungsentwurf": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort bauen": {
+      "main": [
+        [
+          {
+            "node": "Ausnahme vorhanden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ausnahme vorhanden": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ergebnis ausgeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung benachrichtigen": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis nach Eskalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

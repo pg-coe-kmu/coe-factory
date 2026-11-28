@@ -1,0 +1,232 @@
+{
+ "pruefart": "trockenlauf",
+ "art": "Trockenlauf: Workflows in einem lokalen n8n ausgeführt, externe Systeme und Sprachmodell durch Attrappen ersetzt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "keines (Antworten des Sprachmodells sind im Trockenlauf fest vorgegeben)",
+ "ausfuehrung": "1076",
+ "zeit": "2026-11-26T19:32:26.811Z",
+ "umgebung": "n8n 1.123 lokal; Attrappen für Mail-Postfach, Ollama, NocoDB, Postgres, Mailversand, Formular und Reise-Mock-API (Antworten aus den API-Beispielen der Lieferung)",
+ "testfaelle_datei": "kp-06-testfaelle.json",
+ "befunde": [
+  "Workflow 1, Baustein „Eingang pruefen und pseudonymisieren“: Die Spracherkennung ist zu eng (feste Liste weniger Wörter, mindestens zwei Treffer). Kurze oder untypisch formulierte deutsche und englische Mails gelten als unbekannte Sprache und gehen als Ausnahme in den manuellen Ablauf. Betrifft TF-05 und TF-11. Der Workflow bricht dabei nicht ab und protokolliert die Ausnahme."
+ ],
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Workflow läuft durch und gibt status und message aus; Absender und Text kommen aus der Mail."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Bogen enthält alle Pflichtfelder; status erfasst; Protokolleintrag mit Zeitstempel."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: nur zielort und erwachsene belegt."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: status ausnahme, Grund Sprache; kein Aufruf des Sprachmodells."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-5#1",
+   "bestanden": false,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 0 von 2 Prüfungen bestanden. Nicht bestanden: unsicheres Feld in unsichere_felder (null); Präfix [UNSICHER] im Bogen (zielort: undefined) Ursache: Die Spracherkennung im Baustein „Eingang pruefen und pseudonymisieren“ zählt nur zwölf deutsche und zehn englische Wörter und verlangt zwei Treffer. Dieser deutsche Satz hat nur einen („wir“), gilt als „Sprache nicht erkannt“ und geht als Ausnahme in den manuellen Ablauf. Das Sprachmodell wird nicht aufgerufen, es entsteht kein Bogen."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: Protokollzeile mit zeitstempel, email, extraktionsergebnis, status, message."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: status ausnahme; kein Aufruf des Sprachmodells."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: status ausnahme; Meldung fordert manuelle Nachprüfung."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#3",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Betriebsziel (Anteil über einen Monat), im Trockenlauf nicht prüfbar; Nachweis aus dem Vorgangsprotokoll im Betrieb."
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-8#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: ki_hinweis im Bogen; ki_hinweis in der Ausgabe."
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-9#1",
+   "bestanden": false,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 3 Prüfungen bestanden. Nicht bestanden: Prompt enthält [TEL_1] und [EMAIL_1] (Prompt-Ende: ); Datum 2026-06-03 bleibt im Prompt erhalten (Prompt-Ende: ) Ursache: Gleiche Ursache wie TF-05: Der Satz enthält keins der gezählten Wörter, gilt als „Sprache nicht erkannt“ und wird nicht extrahiert. Die Pseudonymisierung selbst ist damit in diesem Fall nicht geprüft; in TF-12 und im Code ist sie vorhanden."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-10#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: geheim123 nicht im Prompt; geheim123 nicht im Bogen; geheim123 nicht im Protokoll."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: status rueckfrage_entwurf_erstellt; Entwurf beginnt mit dem Hinweis-Satz; Entwurf nennt Rückreisedatum und Budget; Sachbearbeitung erhält E-Mail."
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-4#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: E-Mail nur an die Sachbearbeitung; freigabe_status ausstehend."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Vorgangsliste enthält reservierungsnummer RES-…; Ausgabe enthält benachrichtigungsentwurf."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-3#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: Zeile mit zeitstempel und status fehlgeschlagen."
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Zeile mit status PAID; zahlungsinformation „bezahlt am …“; stornierbarkeit „unbekannt …“; Auskunftsentwurf in der Ausgabe."
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-4#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: Zeile mit zeitstempel und status nicht_gefunden."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Zeile mit ergebnis storniert; Stornierungsentwurf in der Ausgabe."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: 409 führt zu ausnahme=true; E-Mail an die Sachbearbeitung; keine Kunden-Mail."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: Zeile mit zeitstempel und status storniert."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Ausgabe enthält benachrichtigungsentwurf; keine E-Mail an Kunden."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-7#2",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Betriebsziel (Anteil über einen Monat), im Trockenlauf nicht prüfbar; Nachweis aus der Vorgangsliste im Betrieb."
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-8#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Spalte flug enthält flightId mit Preis; Spalte mietwagen enthält carId mit Preis."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-9#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Ausgabe: kuenstlich_erzeugt true; Ausgabe: kennzeichnung_vorhanden true."
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: status entwurf_zur_freigabe; Zeile in der Vorgangsliste; E-Mail an die Sachbearbeitung, keine an Kunden."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-9#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: kuenstlich_erzeugt true; Entwurf beginnt mit dem Hinweissatz."
+  },
+  {
+   "nr": 28,
+   "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-1#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: organisatorisches Kriterium, kein Workflow. Nachweis durch einen Menschen."
+  },
+  {
+   "nr": 29,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-1#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: organisatorisches Kriterium, kein Workflow. Nachweis durch einen Menschen."
+  },
+  {
+   "nr": 30,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-2#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: organisatorisches Kriterium, kein Workflow. Nachweis durch einen Menschen."
+  },
+  {
+   "nr": 31,
+   "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-7#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: organisatorisches Kriterium, kein Workflow. Nachweis durch einen Menschen."
+  }
+ ]
+}

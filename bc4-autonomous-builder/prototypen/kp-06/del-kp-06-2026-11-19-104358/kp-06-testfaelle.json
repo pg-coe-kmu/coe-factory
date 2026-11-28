@@ -1,0 +1,316 @@
+[
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-2#1",
+  "eingabe": {
+   "from": "kunde@example.org",
+   "subject": "Reise",
+   "text": "Wir moechten nach Madrid."
+  },
+  "erwartung": "Der Workflow startet und gibt status und message aus."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#1",
+  "eingabe": {
+   "text": "Wir reisen von Frankfurt am Main nach Madrid vom 2026-12-10 bis 2026-12-17 mit 2 Erwachsenen, Flug und Hotel, Budget 2000 Euro."
+  },
+  "erwartung": "Der NocoDB-Bogen enthaelt alle Pflichtfelder, status erfasst, Protokolleintrag folgt in unter zwei Minuten."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#2",
+  "eingabe": {
+   "text": "Bitte eine Reise nach Madrid mit 2 Personen."
+  },
+  "erwartung": "Nur zielort und erwachsene sind belegt, budget und Daten bleiben null."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-3#3",
+  "eingabe": {
+   "text": "Tervetuloa matka Madridiin kahdelle"
+  },
+  "erwartung": "Status ausnahme mit Grund, dass die Sprache nicht erkannt wurde."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-5#1",
+  "eingabe": {
+   "text": "Wir wollen irgendwo in den Sueden, eventuell Malaga, ab Frankfurt."
+  },
+  "erwartung": "Unsicheres Feld steht in unsichere_felder und hat im Bogen das Praefix [UNSICHER]."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-6#1",
+  "eingabe": {
+   "text": "Reise nach Madrid fuer 2 Erwachsene"
+  },
+  "erwartung": "vorgangsprotokoll enthaelt eine Zeile mit zeitstempel, email, extraktionsergebnis, status und message."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#1",
+  "eingabe": {
+   "subject": "Telefonnotiz",
+   "text": "Anruf vom Kunden wegen Reise"
+  },
+  "erwartung": "Status ausnahme und kein KI-Aufruf."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#2",
+  "eingabe": {
+   "text": "Gruppenreise mit 25 Personen ueber Rom, Athen und Istanbul"
+  },
+  "erwartung": "Status ausnahme, Meldung fordert manuelle Nachpruefung."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-7#3",
+  "eingabe": {
+   "auswertung": "Statusverteilung vorgangsprotokoll eines Monats"
+  },
+  "erwartung": "Anteil status erfasst liegt zwischen 50 und 65 %."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-8#1",
+  "eingabe": {
+   "text": "Reise nach Madrid fuer 2 Erwachsene"
+  },
+  "erwartung": "Bogen und Ausgabe enthalten ki_hinweis mit dem KI-Hinweis."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-9#1",
+  "eingabe": {
+   "text": "Abreise 2026-06-03, Rueckruf unter +49 171 1234567 oder max@example.org"
+  },
+  "erwartung": "Prompt enthaelt [TEL_1] und [EMAIL_1], das Datum 2026-06-03 bleibt erhalten."
+ },
+ {
+  "workflow": "extraktionsemails",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-10#1",
+  "eingabe": {
+   "text": "Reise nach Madrid. Passwort: geheim123"
+  },
+  "erwartung": "geheim123 erscheint weder im Prompt noch im Bogen noch im Protokoll."
+ },
+ {
+  "workflow": "pflichtfeldpruefung",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-4#1",
+  "eingabe": {
+   "extraktionsergebnis": {
+    "abreiseort": "Frankfurt am Main",
+    "zielort": "Madrid",
+    "hinreisedatum": "2026-12-10",
+    "rueckreisedatum": null,
+    "erwachsene": 2,
+    "kinder": 0,
+    "leistungsarten": [
+     "flug"
+    ],
+    "budget": null
+   }
+  },
+  "erwartung": "status rueckfrage_entwurf_erstellt, rueckfrageentwurf beginnt mit dem Hinweis-Satz und nennt Rückreisedatum und Budget, Sachbearbeitung erhält E-Mail."
+ },
+ {
+  "workflow": "pflichtfeldpruefung",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-4#2",
+  "eingabe": {
+   "extraktionsergebnis": {
+    "abreiseort": "",
+    "zielort": "Madrid",
+    "hinreisedatum": "2026-12-10",
+    "rueckreisedatum": "2026-12-17",
+    "erwachsene": 2,
+    "leistungsarten": [
+     "hotel"
+    ],
+    "budget": 1500
+   }
+  },
+  "erwartung": "Es wird keine E-Mail an den Kunden gesendet, nur an die Sachbearbeitung, und die Ausgabe enthält freigabe_status ausstehend."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-3#1",
+  "eingabe": {
+   "aktion": "reservierung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "angebotnummer": "ANG-1",
+   "origin": "Frankfurt am Main",
+   "destination": "Madrid",
+   "departureDate": "2026-12-10",
+   "adults": "2",
+   "hotelId": "HOT-1001",
+   "roomId": "ROOM-101"
+  },
+  "erwartung": "Vorgangsliste enthaelt reservierungsnummer RES-..., Ausgabe enthaelt benachrichtigungsentwurf."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-3#2",
+  "eingabe": {
+   "aktion": "reservierung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "angebotnummer": "ANG-1",
+   "origin": "Frankfurt am Main",
+   "destination": "Madrid",
+   "departureDate": "2026-12-10",
+   "adults": "2",
+   "hotelId": "HOT-1001",
+   "roomId": "ROOM-999"
+  },
+  "erwartung": "Vorgangsliste-Zeile mit zeitstempel und status fehlgeschlagen."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-4#1",
+  "eingabe": {
+   "aktion": "buchungspruefung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "buchungsnummer": "BOOK-20261115-T4XW9P"
+  },
+  "erwartung": "Zeile mit status PAID, zahlungsinformation 'bezahlt am ...' und stornierbarkeit 'unbekannt ...', Auskunftsentwurf in Ausgabe."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-4#2",
+  "eingabe": {
+   "aktion": "buchungspruefung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "buchungsnummer": "BOOK-20261115-XXXXXX"
+  },
+  "erwartung": "Zeile mit zeitstempel und status nicht_gefunden."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#1",
+  "eingabe": {
+   "aktion": "stornierung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "buchungsnummer": "BOOK-20261115-T4XW9P"
+  },
+  "erwartung": "Zeile mit ergebnis storniert, Stornierungsentwurf in Ausgabe."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#2",
+  "eingabe": {
+   "aktion": "stornierung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "buchungsnummer": "BOOK-MIT-ROOM-105"
+  },
+  "erwartung": "409 fuehrt zu ausnahme=true und E-Mail an Sachbearbeitung, keine Kunden-Mail."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-5#3",
+  "eingabe": {
+   "aktion": "stornierung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "buchungsnummer": "BOOK-20261115-T4XW9P"
+  },
+  "erwartung": "Zeile mit zeitstempel und status storniert."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-6#1",
+  "eingabe": {
+   "aktion": "buchungspruefung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "buchungsnummer": "BOOK-20261115-T4XW9P"
+  },
+  "erwartung": "Ausgabe enthaelt benachrichtigungsentwurf, es wird keine E-Mail an Kunden gesendet."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-7#2",
+  "eingabe": {
+   "auswertung": "Vorgangsliste eines Monats"
+  },
+  "erwartung": "Anteil Zeilen mit ergebnis ungleich fehlgeschlagen ist mindestens 60 %."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-8#1",
+  "eingabe": {
+   "aktion": "reservierung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "angebotnummer": "ANG-2",
+   "origin": "Frankfurt am Main",
+   "destination": "Madrid",
+   "departureDate": "2026-12-10",
+   "returnDate": "2026-12-17",
+   "adults": "2",
+   "flightId": "FL-1001",
+   "carId": "CAR-1001",
+   "providerId": "PROV-SIXT-01"
+  },
+  "erwartung": "Spalten flug und mietwagen enthalten flightId bzw. carId mit Preis."
+ },
+ {
+  "workflow": "reservierung",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-9#1",
+  "eingabe": {
+   "aktion": "buchungspruefung",
+   "freigabe": "ja, geprueft und freigegeben",
+   "buchungsnummer": "BOOK-20261115-T4XW9P"
+  },
+  "erwartung": "Ausgabe enthaelt kuenstlich_erzeugt true und kennzeichnung_vorhanden true."
+ },
+ {
+  "workflow": "benachrichtigungsentwurf",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-6#1",
+  "eingabe": {
+   "reservierungsnummer": "RES-20261115-K7M2QX",
+   "status": "PENDING",
+   "zahlungsinformation": "offen",
+   "stornierbarkeit": "unbekannt"
+  },
+  "erwartung": "Status entwurf_zur_freigabe, Zeile in vorgangsliste, E-Mail an Sachbearbeitung, keine E-Mail an Kunden."
+ },
+ {
+  "workflow": "benachrichtigungsentwurf",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-9#1",
+  "eingabe": {
+   "reservierungsnummer": "RES-1",
+   "status": "CANCELLED",
+   "zahlungsinformation": "bezahlt",
+   "stornierbarkeit": "nein"
+  },
+  "erwartung": "Antwort enthaelt kuenstlich_erzeugt true und benachrichtigungsentwurf beginnt mit dem Hinweissatz."
+ },
+ {
+  "workflow": "kein Workflow (organisatorisch)",
+  "kriterium_id": "st-5df5-0da1-9841-5793dbd06895-1#1",
+  "eingabe": null,
+  "erwartung": "Given das Pflichtfeldschema für den Erfassungsbogen, When es vor Inbetriebnahme des Extraktionsdienstes vorliegt, Then ist es vollständig dokumentiert, versioniert und für alle Beteiligten verbindlich.",
+  "ergaenzt": "organisatorisch"
+ },
+ {
+  "workflow": "kein Workflow (organisatorisch)",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-1#1",
+  "eingabe": null,
+  "erwartung": "Given die Angebotsliste und Vorgangsliste sind nicht in NocoDB migriert, When der Migrationsprozess gestartet wird, Then liegen beide Listen in NocoDB als strukturierte Datenbank vor und sind für die Integrationsschicht nutzbar.",
+  "ergaenzt": "organisatorisch"
+ },
+ {
+  "workflow": "kein Workflow (organisatorisch)",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-2#1",
+  "eingabe": null,
+  "erwartung": "Given ein neuer Anbieter soll integriert werden, When die Prüfung des Zugriffswegs (API oder RPA) abgeschlossen ist, Then ist das Ergebnis dokumentiert und die Integrationsschicht kann den passenden Weg nutzen.",
+  "ergaenzt": "organisatorisch"
+ },
+ {
+  "workflow": "kein Workflow (organisatorisch)",
+  "kriterium_id": "st-26d9-5ed3-1682-ce59de66b523-7#1",
+  "eingabe": null,
+  "erwartung": "Given ein Anbieterportal bietet weder eine API noch ein zuverlässig automatisierbares Web-Interface, When der Workflow gestartet wird, Then verbleibt der Vorgang im manuellen Ablauf und wird nicht von der Integrationsschicht bearbeitet.",
+  "ergaenzt": "organisatorisch"
+ }
+]
