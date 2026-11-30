@@ -1,0 +1,208 @@
+{
+ "pruefart": "trockenlauf",
+ "art": "Trockenlauf: Workflows in einem lokalen n8n ausgeführt, externe Systeme und Sprachmodell durch Attrappen ersetzt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "keines (Antworten des Sprachmodells sind im Trockenlauf fest vorgegeben)",
+ "ausfuehrung": "1063",
+ "zeit": "2026-11-30T17:44:25.112Z",
+ "umgebung": "n8n 1.123 lokal; Attrappen für die Datentabelle der Klausurtermine, EspoCRM, Grafana, NocoDB (Wissensbasis und Workflow-Log), Ollama, Claude, Nextcloud (Ablage und Freigabe), OKR-Tooling, Whisper, PaddleOCR und den Mailversand. Die Workflows 1 bis 4 liefen verkettet wie im Betrieb",
+ "testfaelle_datei": "kp-01-testfaelle.json",
+ "befunde": [
+  "Workflow 3, Baustein „Ollama Synthese“: Der Baustein sendet nie. Im Ausdruck für den Anfragekörper stehen zwei schließende geschweifte Klammern mitten im Ausdruck („options: {temperature: 0}}) }}“); n8n meldet „invalid syntax“, bevor eine Anfrage hinausgeht. Der Workflow fällt deshalb in jedem Lauf auf „Claude Fallback“ zurück: Das lokale Modell wird nie benutzt, jede Synthese geht an den Cloud-Dienst. Der Ablauf danach funktioniert (Testfälle 10 und 12 bestehen über den Fallback). Derselbe Fehlertyp wie im ersten UC2-Bau (Lauf 1090); die statische Prüfung des Generators erkennt ihn nicht.",
+  "Workflow 2 und 3: Die Kennungen der Pseudonymisierung passen nicht zusammen (PERSON_1 in Workflow 2, „[KONTAKT_A]“ in Workflow 3). Das Zurücksetzen des Namens nach der Verarbeitung findet nie statt. Betrifft Testfall 9. Nach außen geht dabei kein Klarname.",
+  "Workflow 2, Baustein „Normalisieren“: Das Feld daten.espo.email trägt weder Quellenvermerk noch den Hinweis „LAGEBILD VORLAEUFIG“; die Felder name, metric und record tragen beides. Geprüft wurde je Quelle, deshalb bestehen die Testfälle 6 und 8.",
+  "Workflow 2: Fällt eine Quelle aus, steht „teilweise“ nur im Log-Eintrag des Abrufs. Die Rückgabe des Workflows übernimmt den Status der Draft-Ablage („abgelegt_wartet_auf_freigabe“); wer nur die Rückgabe liest, sieht den Ausfall nicht (Testfall 8).",
+  "Nicht prüfbar im Trockenlauf: Zeitvorgaben wie „vor dem nächsten Morgen“ (Testfall 24) und der Zeitplan alle 15 Minuten. Geprüft ist, dass Dateien und Einträge nach einem Lauf vorliegen."
+ ],
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-1#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Datenabruf wurde aufgerufen (Abruf bei EspoCRM, Grafana, NocoDB); Zeile 7 der Termintabelle wird auf erledigt gesetzt; Ausgabe: Lauf erledigt; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-1#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Draft liegt in Nextcloud, abgelegt vor dem Klausurbeginn; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Log-Eintrag mit status erfolgreich und Meldung zum Abruf aller drei Quellen; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-2#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: E-Mail an die Geschäftsführung nennt Grafana; daten.grafana.metric enthält den Ausfallhinweis; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-2#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: daten.espo enthält nur name und email; Telefonnummer steht weder in der Ausgabe noch im Prompt noch in einer Datei; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: jede der drei Quellen in daten trägt „[Quelle: …“ und den Abrufzeitpunkt; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: daten.nocodb.record enthält „KB-Abschnitt: AUSSTEHEND“; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-7#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: jede der drei Quellen in daten trägt „LAGEBILD VORLAEUFIG“; Abruf ist im Log mit status teilweise vermerkt; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-9#1",
+   "bestanden": false,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 4 Prüfungen bestanden. Nicht bestanden: draft_aufgeloest enthält wieder „Max Muster“ (draft_aufgeloest nennt den Namen nicht; Kontaktzeile im Draft: \"Ansprechpartner: [KONTAKT_A].\") Ursache: Die beiden Workflows benutzen verschiedene Kennungen. Workflow 2 ersetzt den Namen durch PERSON_1 und will PERSON_1 im fertigen Draft wieder zurücktauschen. Workflow 3 schreibt in den Prompt aber fest „[KONTAKT_A]“. Das Sprachmodell sieht PERSON_1 nie und kann es nicht in den Draft schreiben; es gibt nichts zurückzutauschen. Der Name fehlt deshalb im Dokument für die Geschäftsführung."
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-5#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Draft hat die Abschnitte Lagebild (mit Umsatz und Churn) und Agenda-Entwurf; weder Klarname noch E-Mail-Adresse im Draft oder im Prompt; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-5#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 5 von 5 Prüfungen bestanden: E-Mail an die Geschäftsführung: LLM nicht erreichbar; Rückgabe: status fehler_llm_nicht_erreichbar, draft leer; Draft-Ablage nicht aufgerufen (keine Datei in Nextcloud); nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-8#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: übergebener Draft beginnt mit dem KI-Hinweissatz; ki_generiert: true im Kopf und im Metadatenkommentar; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 5 von 5 Prüfungen bestanden: Datei Klausur-Draft_2025-03-10_09_00_ENTWURF_NICHT_FREIGEGEBEN.md liegt im Ordner; E-Mail an die Geschäftsführung; status abgelegt_wartet_auf_freigabe; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-703c-a5c0-a016-79366fe7cea8-6#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Rückgabe: final false, freigabestatus nicht_freigegeben; Dokumentkopf nennt den Status ENTWURF; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-7#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Dokument beginnt mit dem KI-Hinweissatz; E-Mail enthält den Hinweis auf KI-Erzeugung; nur bekannte Aufrufe an die nachgespielten Dienste; E-Mails gehen nur an die Geschäftsführung."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-1#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Lauf geht durch „OCR PaddleOCR“; Lauf endet erfolgreich; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-1#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Log-Eintrag enthält „Extraktion Whisper abgeschlossen“; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: protokoll enthält die Abschnitte Beschluesse, Diskussionspunkte und Aktionspunkte; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-2#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: protokoll enthält „aus Bild extrahiert“; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-2#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: genau eine Freigabe, für die Protokolldatei; Freigabe nur für die konfigurierte Gruppe, nur Leserecht; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: OKR-Tooling erhält ein Objective mit status entwurf und Key Results; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-3#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: OKR-Eintrag im selben Lauf, Quelle „n8n Protokollverarbeitung“; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-3#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: status teilweise; eine _OKR.json liegt in Nextcloud; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: status erfolgreich; Protokolldatei und OKR-Eintrag liegen nach dem Lauf vor; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-4#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Log-Eintrag mit status und meldung; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-5#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: protokoll enthält „aus Audio extrahiert“ und den Abschnitt Beschluesse; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-592d-60c5-c0cd-4eab59bdbf35-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: protokoll beginnt mit dem KI-Hinweis und enthält „ki_erzeugt: true“; okr.metadaten.ki_erzeugt ist true; genau ein Eintrag im Workflow-Log; nur bekannte Aufrufe an die nachgespielten Dienste."
+  }
+ ]
+}

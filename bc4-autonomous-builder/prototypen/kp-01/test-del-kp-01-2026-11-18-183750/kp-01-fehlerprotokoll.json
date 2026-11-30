@@ -1,0 +1,99 @@
+{
+  "name": "kp-01 · Fehlerprotokoll",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -40
+      ],
+      "parameters": {
+        "content": "## kp-01 · Fehlerprotokoll\nBC4 v4.9.4 · 2026-11-23 · Lieferung `del-kp-01-2026-11-18-183750`\n\n**Aufgabe:** schreibt jeden Fehler der Workflows dieses Projekts in die Data Table `bc4_fehlerprotokoll` (Workflow, Baustein, Meldung, Link zur Ausführung). Keine Nutzdaten.\n**Auslöser:** Error Trigger (n8n startet ihn, wenn ein Workflow mit dieser Einstellung fehlschlägt)\n\n**Einrichten:**\n- Data Table `bc4_fehlerprotokoll` anlegen, Spalten: zeit, projekt, workflow, workflow_id, ausfuehrung_id, ausfuehrung_url, baustein, fehler, modus (alle Text)\n- Speichern (veröffentlichen nur, wenn n8n es verlangt)\n- In jedem Workflow von kp-01: Settings → Error Workflow „kp-01 · Fehlerprotokoll“",
+        "height": 320,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "f1",
+      "name": "Fehler aufgetreten",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f2",
+      "name": "Fehler aufbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Vom Generator. Nur Metadaten, keine Nutzdaten (Datenschutz).\nconst e = $json.execution || {};\nconst t = $json.trigger || {};\nconst err = e.error || t.error || {};\nreturn [{ json: {\n  zeit: new Date().toISOString(),\n  projekt: \"kp-01\",\n  workflow: String($json.workflow?.name || ''),\n  workflow_id: String($json.workflow?.id || ''),\n  ausfuehrung_id: String(e.id || ''),\n  ausfuehrung_url: String(e.url || ''),\n  baustein: String(e.lastNodeExecuted || err.node?.name || ''),\n  fehler: String(err.message || err.description || 'unbekannter Fehler').slice(0, 1000),\n  modus: String(e.mode || t.mode || ''),\n} }];"
+      },
+      "notes": "Vom Generator (v4.9.4). Nur Metadaten, keine Nutzdaten."
+    },
+    {
+      "id": "f3",
+      "name": "Fehler speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "bc4_fehlerprotokoll"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "Data Table bc4_fehlerprotokoll vorher anlegen (Spalten siehe Notiz)."
+    }
+  ],
+  "connections": {
+    "Fehler aufgetreten": {
+      "main": [
+        [
+          {
+            "node": "Fehler aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler aufbereiten": {
+      "main": [
+        [
+          {
+            "node": "Fehler speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

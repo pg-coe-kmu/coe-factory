@@ -2,12 +2,13 @@
  "pruefart": "statisch",
  "art": "Statische Prüfung des Generators v4.9.4, nicht ausgeführt",
  "generator_version": "v4.9.4",
- "generator_modell": "gpt-4o-2024-08-06 (Plan); claude-opus-5-5, claude-sonnet-5-5 (Workflows)",
+ "generator_modell": "gpt-4o-2024-08-06 (Plan); claude-opus-5-5 (Workflows)",
  "ausfuehrung": "1063",
  "lieferung": "kp-01/test-del-kp-01-2026-11-18-183750",
  "ticket_set_sha": "92d2e5e4d3c8a67713c1867296ce7300482ffd75",
  "kette_ok": true,
  "testfaelle_datei": "kp-01-testfaelle.json",
+ "vermerke": [],
  "ergebnisse": [
   {
    "nr": 1,
