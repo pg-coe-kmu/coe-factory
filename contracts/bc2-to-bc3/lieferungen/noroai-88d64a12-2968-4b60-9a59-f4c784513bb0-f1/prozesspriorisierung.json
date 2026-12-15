@@ -1,0 +1,165 @@
+{
+  "priorisierung_id": "c16f541b-b578-44ce-94a0-32e8040d01a4",
+  "schema_version": "3.2",
+  "company_id": "7c2d5ee9-2a9a-5990-810f-502ea2b2012d",
+  "paket_id": "88d64a12-2968-4b60-9a59-f4c784513bb0",
+  "uebergeben_am": "2026-12-10T07:41:06.153285+00:00",
+  "fassung": 1,
+  "erzeugt_am": "2026-12-14T17:16:30.581923+00:00",
+  "score_formel": "`score = impact × (11 − umsetzungskomplexitaet)`, Bereich 1…100.\n\n- `impact = round((impact_monetaer + nutzwert) / 2)` — beide auf 1–10.\n- `umsetzungskomplexitaet = round(11 − 2 × Mittel der vier BC1-Skalen)`; fehlen die Skalen, urteilt das LLM und die Herkunft ist `geurteilt`.\n- Die **lineare** Umkehrung der Komplexität ist bewusst gesetzt, obwohl der Sprung ins sehr Aufwendige fachlich überproportional wäre — offengelegt, nicht kaschiert (ADR-006 · BC2).",
+  "konzept_ids": [
+    "4397ae98-28e8-4a24-a03c-332a258dc455"
+  ],
+  "eintraege": [
+    {
+      "potenzialrang": 1,
+      "prioritaetsgruppe": "PRIO 2",
+      "potenzial_id": "8d0370af-f2b0-4bb3-8dd4-d6a977549311",
+      "konzept_id": "4397ae98-28e8-4a24-a03c-332a258dc455",
+      "titel": "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen",
+      "kp_id": "KP-06",
+      "betroffene_teilprozess_ids": [
+        "KP-06.TP-2"
+      ],
+      "kategorie": "Optional",
+      "impact": 5,
+      "impact_monetaer": 4,
+      "nutzwert_mittel": 5.6,
+      "umsetzungskomplexitaet": 5,
+      "komplexitaet_herkunft": "gemessen",
+      "score": 30,
+      "aufwand_pt": 18.0,
+      "einsparung_eur_jahr": {
+        "min": 1858,
+        "max": 5635
+      },
+      "investition_eur_richtwert": 14400,
+      "amortisation_monate": {
+        "min": 30.7,
+        "max": 93.0
+      }
+    },
+    {
+      "potenzialrang": 2,
+      "prioritaetsgruppe": "PRIO 2",
+      "potenzial_id": "4ef451de-7a48-407c-921c-1d00ce2e73ad",
+      "konzept_id": "4397ae98-28e8-4a24-a03c-332a258dc455",
+      "titel": "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen",
+      "kp_id": "KP-06",
+      "betroffene_teilprozess_ids": [
+        "KP-06.TP-3",
+        "KP-06.TP-4",
+        "KP-06.TP-5"
+      ],
+      "kategorie": "Zurueckgestellt",
+      "impact": 5,
+      "impact_monetaer": 4,
+      "nutzwert_mittel": 6.8,
+      "umsetzungskomplexitaet": 6,
+      "komplexitaet_herkunft": "geurteilt",
+      "score": 25,
+      "aufwand_pt": 35.0,
+      "einsparung_eur_jahr": {
+        "min": 1858,
+        "max": 5779
+      },
+      "investition_eur_richtwert": 28000,
+      "amortisation_monate": {
+        "min": 58.1,
+        "max": 180.9
+      }
+    },
+    {
+      "potenzialrang": 3,
+      "prioritaetsgruppe": "PRIO 3",
+      "potenzial_id": "096d9e21-45e1-45cb-93e5-fa5a6c93cc76",
+      "konzept_id": "4397ae98-28e8-4a24-a03c-332a258dc455",
+      "titel": "Angebotsrecherche und Optionszusammenstellung assistieren",
+      "kp_id": "KP-06",
+      "betroffene_teilprozess_ids": [
+        "KP-06.TP-2"
+      ],
+      "kategorie": "Zurueckgestellt",
+      "impact": 3,
+      "impact_monetaer": 1,
+      "nutzwert_mittel": 4.8,
+      "umsetzungskomplexitaet": 7,
+      "komplexitaet_herkunft": "geurteilt",
+      "score": 12,
+      "aufwand_pt": 28.0,
+      "einsparung_eur_jahr": {
+        "min": 557,
+        "max": 2167
+      },
+      "investition_eur_richtwert": 22400,
+      "amortisation_monate": {
+        "min": 124.0,
+        "max": 482.3
+      }
+    }
+  ],
+  "prozess_raenge": [
+    {
+      "prozessrang": 1,
+      "kp_id": "KP-06",
+      "konzept_id": "4397ae98-28e8-4a24-a03c-332a258dc455",
+      "bestes_potenzial_id": "8d0370af-f2b0-4bb3-8dd4-d6a977549311",
+      "bester_score": 30,
+      "anzahl_potenziale": 3
+    }
+  ],
+  "gestrichene_potenziale": [],
+  "ausgangslage": {
+    "unternehmen": {
+      "name": "NoroAI Consulting GmbH",
+      "branche": "KI-Beratung",
+      "mitarbeitende": 10,
+      "region": "FH-Suedwestfalen-Region",
+      "geschaeftsmodell": "KI-Beratung mit eigenem Tech-Stack"
+    },
+    "herausforderungen": [
+      {
+        "beschreibung": "Hoher manueller Übertragungsaufwand zwischen E-Mail, Erfassungsbogen, Angebotsliste, Anbieterportal und Vorgangsliste",
+        "auswirkung": "Bindet Sachbearbeitungskapazität für repetitive Dateneingabe statt für inhaltliche Vorgangsbearbeitung; erhöht die Fehleranfälligkeit durch mehrfaches Abtippen derselben Nummern und Werte.",
+        "haeufigkeit": "Bei jeder eingehenden Reiseanfrage und jedem nachgelagerten Vorgangsschritt",
+        "kp_ids": [
+          "KP-06"
+        ]
+      },
+      {
+        "beschreibung": "Fehlerquellen beim manuellen Herausschreiben und Übertragen von Reisedaten, Vorgangsnummern und Statuswerten",
+        "auswirkung": "Zahlendreher, vergessene Statusaktualisierungen und inkonsistente Einträge entstehen systematisch; Korrekturen erzeugen Folgeaufwand und belasten das Vertrauen in die Datenbasis.",
+        "haeufigkeit": "Wiederkehrend bei jedem manuellen Übertragungsschritt",
+        "kp_ids": [
+          "KP-06"
+        ]
+      },
+      {
+        "beschreibung": "Rückfragen bei unvollständigen Angaben und fehlender systemseitiger Statusüberblick",
+        "auswirkung": "Koordinationsaufwand ohne Werkzeugunterstützung verlangsamt die Bearbeitung und macht den Prozessfortschritt abhängig von individuellem Wissen der Sachbearbeitung.",
+        "haeufigkeit": "Regelmäßig bei unvollständigen Anfragen und bei Statusabfragen durch Kunden",
+        "kp_ids": [
+          "KP-06"
+        ]
+      },
+      {
+        "beschreibung": "Hoher Rechercheaufwand durch parallele Nutzung mehrerer Buchungsportale ohne gemeinsame Oberfläche und Kombinationslogik vollständig beim Mitarbeitenden",
+        "auswirkung": "Angebotserstellung dauert länger als notwendig; inkonsistente Darstellung und fehlende automatische Budgetprüfung erhöhen das Fehlerrisiko bei der Optionszusammenstellung.",
+        "haeufigkeit": "Bei jeder Angebotsbearbeitung",
+        "kp_ids": [
+          "KP-06"
+        ]
+      }
+    ]
+  },
+  "gate1": {
+    "status": "approved",
+    "entscheider": "Sergio Morazan",
+    "entschieden_am": "2026-12-14T17:17:23.858906+00:00",
+    "approved_potenzial_ids": [
+      "096d9e21-45e1-45cb-93e5-fa5a6c93cc76",
+      "4ef451de-7a48-407c-921c-1d00ce2e73ad",
+      "8d0370af-f2b0-4bb3-8dd4-d6a977549311"
+    ]
+  }
+}

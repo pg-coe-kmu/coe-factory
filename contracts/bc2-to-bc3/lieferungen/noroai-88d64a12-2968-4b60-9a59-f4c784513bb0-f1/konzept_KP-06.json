@@ -1,0 +1,1036 @@
+{
+  "konzept_id": "4397ae98-28e8-4a24-a03c-332a258dc455",
+  "ersetzt_konzept_id": null,
+  "schema_version": "3.2",
+  "company_id": "7c2d5ee9-2a9a-5990-810f-502ea2b2012d",
+  "paket_id": "88d64a12-2968-4b60-9a59-f4c784513bb0",
+  "uebergeben_am": "2026-12-10T07:41:06.153285+00:00",
+  "gelesen_am": "2026-12-14T17:07:30.334830+00:00",
+  "fassung": 1,
+  "erzeugt_am": "2026-12-14T17:16:30.581923+00:00",
+  "erzeugt_von": "bc2-strategic-advisor · Ausarbeitung · claude-sonnet-4-6",
+  "kontext": {
+    "prozess_kurzbeschreibung": "Der Kernprozess Personal umfasst die Bearbeitung von Reiseanfragen von der Anfrage über Angebot und Reservierung bis zur Stornierung – heute geprägt von manuellen Übertragen zwischen E-Mail, Erfassungsbogen, Buchungsportalen und Vorgangsliste.",
+    "kp_id": "KP-06",
+    "unternehmen": "NoroAI Consulting GmbH",
+    "hauptschmerzpunkte": [
+      {
+        "beschreibung": "Hoher manueller Übertragungsaufwand zwischen E-Mail, Erfassungsbogen, Angebotsliste, Anbieterportal und Vorgangsliste",
+        "haeufigkeit": "Bei jeder eingehenden Reiseanfrage und jedem nachgelagerten Vorgangsschritt",
+        "auswirkung": "Bindet Sachbearbeitungskapazität für repetitive Dateneingabe statt für inhaltliche Vorgangsbearbeitung; erhöht die Fehleranfälligkeit durch mehrfaches Abtippen derselben Nummern und Werte."
+      },
+      {
+        "beschreibung": "Fehlerquellen beim manuellen Herausschreiben und Übertragen von Reisedaten, Vorgangsnummern und Statuswerten",
+        "haeufigkeit": "Wiederkehrend bei jedem manuellen Übertragungsschritt",
+        "auswirkung": "Zahlendreher, vergessene Statusaktualisierungen und inkonsistente Einträge entstehen systematisch; Korrekturen erzeugen Folgeaufwand und belasten das Vertrauen in die Datenbasis."
+      },
+      {
+        "beschreibung": "Rückfragen bei unvollständigen Angaben und fehlender systemseitiger Statusüberblick",
+        "haeufigkeit": "Regelmäßig bei unvollständigen Anfragen und bei Statusabfragen durch Kunden",
+        "auswirkung": "Koordinationsaufwand ohne Werkzeugunterstützung verlangsamt die Bearbeitung und macht den Prozessfortschritt abhängig von individuellem Wissen der Sachbearbeitung."
+      },
+      {
+        "beschreibung": "Hoher Rechercheaufwand durch parallele Nutzung mehrerer Buchungsportale ohne gemeinsame Oberfläche und Kombinationslogik vollständig beim Mitarbeitenden",
+        "haeufigkeit": "Bei jeder Angebotsbearbeitung",
+        "auswirkung": "Angebotserstellung dauert länger als notwendig; inkonsistente Darstellung und fehlende automatische Budgetprüfung erhöhen das Fehlerrisiko bei der Optionszusammenstellung."
+      }
+    ]
+  },
+  "potenziale": [
+    {
+      "potenzial_id": "8d0370af-f2b0-4bb3-8dd4-d6a977549311",
+      "ersetzt_potenzial_ids": [],
+      "titel": "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen",
+      "potenzialrang": 1,
+      "prioritaetsgruppe": "PRIO 2",
+      "beschreibung": "## Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen\n\nDieses Potenzial automatisiert den ersten manuellen Übertragungsschritt im Teilprozess KP-06.TP-2 (Reise: Anfrage → Angebot). Konkret liest ein KI-gestützter Extraktionsschritt jede eingehende Anfrage-E-Mail und füllt die definierten Felder des Erfassungsbogens automatisch vor — darunter Reisedaten, Reiseziele, Personenzahl und Budget.\n\n**Was wird automatisiert:** Die Extraktion strukturierter Reiseinformationen aus freiformatierten E-Mail-Texten und das Vorausfüllen des Erfassungsbogens; zusätzlich die Erkennung fehlender Pflichtfelder und die automatische Generierung einer strukturierten Rückfrage an den Absender.\n\n**Datenflüsse:** E-Mail → Extraktions-Engine → Erfassungsbogen (vorausgefüllt); bei unvollständigen Daten → automatisch generierte Rückfrage-E-Mail → Sachbearbeitung zur Kontrolle.\n\n**Beteiligte Rollen:** Das System agiert als erster Bearbeitungsschritt; die Sachbearbeitung prüft den vorausgefüllten Bogen, korrigiert bei Bedarf und gibt ihn für die Weiterbearbeitung frei.\n\n**Vorbedingungen:** Der Prozess setzt voraus, dass Anfragen per E-Mail eingehen und ein definierter, maschinenlesbarer Erfassungsbogen existiert.\n\n**Sonderfälle und Ausnahmen:** Telefonanfragen sind von dieser Lösung ausgeschlossen und werden weiterhin vollständig manuell erfasst. Bei stark unstrukturierten oder sehr kurzen E-Mails kann die Extraktionsqualität sinken; in diesen Fällen werden nur die erkannten Felder vorausgefüllt und die Sachbearbeitung übernimmt die Vervollständigung. Anfragen in ungewöhnlichen Sprachen oder mit Anhängen als primärem Informationsträger erfordern gesonderte Behandlung.",
+      "heute_kurz": "Eingehende Reiseanfragen per E-Mail werden manuell gelesen und Reisedaten in den Erfassungsbogen übertragen; bei unvollständigen Angaben folgt eine manuelle Rückfrage ohne Werkzeugunterstützung.",
+      "to_be_vision": "## Soll-Zustand: Automatisierte Extraktion und Erfassungsbogen-Befüllung\n\nSobald eine Reiseanfrage per E-Mail eingeht, liest ein KI-gestützter Extraktionsschritt den Text und befüllt den Erfassungsbogen automatisch mit allen erkannten Reisedaten, Personenangaben und Budgetinformationen. Die Sachbearbeitung erhält einen vorausgefüllten Bogen und prüft ihn, statt die Daten selbst abzutippen.\n\nFehlen Pflichtfelder, generiert das System eine strukturierte Rückfrage-E-Mail an den Kunden, die die Sachbearbeitung vor dem Versand freigibt. Der erste Bearbeitungsschritt wandelt sich von mechanischer Dateneingabe zu inhaltlicher Qualitätssicherung.\n\nTelefonanfragen und stark unstrukturierte Eingaben bleiben weiterhin manuell; die Lösung konzentriert sich auf den dominierenden E-Mail-Kanal. Mindestens 50 % der eingehenden E-Mail-Anfragen werden ohne manuellen Übertrag vollständig vorausgefüllt; im Regelbetrieb werden bis zu 65 % der Fälle ohne Nacharbeit korrekt verarbeitet.",
+      "user_story": "Als Sachbearbeiterin im Reisebüro möchte ich eingehende Anfrage-E-Mails automatisch in den Erfassungsbogen überführt bekommen, damit ich meine Zeit für die inhaltliche Prüfung und Weiterbearbeitung nutzen kann statt für mechanisches Abtippen.",
+      "akzeptanzkriterien_geschaeftlich": [
+        {
+          "kriterium": "Gegeben eine eingehende Reiseanfrage-E-Mail mit vollständigen Angaben zu Reisedaten, Personen und Budget, wenn die E-Mail das System durchläuft, dann ist der Erfassungsbogen mit allen Pflichtfeldern vorausgefüllt und bereit zur Prüfung durch die Sachbearbeitung.",
+          "messverfahren": "Stichprobe von Vorgängen: Anteil vollständig vorausgefüllter Bögen ohne manuelle Nacherfassung wird im Vorgangsprotokoll ausgewertet."
+        },
+        {
+          "kriterium": "Gegeben eine eingehende Reiseanfrage-E-Mail mit mindestens einem fehlenden Pflichtfeld, wenn die Extraktion das fehlende Feld erkennt, dann wird eine strukturierte Rückfrage-E-Mail zur Freigabe durch die Sachbearbeitung bereitgestellt und kein unvollständiger Bogen weitergegeben.",
+          "messverfahren": "Stichprobe von Vorgängen mit Rückfrage: Prüfung, ob im Vorgangsprotokoll eine generierte Rückfrage dokumentiert und kein unvollständiger Bogen weitergeleitet wurde."
+        },
+        {
+          "kriterium": "Gegeben ein vorausgefüllter Erfassungsbogen, wenn die Sachbearbeitung eine inhaltliche Korrektur vornimmt, dann wird die Korrektur gespeichert und der ursprünglich extrahierte Wert im Protokoll nachvollziehbar gehalten.",
+          "messverfahren": "Vorgangsprotokoll: Differenz zwischen extrahiertem Ursprungswert und korrigiertem Wert ist je Feld dokumentiert und auswertbar."
+        }
+      ],
+      "fachliche_anforderungen": [
+        "Der Erfassungsbogen muss maschinenlesbar und mit definierten Pflichtfeldern versehen sein, bevor die Extraktion produktiv gesetzt wird.",
+        "Die Extraktion darf nur Felder befüllen, die in der E-Mail eindeutig erkennbar sind; nicht erkennbare Felder bleiben leer und werden nicht geraten.",
+        "Die Sachbearbeitung muss jeden vorausgefüllten Bogen vor der Weiterbearbeitung freigeben können; eine Direktweiterleitung ohne menschliche Prüfung ist nicht zulässig.",
+        "Automatisch generierte Rückfrage-E-Mails müssen vor dem Versand von der Sachbearbeitung freigegeben werden.",
+        "Telefonanfragen sind vom automatischen Extraktionsschritt ausgenommen und werden weiterhin manuell erfasst.",
+        "Extrahierte Ursprungswerte und manuelle Korrekturen müssen im Vorgangsprotokoll nachvollziehbar dokumentiert sein."
+      ],
+      "betroffene_teilprozess_ids": [
+        "KP-06.TP-2"
+      ],
+      "betroffene_prozessschritte": [
+        "Reise: Anfrage -> Angebot"
+      ],
+      "betroffene_systeme": [
+        {
+          "name": "E-Mail / Telefon",
+          "rolle": "Quelle",
+          "integration": "Email"
+        },
+        {
+          "name": "Erfassungsbogen",
+          "rolle": "Ziel",
+          "integration": "Datei"
+        },
+        {
+          "name": "n8n",
+          "rolle": "Ziel",
+          "integration": "API"
+        },
+        {
+          "name": "Ollama",
+          "rolle": "Ziel",
+          "integration": "API"
+        }
+      ],
+      "manueller_aufwand_heute": {
+        "stunden_jahr": 144.0,
+        "herkunft": "geschaetzt",
+        "konfidenz_pct": 70.0
+      },
+      "automatisierungsgrad": {
+        "klasse": "Extraktion",
+        "angesetzt_min_pct": 50.0,
+        "angesetzt_max_pct": 65.0,
+        "begruendung": "Die Extraktion funktioniert gut bei strukturiert formulierten E-Mails, jedoch variiert die Qualität der Kundenanfragen erheblich. Telefonanfragen sind gänzlich ausgeschlossen. Ein großer Teil der Fälle dürfte ausfüllbar sein, doch bleiben Ausnahmen und Rückfragen bestehen, weshalb das obere Ende des Korridors nicht erreicht wird.",
+        "bc1_schaetzung_pct": null
+      },
+      "nutzwert": {
+        "qualitaet": {
+          "wert": 6,
+          "begruendung": "Der Erfassungsbogen wird konsistenter befüllt und Pflichtfelder werden systematisch erkannt, was Vollständigkeit verbessert; die abschließende inhaltliche Prüfung bleibt aber beim Menschen."
+        },
+        "durchlaufzeit": {
+          "wert": 6,
+          "begruendung": "Der Übertrag von E-Mail auf Erfassungsbogen entfällt, was den ersten Bearbeitungsschritt merklich beschleunigt; der Gesamtvorgang bis zum fertigen Angebot bleibt länger, da Recherche und Budgetprüfung unverändert folgen."
+        },
+        "fehlerreduktion": {
+          "wert": 7,
+          "begruendung": "Die typischen Übertragungsfehler beim manuellen Herausschreiben von Reisedaten, Personenzahlen und Daten werden weitgehend abgefangen; die Fehlerquelle des handschriftlichen Ablesens entfällt für den Extraktionsteil."
+        },
+        "mitarbeiterzufriedenheit": {
+          "wert": 6,
+          "begruendung": "Das mechanische Abtippen einer eingehenden E-Mail in den Erfassungsbogen fällt weg; die als lästig empfundene Routinearbeit nimmt ab, ohne dass die gesamte Aufgabe grundlegend verändert wird."
+        },
+        "compliance": {
+          "wert": 3,
+          "begruendung": "Dokumentation der Anfragedaten wird strukturierter, es besteht jedoch kein konkretes regulatorisches Risiko, das durch diese Lösung geschlossen wird."
+        },
+        "mittel": 5.6
+      },
+      "impact": 5,
+      "impact_monetaer": 4,
+      "umsetzungskomplexitaet": 5,
+      "komplexitaet_herkunft": "gemessen",
+      "komplexitaet_begruendung": "Mittel aus BC1s vier Skalen — KP-06.TP-2: Skalen 4/3/2/3, Mittel 3.00, round(11 − 2 × 3.00) = 5.",
+      "value": {
+        "value_quelle": "berechnet",
+        "ist_kosten_eur_jahr": {
+          "min": 3715,
+          "max": 8669
+        },
+        "einsparung_eur_jahr": {
+          "min": 1858,
+          "max": 5635
+        },
+        "ersparnis_prozent": {
+          "min": 50.0,
+          "max": 65.0
+        },
+        "investition_eur_richtwert": 14400,
+        "amortisation_monate": {
+          "min": 30.7,
+          "max": 93.0
+        },
+        "annahmen": [
+          "Mischsatz 43 EUR/h aus dem NoroAI-Unternehmensprofil (#172) — die Rollenachse wird nicht erhoben.",
+          "Bausatz 800 EUR/PT fuer die Investition; ein anderer Satz als die Einsparungsseite, mit Absicht (ADR-006, 2.1). Reine Setzung.",
+          "Automatisierungsgrad 50–65 % aus dem Korridor der Klasse 'Extraktion' — gesetzt, nicht erhoben.",
+          "Bandbreite ±40 % aus der Herkunft der Dauer (geschaetzt).",
+          "Zusammensetzung als Eckenrechnung: bewusst pessimistisch, sie unterstellt gleichsinnige Fehler.",
+          "Aufwandsrichtwert 18 PT vom Bewertungsschritt geurteilt, nicht erhoben (ADR-006 · BC2, Nachtrag 7): Entwurf des Extraktionsmodells und Feldmapping zum Erfassungsbogen, Integration in den E-Mail-Eingang, Entwicklung der automatischen Rückfragegenerierung für fehlende Pflichtfelder, Testdurchläufe mit realen Anfragetexten unterschiedlicher Qualität sowie Einführung und Abnahme durch die Sachbearbeitung."
+        ]
+      },
+      "aufwand_schaetzung_pt": 18.0,
+      "prioritaet_score": 30,
+      "kategorie": "Optional",
+      "querschnitte": {
+        "zukunftssicherheit": "Die Lösung ist modular aufgebaut und kann bei wachsendem E-Mail-Volumen oder Erweiterung des Erfassungsbogens durch Anpassung des Prompts und des n8n-Workflows skaliert werden, ohne die Grundarchitektur zu verändern.",
+        "reifegrad": "Bitkom-Stufe im Mittel 2,1 von 5, aus 30 Bewertungen der berührten Teilprozesse. Rangiert, trennt aber nicht (#161).",
+        "abhaengigkeiten": []
+      },
+      "potenzielle_loesung": {
+        "ansatz": "## Technischer Lösungsansatz\n\n**Auslöser:** Ein eingehender E-Mail-Eingang triggert einen n8n-Workflow, der die E-Mail aufnimmt und an die Extraktions-Pipeline weitergibt.\n\n**Extraktion:** Ein lokal gehostetes LLM (Ollama mit Mistral oder Llama) analysiert den E-Mail-Text und extrahiert die definierten Felder des Erfassungsbogens (Reisedaten, Reiseziele, Personenzahl, Budget). Das Prompt-Design orientiert sich am Feldschema des Erfassungsbogens; Felder ohne erkennbaren Wert werden explizit als leer markiert.\n\n**Validierung:** Der n8n-Workflow prüft, welche Pflichtfelder leer geblieben sind. Sind Pflichtfelder offen, generiert das LLM eine strukturierte Rückfrage-E-Mail, die der Sachbearbeitung zur Freigabe vorgelegt wird.\n\n**Ausgabe:** Der vorausgefüllte Erfassungsbogen wird in NocoDB oder Nextcloud Hub abgelegt und ist für die Sachbearbeitung zur Prüfung und Freigabe zugänglich.\n\n**Protokollierung:** Jeder Extraktionsschritt, jede Korrektur und jede Rückfrage werden im Vorgangsprotokoll (PostgreSQL) mit Zeitstempel gespeichert.\n\n**Fallback:** Kann die Extraktion den E-Mail-Text nicht auswerten (z. B. reiner Anhang ohne Textkörper), wird die E-Mail unverändert an die manuelle Bearbeitung weitergeleitet und im Protokoll als nicht verarbeitet markiert.",
+        "tech_stack_empfehlung": [
+          "n8n (Workflow-Automatisierung, Trigger und Orchestrierung)",
+          "Ollama mit Mistral oder Llama (lokale LLM-Extraktion, EU/OSS)",
+          "NocoDB (strukturierte Ablage des Erfassungsbogens)",
+          "PostgreSQL 16 (Vorgangsprotokoll)",
+          "Nextcloud Hub (Dokumentenablage und Sachbearbeiterzugriff)"
+        ],
+        "to_be_kurz": "Eingehende Anfrage-E-Mails werden automatisch ausgelesen und der Erfassungsbogen vorausgefüllt; die Sachbearbeitung prüft und gibt frei, statt Daten abzutippen. Fehlende Felder lösen eine automatische Rückfrage aus."
+      },
+      "voraussetzungen": [
+        "Erfassungsbogen mit definierten, maschinenlesbaren Pflichtfeldern liegt vor.",
+        "E-Mail-Eingang ist über eine API oder IMAP-Schnittstelle für n8n erreichbar.",
+        "Ollama-Instanz ist produktiv und mit einem geeigneten Modell bestückt.",
+        "Freigabeprozess für Rückfrage-E-Mails ist organisatorisch geregelt."
+      ],
+      "risiken": [
+        {
+          "beschreibung": "Stark unstrukturierte oder sehr kurze Kunden-E-Mails führen zu niedrigen Extraktionsquoten und erhöhtem Korrekturaufwand durch die Sachbearbeitung.",
+          "wahrscheinlichkeit": "med",
+          "auswirkung": "med",
+          "gegenmassnahme": "Prompt-Design iterativ auf reale E-Mail-Beispiele anpassen; Mindestqualitäts-Schwelle definieren, unterhalb derer die E-Mail direkt an die manuelle Bearbeitung weitergeleitet wird."
+        },
+        {
+          "beschreibung": "Datenschutzkonforme Verarbeitung von Kundendaten im LLM muss sichergestellt sein; bei Nutzung eines externen API-Endpunkts besteht ein Risiko ohne AVV.",
+          "wahrscheinlichkeit": "low",
+          "auswirkung": "high",
+          "gegenmassnahme": "Ausschließlich Ollama (lokal, selbst gehostet) für die Extraktion nutzen; kein Routing von Kundendaten an externe LLM-APIs ohne geprüften AVV."
+        },
+        {
+          "beschreibung": "Änderungen am Erfassungsbogen (neue Felder, umbenannte Felder) erfordern Anpassung des Extraktions-Prompts und ggf. des Workflows.",
+          "wahrscheinlichkeit": "med",
+          "auswirkung": "low",
+          "gegenmassnahme": "Feldschema versionieren und Prompt-Anpassung als regulären Wartungsschritt in die Änderungsprozesse des Erfassungsbogens integrieren."
+        }
+      ]
+    },
+    {
+      "potenzial_id": "4ef451de-7a48-407c-921c-1d00ce2e73ad",
+      "ersetzt_potenzial_ids": [],
+      "titel": "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen",
+      "potenzialrang": 2,
+      "prioritaetsgruppe": "PRIO 2",
+      "beschreibung": "## Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen\n\nDieses Potenzial automatisiert die wiederkehrenden manuellen Übertragungsschritte in den Teilprozessen KP-06.TP-3 (Reservierung), KP-06.TP-4 (Buchung prüfen) und KP-06.TP-5 (Stornierung). In allen drei Teilprozessen werden heute Vorgangsnummern, Statuswerte und Ergebnisse manuell zwischen Angebotsliste, Anbieterportal, Vorgangsliste und E-Mail übertragen.\n\n**Was wird automatisiert:** Der systemseitige Datenaustausch zwischen der zentralen Vorgangsliste und den Anbieterportalen; das Zurückschreiben von Reservierungsnummern, Buchungsstatus, Zahlungsstatus, Stornierbarkeit und Stornierergebnissen in die Vorgangsliste; der Versand von Bestätigungs- und Rückmeldungs-E-Mails ohne manuellen Zwischenschritt.\n\n**Datenflüsse:** Vorgangsliste → Integrationsschicht → Anbieterportal (Statusabfrage oder Aktion) → Rückantwort → Vorgangsliste (automatisch aktualisiert); Vorgangsliste → E-Mail-Versand (automatisch generierte Bestätigung an Kunden).\n\n**Beteiligte Rollen:** Die Sachbearbeitung initiiert Aktionen (Reservierung anlegen, Buchung prüfen, Stornierung auslösen) über die zentrale Oberfläche; die Integrationsschicht übernimmt den Datentransfer und das Zurückschreiben; die Sachbearbeitung prüft das Ergebnis und gibt Ausnahmen manuell nach.\n\n**Vorbedingungen:** Eine Angebotsnummer muss existieren (setzt P1 nicht voraus, aber den abgeschlossenen Angebotsschritt). Die Anbieterportale müssen über API oder stabile Weboberfläche maschinell erreichbar sein.\n\n**Sonderfälle und Ausnahmen:** Portale ohne maschinenlesbare Schnittstelle erfordern Browser-Automatisierung (RPA), die bei Portal-Updates instabiler ist. Fehlgeschlagene Aktionen (Stornierung nicht möglich, Buchung nicht gefunden) werden in der Vorgangsliste protokolliert und an die Sachbearbeitung zur manuellen Nachbearbeitung eskaliert. Bei Lastspitzen puffert die Integrationsschicht Anfragen, statt sie zu verwerfen.",
+      "heute_kurz": "Reservierung, Buchungsprüfung und Stornierung erfordern das parallele Öffnen von Angebotsliste, Anbieterportal und Vorgangsliste und das manuelle Kopieren von Nummern und Statuswerten zwischen diesen Systemen.",
+      "to_be_vision": "## Soll-Zustand: Integrierte Vorgangsverarbeitung ohne manuelle Übertragung\n\nEine Integrationsschicht verbindet die zentrale Vorgangsliste mit den Anbieterportalen, sodass Reservierungsnummern, Buchungsstatus, Zahlungsstatus, Stornierbarkeit und Stornierergebnisse automatisch in die Vorgangsliste zurückgeschrieben werden. Die Sachbearbeitung initiiert Aktionen über eine einzige Oberfläche und erhält das Ergebnis ohne manuelles Wechseln zwischen Systemen.\n\nAusgehende Bestätigungs-E-Mails an Kunden werden aus der Vorgangsliste heraus automatisch generiert und versandt. Fehlgeschlagene Aktionen werden in der Vorgangsliste sichtbar gemacht und eskalieren zur manuellen Nachbearbeitung.\n\nDer gesamte Vorgangsstatus ist systemseitig lückenlos protokolliert, was den Nachweis von Buchungs- und Stornierzeitpunkten gegenüber Anbietern und Kunden erheblich erleichtert. Mindestens 60 % der Statusübertragungen laufen ohne manuellen Eingriff; im Regelbetrieb werden bis zu 80 % der Fälle vollständig systemseitig abgewickelt.",
+      "user_story": "Als Sachbearbeiterin im Reisebüro möchte ich Reservierungen, Buchungsprüfungen und Stornierungen über eine zentrale Oberfläche auslösen und die Ergebnisse automatisch zurückgemeldet bekommen, damit ich nicht mehr manuell zwischen mehreren Systemen wechseln und Nummern abtippen muss.",
+      "akzeptanzkriterien_geschaeftlich": [
+        {
+          "kriterium": "Gegeben eine abgeschlossene Reservierung beim Anbieterportal, wenn die Integrationsschicht die Rückmeldung empfängt, dann wird die Reservierungsnummer automatisch in die Vorgangsliste eingetragen und eine Bestätigungs-E-Mail an den Kunden bereitgestellt, ohne dass die Sachbearbeitung manuell überträgt.",
+          "messverfahren": "Stichprobe von Reservierungsvorgängen: Zeitstempel des automatischen Eintrags in der Vorgangsliste wird mit dem Zeitstempel der Portalrückmeldung verglichen; manuelle Nachbearbeitungen werden separat gezählt."
+        },
+        {
+          "kriterium": "Gegeben eine Statusabfrage zu einer bestehenden Buchung, wenn die Integrationsschicht das Anbieterportal abfragt, dann wird der aktuelle Status (gültig, stornierbar, bezahlt) automatisch in die Vorgangsliste zurückgeschrieben und ist für die Sachbearbeitung ohne manuellen Schritt einsehbar.",
+          "messverfahren": "Stichprobe von Buchungsprüfungen: Prüfung im Vorgangsprotokoll, ob der Statuseintrag systemseitig gesetzt wurde und kein manueller Übertrag dokumentiert ist."
+        },
+        {
+          "kriterium": "Gegeben eine fehlgeschlagene Aktion (Stornierung nicht möglich oder Buchung nicht gefunden), wenn das Anbieterportal eine Fehlermeldung zurückgibt, dann wird der Fehler automatisch in der Vorgangsliste protokolliert und die Sachbearbeitung erhält eine Eskalationsmeldung zur manuellen Nachbearbeitung.",
+          "messverfahren": "Testlauf mit simulierten Fehlerfällen: Prüfung, ob Fehlerstatus in der Vorgangsliste eingetragen und Eskalation ausgelöst wurde, ohne dass ein Vorgang still verloren geht."
+        },
+        {
+          "kriterium": "Gegeben eine ausgelöste Stornierung beim Anbieterportal, wenn die Integrationsschicht die Stornierbestätigung empfängt, dann wird das Stornierergebnis automatisch in die Vorgangsliste eingetragen und eine Rückmeldungs-E-Mail an den Kunden bereitgestellt.",
+          "messverfahren": "Stichprobe von Storniervorgängen: Vorgangsprotokoll wird auf automatisch gesetzten Stornierstatus und bereitgestellte E-Mail geprüft; manuelle Nachbearbeitungsquote wird dokumentiert."
+        }
+      ],
+      "fachliche_anforderungen": [
+        "Die Integrationsschicht darf Aktionen (Reservierung, Statusabfrage, Stornierung) nur auf explizite Initiierung durch die Sachbearbeitung ausführen; keine autonomen Aktionen ohne menschliche Freigabe.",
+        "Alle automatisch übertragenen Statuswerte und Aktionsergebnisse müssen mit Zeitstempel im Vorgangsprotokoll dokumentiert sein.",
+        "Fehlgeschlagene Aktionen dürfen nicht still ignoriert werden; jeder Fehler muss in der Vorgangsliste sichtbar gemacht und an die Sachbearbeitung eskaliert werden.",
+        "Automatisch generierte Bestätigungs- und Rückmeldungs-E-Mails müssen inhaltlich korrekt aus den Vorgangsdaten befüllt sein und dem Kunden die relevanten Informationen (Reservierungsnummer, Gültigkeit, Zahlungsfrist) vollständig mitteilen.",
+        "Die Integration muss bei Portal-Updates oder -Ausfällen einen definierten Fallback auf manuelle Bearbeitung haben, ohne Datenverlust.",
+        "Personenbezogene Buchungsdaten dürfen nur über datenschutzkonforme Schnittstellen übertragen werden."
+      ],
+      "betroffene_teilprozess_ids": [
+        "KP-06.TP-3",
+        "KP-06.TP-4",
+        "KP-06.TP-5"
+      ],
+      "betroffene_prozessschritte": [
+        "Reise: Reservierung",
+        "Reise: Buchung pruefen",
+        "Reise: Stornierung"
+      ],
+      "betroffene_systeme": [
+        {
+          "name": "E-Mail / Telefon",
+          "rolle": "Quelle",
+          "integration": "Email"
+        },
+        {
+          "name": "Angebotsliste",
+          "rolle": "Quelle",
+          "integration": "Datei"
+        },
+        {
+          "name": "Vorgangsliste",
+          "rolle": "Quelle+Ziel",
+          "integration": "Datei"
+        },
+        {
+          "name": "n8n",
+          "rolle": "Ziel",
+          "integration": "API"
+        },
+        {
+          "name": "PostgreSQL 16",
+          "rolle": "Ziel",
+          "integration": "DB"
+        }
+      ],
+      "manueller_aufwand_heute": {
+        "stunden_jahr": 120.0,
+        "herkunft": "geschaetzt",
+        "konfidenz_pct": 70.0
+      },
+      "automatisierungsgrad": {
+        "klasse": "Integration",
+        "angesetzt_min_pct": 60.0,
+        "angesetzt_max_pct": 80.0,
+        "begruendung": "Die Integrationsschicht kann den manuellen Übertrag von Nummern und Statuswerten in einem großen Teil der Fälle vollständig übernehmen, sofern die Anbieterportale stabile Schnittstellen bieten. Wo nur Browser-Automatisierung möglich ist, sind Ausfälle wahrscheinlicher, weshalb das obere Ende des Korridors mit Vorbehalt angesetzt wird.",
+        "bc1_schaetzung_pct": null
+      },
+      "nutzwert": {
+        "qualitaet": {
+          "wert": 7,
+          "begruendung": "Reservierungsnummern, Statuswerte und Stornierergebnisse werden systemseitig zurückgeschrieben, was Zahlendreher und falsch notierte Einträge weitgehend ausschließt und die Vollständigkeit der Vorgangsliste deutlich verbessert."
+        },
+        "durchlaufzeit": {
+          "wert": 7,
+          "begruendung": "Statusabfragen und Bestätigungsversand laufen ohne manuellen Übergabeschritt, was jeden einzelnen Vorgang spürbar verkürzt und Wartezeiten durch Personalengpässe reduziert."
+        },
+        "fehlerreduktion": {
+          "wert": 8,
+          "begruendung": "Der fehleranfällige manuelle Übertrag von Vorgangsnummern zwischen mehreren isolierten Systemen entfällt weitgehend; Zahlendreher und vergessene Statusaktualisierungen werden systemseitig verhindert."
+        },
+        "mitarbeiterzufriedenheit": {
+          "wert": 7,
+          "begruendung": "Das parallele Öffnen und manuelle Synchronisieren mehrerer Systeme wird als belastend und monoton erlebt; diese Aufgabe fällt durch die Integrationsschicht weitgehend weg und gibt Zeit für inhaltliche Vorgangsbearbeitung frei."
+        },
+        "compliance": {
+          "wert": 5,
+          "begruendung": "Ein lückenloser, systemseitig protokollierter Vorgangsstatus verbessert die Nachweisbarkeit von Buchungs- und Stornierzeitpunkten, was bei Streitfällen mit Anbietern oder Kunden relevant ist."
+        },
+        "mittel": 6.8
+      },
+      "impact": 5,
+      "impact_monetaer": 4,
+      "umsetzungskomplexitaet": 6,
+      "komplexitaet_herkunft": "geurteilt",
+      "komplexitaet_begruendung": "Drei Teilprozesse werden abgedeckt, und die Unsicherheit über die Schnittstellenqualität der Anbieterportale ist erheblich. Wo keine API verfügbar ist, muss Browser-Automatisierung als Fallback entwickelt und gepflegt werden, was die technische Komplexität gegenüber dem gemessenen Wert leicht erhöht.",
+      "value": {
+        "value_quelle": "berechnet",
+        "ist_kosten_eur_jahr": {
+          "min": 3096,
+          "max": 7224
+        },
+        "einsparung_eur_jahr": {
+          "min": 1858,
+          "max": 5779
+        },
+        "ersparnis_prozent": {
+          "min": 60.0,
+          "max": 80.0
+        },
+        "investition_eur_richtwert": 28000,
+        "amortisation_monate": {
+          "min": 58.1,
+          "max": 180.9
+        },
+        "annahmen": [
+          "Mischsatz 43 EUR/h aus dem NoroAI-Unternehmensprofil (#172) — die Rollenachse wird nicht erhoben.",
+          "Bausatz 800 EUR/PT fuer die Investition; ein anderer Satz als die Einsparungsseite, mit Absicht (ADR-006, 2.1). Reine Setzung.",
+          "Automatisierungsgrad 60–80 % aus dem Korridor der Klasse 'Integration' — gesetzt, nicht erhoben.",
+          "Bandbreite ±40 % aus der Herkunft der Dauer (geschaetzt) — der schwaechsten unter 3 beruehrten Teilprozessen (Nachtrag 4).",
+          "Zusammensetzung als Eckenrechnung: bewusst pessimistisch, sie unterstellt gleichsinnige Fehler.",
+          "Aufwandsrichtwert 35 PT vom Bewertungsschritt geurteilt, nicht erhoben (ADR-006 · BC2, Nachtrag 7): Entwurf der Integrationsarchitektur für Angebotsliste, Vorgangsliste und mehrere Anbieterportale, Entwicklung von API-Anbindungen sowie Browser-Automatisierungsfallbacks, Implementierung des automatischen Rückschreibens von Status und Ergebnissen, Aufbau des Bestätigungsversands, umfangreiche Tests mit echten Portalkonfigurationen und Abnahme durch die Sachbearbeitung für alle drei Teilprozesse."
+        ]
+      },
+      "aufwand_schaetzung_pt": 35.0,
+      "prioritaet_score": 25,
+      "kategorie": "Zurueckgestellt",
+      "querschnitte": {
+        "zukunftssicherheit": "Die Integrationsschicht auf Basis von n8n ist modular erweiterbar; neue Anbieterportale können als zusätzliche Workflow-Knoten angebunden werden, ohne die bestehenden Pfade zu verändern, und wächst mit steigendem Vorgangsvolumen.",
+        "reifegrad": "Bitkom-Stufe im Mittel 2,1 von 5, aus 90 Bewertungen der berührten Teilprozesse. Rangiert, trennt aber nicht (#161).",
+        "abhaengigkeiten": []
+      },
+      "potenzielle_loesung": {
+        "ansatz": "## Technischer Lösungsansatz\n\n**Orchestrierung:** n8n übernimmt die Workflow-Orchestrierung und verbindet die zentrale Vorgangsliste (NocoDB oder PostgreSQL) mit den Anbieterportalen.\n\n**Portalanbindung (API-first):** Wo Anbieterportale REST-APIs oder strukturierte Schnittstellen bereitstellen, werden diese direkt angebunden. Statusabfragen, Reservierungsbestätigungen und Stornierergebnisse werden als strukturierte Antworten empfangen und in die Vorgangsliste zurückgeschrieben.\n\n**Portalanbindung (RPA-Fallback):** Wo nur eine Weboberfläche verfügbar ist, kommt Browser-Automatisierung zum Einsatz. Dieser Pfad ist als expliziter Fallback markiert und wird mit erhöhtem Wartungsaufwand und Stabilitätsvorbehalt betrieben.\n\n**E-Mail-Versand:** n8n generiert aus den Vorgangsdaten Bestätigungs- und Rückmeldungs-E-Mails anhand definierter Vorlagen und stellt sie der Sachbearbeitung zur Freigabe oder zum direkten Versand bereit.\n\n**Fehlerbehandlung:** Fehlgeschlagene Aktionen werden in PostgreSQL mit Fehlercode und Zeitstempel protokolliert; n8n löst eine Eskalationsbenachrichtigung an die Sachbearbeitung aus.\n\n**Protokollierung:** Jede Aktion, jeder Statuswechsel und jede Ausnahme werden in PostgreSQL mit Zeitstempel gespeichert und sind über Grafana auswertbar.",
+        "tech_stack_empfehlung": [
+          "n8n (Workflow-Orchestrierung und Portalanbindung)",
+          "NocoDB (zentrale Vorgangsliste und Angebotsliste)",
+          "PostgreSQL 16 (Vorgangsprotokoll und Fehlerlog)",
+          "Grafana + Loki (Monitoring und Auswertung der Integrationsschicht)",
+          "Nextcloud Hub (Ablage von Bestätigungsdokumenten)"
+        ],
+        "to_be_kurz": "Vorgangsnummern und Statuswerte werden automatisch zwischen Vorgangsliste und Anbieterportal ausgetauscht; Bestätigungen gehen ohne manuellen Übertrag raus. Die Sachbearbeitung greift nur noch bei Ausnahmen ein."
+      },
+      "voraussetzungen": [
+        "Anbieterportale sind auf maschinenlesbare Schnittstellen oder stabile Weboberflächen geprüft; Ergebnis ist dokumentiert.",
+        "Vorgangsliste und Angebotsliste sind in NocoDB oder PostgreSQL überführt oder über eine Schnittstelle erreichbar.",
+        "Datenschutzkonforme Datenübertragung zu den Anbieterportalen ist rechtlich geprüft.",
+        "Fallback-Prozess für Portal-Ausfälle ist organisatorisch definiert."
+      ],
+      "risiken": [
+        {
+          "beschreibung": "Anbieterportale bieten keine maschinenlesbare API; Browser-Automatisierung ist instabil bei Portal-Updates.",
+          "wahrscheinlichkeit": "med",
+          "auswirkung": "high",
+          "gegenmassnahme": "Vor Umsetzung API-Verfügbarkeit je Portal erheben; RPA-Pfade mit automatischem Fallback auf manuelle Bearbeitung absichern und Monitoring für Scraping-Ausfälle einrichten."
+        },
+        {
+          "beschreibung": "Personenbezogene Buchungsdaten werden über externe Portale übertragen; datenschutzrechtliche Anforderungen müssen erfüllt sein.",
+          "wahrscheinlichkeit": "low",
+          "auswirkung": "high",
+          "gegenmassnahme": "Rechtliche Prüfung der Datenübertragung je Portal vor Produktivbetrieb; nur zulässige Übertragungswege verwenden."
+        },
+        {
+          "beschreibung": "Fehlerhafte automatische Statusaktualisierungen (z. B. falscher Stornierstatus) können zu Fehlentscheidungen führen, wenn die Sachbearbeitung nicht aktiv prüft.",
+          "wahrscheinlichkeit": "med",
+          "auswirkung": "med",
+          "gegenmassnahme": "Stichprobenhafte manuelle Plausibilitätsprüfung in der Einführungsphase; kritische Aktionen (Stornierung) erfordern explizite Freigabe durch die Sachbearbeitung."
+        }
+      ]
+    },
+    {
+      "potenzial_id": "096d9e21-45e1-45cb-93e5-fa5a6c93cc76",
+      "ersetzt_potenzial_ids": [],
+      "titel": "Angebotsrecherche und Optionszusammenstellung assistieren",
+      "potenzialrang": 3,
+      "prioritaetsgruppe": "PRIO 3",
+      "beschreibung": "## Angebotsrecherche und Optionszusammenstellung assistieren\n\nDieses Potenzial automatisiert den Recherche- und Aufbereitungsschritt im Teilprozess KP-06.TP-2 (Reise: Anfrage → Angebot), der zeitlich nach der Erfassungsbogen-Befüllung (P1) liegt. Ein Assistenzsystem aggregiert Treffer aus den relevanten Buchungsportalen für Flug, Hotel und Mietwagen, kombiniert sie nach Budgetvorgabe und bereitet bis zu drei Optionen zur Freigabe durch den Mitarbeitenden auf.\n\n**Was wird automatisiert:** Die parallele Abfrage mehrerer Buchungsportale, die Aggregation und Sortierung der Treffer nach Preis, die Kombinationslogik (günstigste Kombinationen innerhalb des Budgets) und die einheitliche Aufbereitung von bis zu drei Angebotsoptionen zur menschlichen Freigabe.\n\n**Datenflüsse:** Erfassungsbogen (befüllt) → Assistenzsystem → Portalabfragen (Flug, Hotel, Mietwagen) → aggregierte Trefferliste → Kombinationsvorschläge → Präsentation zur Freigabe durch Sachbearbeitung → freigegebene Option → Angebotsliste.\n\n**Beteiligte Rollen:** Das Assistenzsystem übernimmt Recherche, Aggregation und Aufbereitung; die Sachbearbeitung prüft die vorgeschlagenen Optionen, wählt aus und gibt die finale Zusammenstellung für die Angebotsliste frei.\n\n**Vorbedingungen:** Ein befüllter Erfassungsbogen mit Reisedaten, Personenzahl und Budget muss vorliegen. Die Buchungsportale müssen über API oder stabile Weboberfläche abfragbar sein.\n\n**Sonderfälle und Ausnahmen:** Portale, die nur über Weboberflächen abfragbar sind, erfordern Web-Scraping, dessen rechtliche Zulässigkeit je Portal zu prüfen ist. Wenn kein Treffer innerhalb des Budgets gefunden wird, informiert das System die Sachbearbeitung und schlägt die nächstgünstige Option außerhalb des Budgets zur manuellen Entscheidung vor. Die abschließende Auswahl und Freigabe liegt immer beim Mitarbeitenden; das System trifft keine autonomen Buchungsentscheidungen.",
+      "heute_kurz": "Nach Erfassung der Reisedaten recherchiert die Sachbearbeitung manuell in mehreren Buchungsportalen für Flug, Hotel und Mietwagen, kombiniert günstige Treffer und hält bis zu drei Optionen in der Angebotsliste fest.",
+      "to_be_vision": "## Soll-Zustand: Assistiertes Recherchieren und Optionszusammenstellung\n\nNachdem der Erfassungsbogen vorliegt, übernimmt ein Assistenzsystem die parallele Abfrage der Buchungsportale für Flug, Hotel und Mietwagen. Es aggregiert die Treffer, prüft sie gegen das Budget und bereitet bis zu drei Kombinationsoptionen einheitlich zur Freigabe auf.\n\nDie Sachbearbeitung erhält eine strukturierte Übersicht der vorgeschlagenen Optionen, prüft sie inhaltlich und wählt die finale Zusammenstellung für die Angebotsliste aus. Der aufwändige manuelle Vergleich über mehrere Portale entfällt; der Fokus der Sachbearbeitung verschiebt sich auf inhaltliche Beurteilung und Kundenberatung.\n\nWird kein Treffer innerhalb des Budgets gefunden, informiert das System die Sachbearbeitung mit der nächstgünstigsten Option zur manuellen Entscheidung. Die Budgetprüfung erfolgt systemseitig und konsistent. Mindestens 15 % der Rechercheschritte werden durch das Assistenzsystem aggregiert; im Regelbetrieb werden bis zu 25 % der Fälle vollständig aufbereitet zur Freigabe vorgelegt.",
+      "user_story": "Als Sachbearbeiterin im Reisebüro möchte ich Rechercheergebnisse aus mehreren Buchungsportalen aggregiert und nach Budget vorgefiltert präsentiert bekommen, damit ich die Angebotsoptionen inhaltlich prüfen und freigeben kann, ohne jeden Portal manuell abfragen zu müssen.",
+      "akzeptanzkriterien_geschaeftlich": [
+        {
+          "kriterium": "Gegeben ein vollständig befüllter Erfassungsbogen mit Reisedaten, Personenzahl und Budget, wenn das Assistenzsystem die Portalabfrage durchführt, dann werden bis zu drei Kombinationsoptionen innerhalb des Budgets einheitlich aufbereitet und der Sachbearbeitung zur Freigabe vorgelegt.",
+          "messverfahren": "Stichprobe von Angebotsvorgängen: Prüfung, ob bis zu drei Optionen innerhalb des Budgets im Vorgangsprotokoll dokumentiert und zur Freigabe bereitgestellt wurden."
+        },
+        {
+          "kriterium": "Gegeben ein Erfassungsbogen, bei dem kein Treffer innerhalb des Budgets verfügbar ist, wenn das Assistenzsystem die Suche abschließt, dann informiert es die Sachbearbeitung mit der nächstgünstigsten verfügbaren Option und markiert sie als außerhalb des Budgets liegend.",
+          "messverfahren": "Testlauf mit Budgetvorgaben, bei denen kein Treffer erwartet wird: Prüfung im Vorgangsprotokoll, ob die Meldung korrekt ausgelöst und die nächstgünstige Option übergeben wurde."
+        },
+        {
+          "kriterium": "Gegeben eine durch die Sachbearbeitung freigegebene Angebotsoption, wenn die Freigabe erteilt wird, dann wird die Option automatisch mit Angebotsnummer in die Angebotsliste eingetragen und ist für den Angebotsversand bereit.",
+          "messverfahren": "Stichprobe von freigegebenen Angeboten: Vorgangsprotokoll wird auf automatisch gesetzten Angebotseintrag mit Angebotsnummer und Zeitstempel geprüft."
+        }
+      ],
+      "fachliche_anforderungen": [
+        "Das Assistenzsystem darf keine autonomen Buchungsentscheidungen treffen; die finale Auswahl und Freigabe liegt immer bei der Sachbearbeitung.",
+        "Die Budgetprüfung muss systemseitig und konsistent anhand des im Erfassungsbogen definierten Budgets erfolgen; Optionen oberhalb des Budgets dürfen nicht als reguläre Vorschläge präsentiert werden.",
+        "Bis zu drei Optionen werden aufbereitet; das System priorisiert nach günstigstem Gesamtpreis innerhalb des Budgets.",
+        "Die rechtliche Zulässigkeit von Web-Scraping muss je Portal vor Produktivbetrieb geprüft und dokumentiert sein.",
+        "Wenn kein Treffer innerhalb des Budgets verfügbar ist, muss die Sachbearbeitung explizit informiert werden; das System darf nicht stillschweigend eine Option außerhalb des Budgets vorschlagen.",
+        "Alle Rechercheergebnisse, Kombinationsvorschläge und Freigaben müssen mit Zeitstempel im Vorgangsprotokoll dokumentiert sein."
+      ],
+      "betroffene_teilprozess_ids": [
+        "KP-06.TP-2"
+      ],
+      "betroffene_prozessschritte": [
+        "Reise: Anfrage -> Angebot"
+      ],
+      "betroffene_systeme": [
+        {
+          "name": "Erfassungsbogen",
+          "rolle": "Quelle",
+          "integration": "Datei"
+        },
+        {
+          "name": "Angebotsliste",
+          "rolle": "Ziel",
+          "integration": "Datei"
+        },
+        {
+          "name": "n8n",
+          "rolle": "Ziel",
+          "integration": "API"
+        },
+        {
+          "name": "NocoDB",
+          "rolle": "Ziel",
+          "integration": "API"
+        },
+        {
+          "name": "PostgreSQL 16",
+          "rolle": "Ziel",
+          "integration": "DB"
+        }
+      ],
+      "manueller_aufwand_heute": {
+        "stunden_jahr": 144.0,
+        "herkunft": "geschaetzt",
+        "konfidenz_pct": 70.0
+      },
+      "automatisierungsgrad": {
+        "klasse": "Assistenz",
+        "angesetzt_min_pct": 15.0,
+        "angesetzt_max_pct": 25.0,
+        "begruendung": "Das Assistenzsystem beschleunigt die Recherche und Aufbereitung, aber die abschließende Prüfung und Entscheidung bleibt beim Mitarbeitenden und macht einen substanziellen Teil des Schritts aus. Portalzugänglichkeit und die Notwendigkeit menschlicher Freigabe begrenzen den Automatisierungsanteil; der untere Rand liegt leicht über dem Korridorminimum, da zumindest die Aggregation und Sortierung der Treffer konsistent abgenommen werden kann.",
+        "bc1_schaetzung_pct": null
+      },
+      "nutzwert": {
+        "qualitaet": {
+          "wert": 6,
+          "begruendung": "Angebote werden durch einheitliche Vorlagen und automatische Budgetprüfung konsistenter aufbereitet; der Mitarbeitende entscheidet weiterhin, aber auf Basis besser aufbereiteter Grundlage, was Nacharbeit wegen inkonsistenter Darstellung reduziert."
+        },
+        "durchlaufzeit": {
+          "wert": 5,
+          "begruendung": "Der Rechercheaufwand über mehrere Portale wird spürbar reduziert, da das System Treffer aggregiert; der Mitarbeitende muss aber weiterhin prüfen und freigeben, was die Gesamtdurchlaufzeit nur moderat verkürzt."
+        },
+        "fehlerreduktion": {
+          "wert": 5,
+          "begruendung": "Die Budgetprüfung wird systemseitig unterstützt und Kombinationsfehler werden reduziert; da der Mensch die finale Auswahl trifft, bleibt ein Teil der Fehlerquellen bestehen."
+        },
+        "mitarbeiterzufriedenheit": {
+          "wert": 6,
+          "begruendung": "Der aufwändige, parallele Vergleich über mehrere Portale wird durch eine gemeinsame Oberfläche erleichtert; die Aufgabe bleibt im Kern erhalten, wird aber weniger mühsam."
+        },
+        "compliance": {
+          "wert": 2,
+          "begruendung": "Kein direkter regulatorischer Bezug; eine konsistentere Angebotsdokumentation ist ein schwacher indirekter Effekt."
+        },
+        "mittel": 4.8
+      },
+      "impact": 3,
+      "impact_monetaer": 1,
+      "umsetzungskomplexitaet": 7,
+      "komplexitaet_herkunft": "geurteilt",
+      "komplexitaet_begruendung": "Die gemessene Komplexität unterschätzt den tatsächlichen Aufwand: Portalanbindung über mehrere externe Systeme ohne gesicherte API-Verfügbarkeit, die Kombinationslogik über Flug, Hotel und Mietwagen mit Budgetkontrollen sowie die Klärung rechtlicher Fragen beim Web-Scraping erhöhen die technische und organisatorische Herausforderung deutlich über den gemessenen Wert hinaus.",
+      "value": {
+        "value_quelle": "berechnet",
+        "ist_kosten_eur_jahr": {
+          "min": 3715,
+          "max": 8669
+        },
+        "einsparung_eur_jahr": {
+          "min": 557,
+          "max": 2167
+        },
+        "ersparnis_prozent": {
+          "min": 15.0,
+          "max": 25.0
+        },
+        "investition_eur_richtwert": 22400,
+        "amortisation_monate": {
+          "min": 124.0,
+          "max": 482.3
+        },
+        "annahmen": [
+          "Mischsatz 43 EUR/h aus dem NoroAI-Unternehmensprofil (#172) — die Rollenachse wird nicht erhoben.",
+          "Bausatz 800 EUR/PT fuer die Investition; ein anderer Satz als die Einsparungsseite, mit Absicht (ADR-006, 2.1). Reine Setzung.",
+          "Automatisierungsgrad 15–25 % aus dem Korridor der Klasse 'Assistenz' — gesetzt, nicht erhoben.",
+          "Bandbreite ±40 % aus der Herkunft der Dauer (geschaetzt).",
+          "Zusammensetzung als Eckenrechnung: bewusst pessimistisch, sie unterstellt gleichsinnige Fehler.",
+          "Aufwandsrichtwert 28 PT vom Bewertungsschritt geurteilt, nicht erhoben (ADR-006 · BC2, Nachtrag 7): Klärung und Anbindung der Portalzugänge, Entwicklung der Aggregations- und Kombinationslogik mit Budgetprüfung, Erstellung einheitlicher Angebotsvorlagen, Implementierung der Freigabeschnittstelle für den Mitarbeitenden, Testläufe mit repräsentativen Reiseanfragen sowie rechtliche Prüfung der Datenzugriffsform und Einführung."
+        ]
+      },
+      "aufwand_schaetzung_pt": 28.0,
+      "prioritaet_score": 12,
+      "kategorie": "Zurueckgestellt",
+      "querschnitte": {
+        "zukunftssicherheit": "Das Assistenzsystem ist um weitere Portale erweiterbar, sobald APIs verfügbar sind, und kann bei steigendem Anfragevolumen durch parallele n8n-Workflow-Instanzen skaliert werden, ohne die Kernlogik zu verändern.",
+        "reifegrad": "Bitkom-Stufe im Mittel 2,1 von 5, aus 30 Bewertungen der berührten Teilprozesse. Rangiert, trennt aber nicht (#161).",
+        "abhaengigkeiten": [
+          "8d0370af-f2b0-4bb3-8dd4-d6a977549311 (Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen): P3 nimmt den befüllten Erfassungsbogen als Eingabe entgegen; ist P1 produktiv, steht der Bogen strukturiert und maschinenlesbar bereit, was die Übergabe an den Assistenz-Workflow erheblich vereinfacht. P3 kann unabhängig betrieben werden, wenn der Bogen manuell befüllt wird, profitiert aber direkt von P1."
+        ]
+      },
+      "potenzielle_loesung": {
+        "ansatz": "## Technischer Lösungsansatz\n\n**Auslöser:** Ein freigegebener, befüllter Erfassungsbogen triggert den Assistenz-Workflow in n8n.\n\n**Portalabfrage (API-first):** Wo Buchungsportale REST-APIs bereitstellen, werden Flug-, Hotel- und Mietwagenabfragen parallel ausgeführt. Ergebnisse werden strukturiert zurückgegeben und aggregiert.\n\n**Portalabfrage (Scraping-Fallback):** Wo nur Weboberflächen verfügbar sind, kommt kontrolliertes Web-Scraping zum Einsatz. Rechtliche Zulässigkeit je Portal ist vor Produktivbetrieb zu dokumentieren; dieser Pfad ist als expliziter Fallback markiert.\n\n**Kombinationslogik:** Ein leichtgewichtiges Skript (Python oder n8n-interne Logik) kombiniert Flug-, Hotel- und Mietwagenoptionen, filtert nach Budget und sortiert nach Gesamtpreis. Die drei günstigsten Kombinationen werden ausgewählt.\n\n**Aufbereitung:** Die Optionen werden in einem einheitlichen Format (NocoDB oder strukturiertes Dokument in Nextcloud Hub) der Sachbearbeitung zur Freigabe präsentiert. Eine einfache LLM-gestützte Zusammenfassung (Ollama) kann die Optionen für die Sachbearbeitung lesbarer kommentieren.\n\n**Freigabe und Übergabe:** Nach Freigabe durch die Sachbearbeitung wird die gewählte Option automatisch mit generierter Angebotsnummer in die Angebotsliste (NocoDB oder PostgreSQL) eingetragen.\n\n**Protokollierung:** Alle Schritte — Abfragezeitpunkte, Treffer, Kombinationslogik, Freigabe — werden in PostgreSQL mit Zeitstempel gespeichert.",
+        "tech_stack_empfehlung": [
+          "n8n (Workflow-Orchestrierung und Portalabfrage)",
+          "Ollama mit Mistral oder Llama (optionale LLM-Kommentierung der Optionen)",
+          "NocoDB (Präsentation der Angebotsoptionen zur Freigabe, Angebotsliste)",
+          "PostgreSQL 16 (Vorgangsprotokoll, Angebotsdatenbank)",
+          "Nextcloud Hub (Dokumentenablage für strukturierte Angebotsübersichten)"
+        ],
+        "to_be_kurz": "Ein Assistenzsystem recherchiert parallel in Buchungsportalen, kombiniert günstige Treffer innerhalb des Budgets und legt bis zu drei Optionen zur Freigabe vor. Die Sachbearbeitung prüft und entscheidet, statt manuell zu recherchieren."
+      },
+      "voraussetzungen": [
+        "Buchungsportale sind auf API-Verfügbarkeit geprüft; Ergebnis und rechtliche Bewertung von Scraping-Alternativen sind dokumentiert.",
+        "Erfassungsbogen ist maschinenlesbar und als Trigger-Datensatz für n8n nutzbar.",
+        "Budgetfeld im Erfassungsbogen ist definiert und als Pflichtfeld gesetzt.",
+        "Freigabeprozess für Angebotsoptionen ist organisatorisch definiert."
+      ],
+      "risiken": [
+        {
+          "beschreibung": "Buchungsportale bieten keine API; Scraping ist rechtlich eingeschränkt oder technisch instabil bei Portalupdates.",
+          "wahrscheinlichkeit": "high",
+          "auswirkung": "high",
+          "gegenmassnahme": "API-Verfügbarkeit und Scraping-Zulässigkeit je Portal vor Umsetzung verbindlich klären; bei Unzulässigkeit Scope auf verfügbare Portale beschränken und Sachbearbeitung für verbleibende Portale im Prozess belassen."
+        },
+        {
+          "beschreibung": "Kombinationslogik liefert bei komplexen Reiseprofilen (mehrere Personen, mehrstufige Reisen) unvollständige oder fehlerhafte Vorschläge.",
+          "wahrscheinlichkeit": "med",
+          "auswirkung": "med",
+          "gegenmassnahme": "Komplexe Reiseprofile in der ersten Ausbaustufe aus dem Scope nehmen; Sachbearbeitung prüft alle Vorschläge vor Freigabe explizit."
+        },
+        {
+          "beschreibung": "Abhängigkeit von Portalverfügbarkeit: Wartungszeiten oder Zugangssperren der Portale blockieren den Workflow.",
+          "wahrscheinlichkeit": "med",
+          "auswirkung": "low",
+          "gegenmassnahme": "Fallback auf manuelle Bearbeitung bei Portalausfall im Workflow vorsehen und im Monitoring (Grafana) sichtbar machen."
+        }
+      ]
+    }
+  ],
+  "gesamtempfehlung": {
+    "reihenfolge_potenzial_ids": [
+      "8d0370af-f2b0-4bb3-8dd4-d6a977549311",
+      "4ef451de-7a48-407c-921c-1d00ce2e73ad",
+      "096d9e21-45e1-45cb-93e5-fa5a6c93cc76"
+    ],
+    "begruendung": "Die drei Potenziale decken den Reiseprozess in aufeinander aufbauenden Schichten ab und sind in der vorliegenden Reihenfolge sinnvoll gestaffelt. P1 adressiert den ersten manuellen Schritt — die Extraktion von Reisedaten aus eingehenden E-Mails — und schafft damit eine strukturierte Datenbasis, von der P3 direkt profitiert. P1 ist technisch eigenständig und kann ohne Abhängigkeit zu den anderen Potenzialen in Betrieb gehen; der Aufwand ist überschaubar und der Nutzen im Regelbetrieb sofort spürbar. P2 schließt die Medienbrüche in den nachgelagerten Teilprozessen Reservierung, Buchungsprüfung und Stornierung. Es ist vom Angebotsschritt unabhängig und kann parallel oder direkt nach P1 umgesetzt werden; die Voraussetzung ist lediglich das Vorhandensein einer Angebotsnummer. Die Priorisierung nach P1 empfiehlt sich, weil die Klärung der Portalschnittstellen (API vs. RPA) Zeit benötigt und parallel zur P1-Umsetzung vorangetrieben werden kann. P3 baut fachlich auf einem funktionierenden Erfassungsbogen auf und ist am stärksten von externer Abhängigkeit — der Portalzugänglichkeit — geprägt. Die rechtliche und technische Klärung der Portalanbindung sollte abgeschlossen sein, bevor P3 umgesetzt wird. Zudem bleibt die menschliche Freigabe ein substanzieller Bestandteil des Schritts, was den Automatisierungsgrad begrenzt. P3 ist dennoch wertvoll, weil es den zeitaufwändigen Rechercheschritt strukturiert und die Sachbearbeitung auf inhaltliche Entscheidungen konzentriert. Die Reihenfolge P1 → P2 → P3 spiegelt die fachliche Logik des Prozesses wider und minimiert gleichzeitig technische Risiken, indem die einfachsten und robustesten Automatisierungsschritte zuerst in Betrieb gehen."
+  },
+  "eingangswerte": [
+    {
+      "groesse": "frequency_per_year",
+      "wert": 96.0,
+      "einheit": "Durchlaeufe/Jahr",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "frequency_per_year",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_minutes",
+      "wert": 90.0,
+      "einheit": "Minuten/Durchlauf",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_minutes",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_source",
+      "wert": "geschaetzt",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_source",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_confidence_pct",
+      "wert": 70.0,
+      "einheit": "%",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_confidence_pct",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "documentation_status",
+      "wert": 4,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "documentation_status",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "standardization_level",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "standardization_level",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "data_availability_score",
+      "wert": 2,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "data_availability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "stability_score",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "stability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "mischsatz_eur_h",
+      "wert": 43.0,
+      "einheit": "EUR/h",
+      "herkunft_tabelle": "(Setzung)",
+      "herkunft_spalte": "NoroAI-Unternehmensprofil Kap. 9.2, #172",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "bausatz_eur_pt",
+      "wert": 800.0,
+      "einheit": "EUR/PT",
+      "herkunft_tabelle": "(Setzung)",
+      "herkunft_spalte": "ADR-006 BC2, 2.1",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "frequency_per_year",
+      "wert": 72.0,
+      "einheit": "Durchlaeufe/Jahr",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "frequency_per_year",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_minutes",
+      "wert": 40.0,
+      "einheit": "Minuten/Durchlauf",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_minutes",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_source",
+      "wert": "geschaetzt",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_source",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_confidence_pct",
+      "wert": 70.0,
+      "einheit": "%",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_confidence_pct",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "documentation_status",
+      "wert": 4,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "documentation_status",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "standardization_level",
+      "wert": 4,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "standardization_level",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "data_availability_score",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "data_availability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "stability_score",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "stability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-3",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "frequency_per_year",
+      "wert": 180.0,
+      "einheit": "Durchlaeufe/Jahr",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "frequency_per_year",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_minutes",
+      "wert": 20.0,
+      "einheit": "Minuten/Durchlauf",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_minutes",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_source",
+      "wert": "geschaetzt",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_source",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_confidence_pct",
+      "wert": 80.0,
+      "einheit": "%",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_confidence_pct",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "documentation_status",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "documentation_status",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "standardization_level",
+      "wert": 4,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "standardization_level",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "data_availability_score",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "data_availability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "stability_score",
+      "wert": 4,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "stability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-4",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "frequency_per_year",
+      "wert": 24.0,
+      "einheit": "Durchlaeufe/Jahr",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "frequency_per_year",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_minutes",
+      "wert": 30.0,
+      "einheit": "Minuten/Durchlauf",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_minutes",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_source",
+      "wert": "geschaetzt",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_source",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_confidence_pct",
+      "wert": 70.0,
+      "einheit": "%",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_confidence_pct",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "documentation_status",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "documentation_status",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "standardization_level",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "standardization_level",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "data_availability_score",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "data_availability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "stability_score",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "stability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-5",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "mischsatz_eur_h",
+      "wert": 43.0,
+      "einheit": "EUR/h",
+      "herkunft_tabelle": "(Setzung)",
+      "herkunft_spalte": "NoroAI-Unternehmensprofil Kap. 9.2, #172",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "bausatz_eur_pt",
+      "wert": 800.0,
+      "einheit": "EUR/PT",
+      "herkunft_tabelle": "(Setzung)",
+      "herkunft_spalte": "ADR-006 BC2, 2.1",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "frequency_per_year",
+      "wert": 96.0,
+      "einheit": "Durchlaeufe/Jahr",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "frequency_per_year",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_minutes",
+      "wert": 90.0,
+      "einheit": "Minuten/Durchlauf",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_minutes",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_source",
+      "wert": "geschaetzt",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_source",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "focus_step_duration_confidence_pct",
+      "wert": 70.0,
+      "einheit": "%",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "focus_step_duration_confidence_pct",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "documentation_status",
+      "wert": 4,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "documentation_status",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "standardization_level",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "standardization_level",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "data_availability_score",
+      "wert": 2,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "data_availability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "stability_score",
+      "wert": 3,
+      "einheit": "1-5",
+      "herkunft_tabelle": "bc1.prozessprofil",
+      "herkunft_spalte": "stability_score",
+      "herkunft_id": "E-2026-10",
+      "betrifft_teilprozess_id": "KP-06.TP-2",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "mischsatz_eur_h",
+      "wert": 43.0,
+      "einheit": "EUR/h",
+      "herkunft_tabelle": "(Setzung)",
+      "herkunft_spalte": "NoroAI-Unternehmensprofil Kap. 9.2, #172",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    },
+    {
+      "groesse": "bausatz_eur_pt",
+      "wert": 800.0,
+      "einheit": "EUR/PT",
+      "herkunft_tabelle": "(Setzung)",
+      "herkunft_spalte": "ADR-006 BC2, 2.1",
+      "gelesen_am": "2026-12-14T17:07:30.334830+00:00"
+    }
+  ]
+}
