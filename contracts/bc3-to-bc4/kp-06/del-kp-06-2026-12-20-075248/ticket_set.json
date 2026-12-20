@@ -1,0 +1,464 @@
+{
+  "lieferung_id": "del-kp-06-2026-12-20-075248",
+  "schema_version": "3.7",
+  "projekt_kurzname": "kp-06",
+  "konzept_ref": {
+    "konzept_id": "4397ae98-28e8-4a24-a03c-332a258dc455",
+    "schema_version": "3.2",
+    "source_file": "konzept_KP-06.json",
+    "kp_id": "KP-06",
+    "teilprozess_ids": [
+      "KP-06.TP-2",
+      "KP-06.TP-3",
+      "KP-06.TP-4",
+      "KP-06.TP-5"
+    ],
+    "value_quelle": "berechnet",
+    "company_id": "7c2d5ee9-2a9a-5990-810f-502ea2b2012d",
+    "paket_id": "88d64a12-2968-4b60-9a59-f4c784513bb0",
+    "priorisierung_id": "c16f541b-b578-44ce-94a0-32e8040d01a4"
+  },
+  "epics": [
+    {
+      "epic_id": "ep-b61d-928d-5970-3f6f46e35829",
+      "titel": "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen automatisch befüllen",
+      "ziel": "Den manuellen Übertragungsschritt von Reiseanfragen aus E-Mails in den Erfassungsbogen durch KI-gestützte Extraktion und Vorausfüllung automatisieren, um die Sachbearbeitung zu entlasten und die Datenqualität zu erhöhen.",
+      "kategorien": [
+        "it:backend",
+        "it:integration",
+        "it:ai-pipeline"
+      ],
+      "stories": [
+        {
+          "story_id": "st-b61d-928d-5970-3f6f46e35829-1",
+          "titel": "E-Mail-Eingang für Reiseanfragen überwachen und Extraktionsprozess auslösen",
+          "beschreibung": "Als System möchte ich eingehende E-Mails mit Reiseanfragen automatisch erkennen und den Extraktionsprozess auslösen, damit die Daten ohne manuellen Eingriff verarbeitet werden können.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given eine eingehende E-Mail mit dem Betreff oder Inhalt einer Reiseanfrage, When die E-Mail im Postfach eintrifft, Then wird der Extraktionsprozess automatisch gestartet.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Given eine Telefonanfrage oder eine E-Mail, die keine Reiseanfrage betrifft, When die E-Mail oder Anfrage eingeht, Then wird kein Extraktionsprozess ausgelöst.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": []
+        },
+        {
+          "story_id": "st-b61d-928d-5970-3f6f46e35829-2",
+          "titel": "Reiseanfragedaten aus E-Mail-Text extrahieren und strukturieren",
+          "beschreibung": "Als Extraktions-Engine möchte ich die relevanten Daten (Reisedaten, Reiseziele, Personenzahl, Budget) aus dem E-Mail-Text extrahieren, damit sie in den Erfassungsbogen übernommen werden können.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given eine E-Mail mit Reiseanfragedaten, When die Extraktion durchgeführt wird, Then werden nur die Felder befüllt, die im E-Mail-Text eindeutig erkennbar sind; nicht erkennbare Felder bleiben leer.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Given eine stark unstrukturierte oder sehr kurze E-Mail, When die Extraktion durchgeführt wird, Then werden nur die erkannten Felder vorausgefüllt und die Sachbearbeitung übernimmt die Vervollständigung.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Given eine E-Mail in einer ungewöhnlichen Sprache oder mit Anhängen als primärem Informationsträger, When die Extraktion durchgeführt wird, Then wird die E-Mail als Sonderfall markiert und die Sachbearbeitung erhält eine entsprechende Benachrichtigung.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-b61d-928d-5970-3f6f46e35829-1"
+          ]
+        },
+        {
+          "story_id": "st-b61d-928d-5970-3f6f46e35829-3",
+          "titel": "Erfassungsbogen mit extrahierten Daten vorausfüllen",
+          "beschreibung": "Als System möchte ich die extrahierten Reiseanfragedaten in den maschinenlesbaren Erfassungsbogen übernehmen, damit die Sachbearbeitung einen vorausgefüllten Bogen prüfen kann.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Gegeben eine eingehende Reiseanfrage-E-Mail mit vollständigen Angaben zu Reisedaten, Personen und Budget, wenn die E-Mail das System durchläuft, dann ist der Erfassungsbogen mit allen Pflichtfeldern vorausgefüllt und bereit zur Prüfung durch die Sachbearbeitung.",
+              "messverfahren": "Stichprobe von Vorgängen: Anteil vollständig vorausgefüllter Bögen ohne manuelle Nacherfassung wird im Vorgangsprotokoll ausgewertet.",
+              "bc2_kriterium_id": "bc2:c16f541b/8d0370af/1"
+            },
+            {
+              "text": "Given ein Erfassungsbogen mit definierten Pflichtfeldern, When die Extraktion durchgeführt wird, Then werden nur die Felder befüllt, die im E-Mail-Text erkannt wurden; nicht erkannte Pflichtfelder bleiben leer.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Gegeben ein vorausgefüllter Erfassungsbogen, wenn die Sachbearbeitung eine inhaltliche Korrektur vornimmt, dann wird die Korrektur gespeichert und der ursprünglich extrahierte Wert im Protokoll nachvollziehbar gehalten.",
+              "messverfahren": "Vorgangsprotokoll: Differenz zwischen extrahiertem Ursprungswert und korrigiertem Wert ist je Feld dokumentiert und auswertbar.",
+              "bc2_kriterium_id": "bc2:c16f541b/8d0370af/3"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-b61d-928d-5970-3f6f46e35829-2"
+          ]
+        },
+        {
+          "story_id": "st-b61d-928d-5970-3f6f46e35829-4",
+          "titel": "Fehlende Pflichtfelder erkennen und Rückfrage-E-Mail generieren",
+          "beschreibung": "Als System möchte ich fehlende Pflichtfelder im Erfassungsbogen erkennen und eine strukturierte Rückfrage-E-Mail an den Absender generieren, damit die Sachbearbeitung die fehlenden Informationen nachfordern kann.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Gegeben eine eingehende Reiseanfrage-E-Mail mit mindestens einem fehlenden Pflichtfeld, wenn die Extraktion das fehlende Feld erkennt, dann wird eine strukturierte Rückfrage-E-Mail zur Freigabe durch die Sachbearbeitung bereitgestellt und kein unvollständiger Bogen weitergegeben.",
+              "messverfahren": "Stichprobe von Vorgängen mit Rückfrage: Prüfung, ob im Vorgangsprotokoll eine generierte Rückfrage dokumentiert und kein unvollständiger Bogen weitergeleitet wurde.",
+              "bc2_kriterium_id": "bc2:c16f541b/8d0370af/2"
+            },
+            {
+              "text": "Given eine generierte Rückfrage-E-Mail, When die E-Mail zur Freigabe bereitsteht, Then muss die Sachbearbeitung die Rückfrage vor dem Versand freigeben.",
+              "messverfahren": "Stichprobe von Vorgängen mit Rückfrage: Prüfung, ob im Vorgangsprotokoll eine generierte Rückfrage dokumentiert und kein unvollständiger Bogen weitergeleitet wurde."
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-b61d-928d-5970-3f6f46e35829-2"
+          ]
+        },
+        {
+          "story_id": "st-b61d-928d-5970-3f6f46e35829-5",
+          "titel": "Vorgangsprotokoll für extrahierte und korrigierte Daten führen",
+          "beschreibung": "Als System möchte ich alle extrahierten Ursprungswerte und manuellen Korrekturen im Vorgangsprotokoll dokumentieren, damit die Nachvollziehbarkeit und Auswertung der Daten gewährleistet ist.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given ein vorausgefüllter Erfassungsbogen mit manuellen Korrekturen, When die Korrekturen gespeichert werden, Then sind die ursprünglich extrahierten Werte und die korrigierten Werte im Vorgangsprotokoll dokumentiert.",
+              "messverfahren": "Vorgangsprotokoll: Differenz zwischen extrahiertem Ursprungswert und korrigiertem Wert ist je Feld dokumentiert und auswertbar."
+            },
+            {
+              "text": "Given eine vollständig oder teilweise vorausgefüllte Reiseanfrage, When der Vorgang abgeschlossen ist, Then sind alle Schritte (Extraktion, Befüllung, Korrekturen) im Vorgangsprotokoll nachvollziehbar.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-b61d-928d-5970-3f6f46e35829-3"
+          ]
+        },
+        {
+          "story_id": "st-b61d-928d-5970-3f6f46e35829-6",
+          "titel": "Sachbearbeitung für Prüfung und Freigabe des Erfassungsbogens einbinden",
+          "beschreibung": "Als System möchte ich der Sachbearbeitung den vorausgefüllten Erfassungsbogen zur Prüfung und Freigabe bereitstellen, damit keine unvollständigen oder fehlerhaften Daten weitergeleitet werden.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given ein vorausgefüllter Erfassungsbogen, When die Sachbearbeitung den Bogen prüft, Then kann sie den Bogen freigeben, korrigieren oder als Sonderfall markieren.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Given ein Erfassungsbogen mit Korrekturen, When die Sachbearbeitung die Korrekturen bestätigt, Then wird der korrigierte Bogen für die Weiterbearbeitung freigegeben.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Nicht-funktional: Mindestens 50 % der eingehenden E-Mail-Anfragen werden ohne manuellen Übertrag vollständig vorausgefüllt; im Regelbetrieb werden bis zu 65 % der Fälle ohne Nacharbeit korrekt verarbeitet.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-b61d-928d-5970-3f6f46e35829-3",
+            "st-b61d-928d-5970-3f6f46e35829-4"
+          ]
+        },
+        {
+          "story_id": "st-b61d-928d-5970-3f6f46e35829-7",
+          "titel": "Pseudonymisierung von Kontaktdaten vor der Extraktion durchführen",
+          "beschreibung": "Als System möchte ich E-Mail-Adressen und Telefonnummern vor der Extraktion durch das KI-Modell pseudonymisieren, um Datenschutz durch Technikgestaltung (DSGVO Artikel 25) zu gewährleisten.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given eine eingehende E-Mail mit Kontaktdaten, When die Extraktion durchgeführt wird, Then werden E-Mail-Adresse und Telefonnummer durch eine Kennung ersetzt, bevor sie an das KI-Modell übergeben werden.",
+              "messverfahren": "Technischer Test: Prüfung der Logs, ob Kontaktdaten vor der Modellverarbeitung pseudonymisiert wurden."
+            },
+            {
+              "text": "Given ein pseudonymisierter Datensatz, When die Sachbearbeitung den Erfassungsbogen prüft, Then werden die ursprünglichen Kontaktdaten wieder eingesetzt und sind für die Sachbearbeitung sichtbar.",
+              "messverfahren": "Technischer Test: Prüfung, ob die ursprünglichen Kontaktdaten nach der Extraktion wiederhergestellt werden."
+            }
+          ],
+          "abhaengigkeiten": []
+        }
+      ],
+      "teilprozess_ids": [
+        "KP-06.TP-2"
+      ],
+      "potenzial_id": "8d0370af-f2b0-4bb3-8dd4-d6a977549311"
+    },
+    {
+      "epic_id": "ep-6798-a18a-3b28-988034dfd202",
+      "titel": "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen",
+      "ziel": "Automatisierung der manuellen Datentransfers zwischen Vorgangsliste, Anbieterportalen und E-Mail-Versand zur Vermeidung von Medienbrüchen in den Teilprozessen Reservierung, Buchungsprüfung und Stornierung.",
+      "kategorien": [
+        "it:backend",
+        "it:integration"
+      ],
+      "stories": [
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-1",
+          "titel": "Integrationsschicht für manuelle Aktionsinitiierung einrichten",
+          "beschreibung": "Als Sachbearbeitung möchte ich Aktionen (Reservierung, Statusabfrage, Stornierung) explizit über eine zentrale Oberfläche initiieren, damit keine autonomen Aktionen ohne menschliche Freigabe ausgeführt werden.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given eine Angebotsnummer existiert, When die Sachbearbeitung eine Aktion (Reservierung, Statusabfrage, Stornierung) in der zentralen Oberfläche auslöst, Then wird die Aktion nur nach expliziter Bestätigung an die Integrationsschicht weitergeleitet.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            }
+          ],
+          "abhaengigkeiten": []
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-2",
+          "titel": "Automatische Statusübertragung und Protokollierung implementieren",
+          "beschreibung": "Als Sachbearbeitung möchte ich, dass alle automatisch übertragenen Statuswerte und Aktionsergebnisse mit Zeitstempel im Vorgangsprotokoll dokumentiert werden, damit der Vorgangsstatus lückenlos nachvollziehbar ist.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given eine Aktion (Reservierung, Statusabfrage, Stornierung) wurde erfolgreich ausgeführt, When die Integrationsschicht die Rückmeldung vom Anbieterportal empfängt, Then werden die Statuswerte (Reservierungsnummer, Buchungsstatus, Zahlungsstatus, Stornierbarkeit, Stornierergebnis) mit Zeitstempel im Vorgangsprotokoll gespeichert.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            },
+            {
+              "text": "Gegeben eine abgeschlossene Reservierung beim Anbieterportal, wenn die Integrationsschicht die Rückmeldung empfängt, dann wird die Reservierungsnummer automatisch in die Vorgangsliste eingetragen und eine Bestätigungs-E-Mail an den Kunden bereitgestellt, ohne dass die Sachbearbeitung manuell überträgt.",
+              "messverfahren": "Stichprobe von Reservierungsvorgängen: Zeitstempel des automatischen Eintrags in der Vorgangsliste wird mit dem Zeitstempel der Portalrückmeldung verglichen; manuelle Nachbearbeitungen werden separat gezählt.",
+              "bc2_kriterium_id": "bc2:c16f541b/4ef451de/1"
+            },
+            {
+              "text": "Gegeben eine Statusabfrage zu einer bestehenden Buchung, wenn die Integrationsschicht das Anbieterportal abfragt, dann wird der aktuelle Status (gültig, stornierbar, bezahlt) automatisch in die Vorgangsliste zurückgeschrieben und ist für die Sachbearbeitung ohne manuellen Schritt einsehbar.",
+              "messverfahren": "Stichprobe von Buchungsprüfungen: Prüfung im Vorgangsprotokoll, ob der Statuseintrag systemseitig gesetzt wurde und kein manueller Übertrag dokumentiert ist.",
+              "bc2_kriterium_id": "bc2:c16f541b/4ef451de/2"
+            },
+            {
+              "text": "Gegeben eine ausgelöste Stornierung beim Anbieterportal, wenn die Integrationsschicht die Stornierbestätigung empfängt, dann wird das Stornierergebnis automatisch in die Vorgangsliste eingetragen und eine Rückmeldungs-E-Mail an den Kunden bereitgestellt.",
+              "messverfahren": "Stichprobe von Storniervorgängen: Vorgangsprotokoll wird auf automatisch gesetzten Stornierstatus und bereitgestellte E-Mail geprüft; manuelle Nachbearbeitungsquote wird dokumentiert.",
+              "bc2_kriterium_id": "bc2:c16f541b/4ef451de/4"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-6798-a18a-3b28-988034dfd202-1"
+          ]
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-3",
+          "titel": "Fehlerbehandlung und Eskalation für fehlgeschlagene Aktionen umsetzen",
+          "beschreibung": "Als Sachbearbeitung möchte ich, dass fehlgeschlagene Aktionen (z. B. Stornierung nicht möglich, Buchung nicht gefunden) in der Vorgangsliste protokolliert und an mich eskaliert werden, damit ich sie manuell nachbearbeiten kann.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Gegeben eine fehlgeschlagene Aktion (Stornierung nicht möglich oder Buchung nicht gefunden), wenn das Anbieterportal eine Fehlermeldung zurückgibt, dann wird der Fehler automatisch in der Vorgangsliste protokolliert und die Sachbearbeitung erhält eine Eskalationsmeldung zur manuellen Nachbearbeitung.",
+              "messverfahren": "Testlauf mit simulierten Fehlerfällen: Prüfung, ob Fehlerstatus in der Vorgangsliste eingetragen und Eskalation ausgelöst wurde, ohne dass ein Vorgang still verloren geht.",
+              "bc2_kriterium_id": "bc2:c16f541b/4ef451de/3"
+            },
+            {
+              "text": "Given eine Aktion schlägt fehl, When die Integrationsschicht die Fehlermeldung empfängt, Then wird der Fehlerstatus in der Vorgangsliste sichtbar gemacht und die Eskalation an die Sachbearbeitung ausgelöst, ohne dass der Vorgang ignoriert wird.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-6798-a18a-3b28-988034dfd202-1"
+          ]
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-4",
+          "titel": "Automatischen E-Mail-Versand für Bestätigungen und Rückmeldungen einrichten",
+          "beschreibung": "Als Sachbearbeitung möchte ich, dass Bestätigungs- und Rückmeldungs-E-Mails automatisch aus den Vorgangsdaten generiert und versandt werden, damit Kunden alle relevanten Informationen (Reservierungsnummer, Gültigkeit, Zahlungsfrist) vollständig erhalten.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given eine erfolgreiche Aktion (Reservierung, Stornierung), When die Integrationsschicht die Rückmeldung vom Anbieterportal empfängt, Then wird eine inhaltlich korrekte E-Mail mit allen relevanten Informationen (Reservierungsnummer, Gültigkeit, Zahlungsfrist) automatisch generiert und an den Kunden versandt.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-6798-a18a-3b28-988034dfd202-2"
+          ]
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-5",
+          "titel": "Fallback-Mechanismus für Portal-Updates oder -Ausfälle implementieren",
+          "beschreibung": "Als Sachbearbeitung möchte ich, dass bei Portal-Updates oder -Ausfällen ein definierter Fallback auf manuelle Bearbeitung möglich ist, damit keine Daten verloren gehen und der Prozess fortgesetzt werden kann.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given ein Anbieterportal ist nicht erreichbar oder instabil, When die Integrationsschicht eine Aktion ausführen soll, Then wird ein Fallback auf manuelle Bearbeitung ausgelöst, ohne dass Daten verloren gehen.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-6798-a18a-3b28-988034dfd202-1"
+          ]
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-6",
+          "titel": "Datenschutzkonforme Schnittstellen für personenbezogene Daten sicherstellen",
+          "beschreibung": "Als Sachbearbeitung möchte ich, dass personenbezogene Buchungsdaten nur über datenschutzkonforme Schnittstellen übertragen werden, damit die Compliance-Anforderungen erfüllt sind.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given personenbezogene Buchungsdaten müssen übertragen werden, When die Integrationsschicht eine Aktion ausführt, Then werden die Daten ausschließlich über datenschutzkonforme Schnittstellen an die Anbieterportale gesendet.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            }
+          ],
+          "abhaengigkeiten": []
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-7",
+          "titel": "Puffermechanismus für Lastspitzen in der Integrationsschicht einrichten",
+          "beschreibung": "Als Sachbearbeitung möchte ich, dass die Integrationsschicht bei Lastspitzen Anfragen puffert, statt sie zu verwerfen, damit keine Aktionen verloren gehen.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given die Integrationsschicht ist mit Anfragen überlastet, When eine neue Aktion initiiert wird, Then wird die Anfrage gepuffert und nicht verworfen, bis sie verarbeitet werden kann.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-6798-a18a-3b28-988034dfd202-1"
+          ]
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-8",
+          "titel": "Browser-Automatisierung (RPA) für Portale ohne maschinenlesbare Schnittstelle bereitstellen",
+          "beschreibung": "Als Sachbearbeitung möchte ich, dass Portale ohne maschinenlesbare Schnittstelle über Browser-Automatisierung (RPA) angebunden werden, damit auch diese in den automatisierten Prozess integriert sind.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given ein Anbieterportal bietet keine maschinenlesbare Schnittstelle, When eine Aktion (Reservierung, Statusabfrage, Stornierung) initiiert wird, Then wird die Aktion über RPA ausgeführt, wobei die Stabilität bei Portal-Updates als Risiko dokumentiert ist.",
+              "messverfahren": "offen: kein Messverfahren im Konzept"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-6798-a18a-3b28-988034dfd202-1"
+          ]
+        },
+        {
+          "story_id": "st-6798-a18a-3b28-988034dfd202-9",
+          "titel": "Transparenzhinweis für KI-Nutzung in der zentralen Oberfläche einbauen",
+          "beschreibung": "Als Sachbearbeitung möchte ich in der zentralen Oberfläche einen Hinweis sehen, dass Aktionen durch ein KI-System unterstützt werden, damit ich darüber informiert bin, dass ich mit einem KI-System interagiere (Artikel 50 Absatz 1 AI-Act).",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given die zentrale Oberfläche für Aktionsinitiierung, When die Oberfläche geladen wird, Then wird ein sichtbarer Hinweis angezeigt, dass das System KI-gestützt arbeitet.",
+              "messverfahren": "Manuelle Prüfung der UI: Hinweis ist sichtbar und verständlich formuliert."
+            }
+          ],
+          "abhaengigkeiten": []
+        }
+      ],
+      "teilprozess_ids": [
+        "KP-06.TP-3",
+        "KP-06.TP-4",
+        "KP-06.TP-5"
+      ],
+      "potenzial_id": "4ef451de-7a48-407c-921c-1d00ce2e73ad"
+    },
+    {
+      "epic_id": "ep-634f-e760-7156-a256d03c3310",
+      "titel": "Assistenzsystem für Angebotsrecherche und Optionszusammenstellung",
+      "ziel": "Automatisierte Aggregation und Aufbereitung von bis zu drei Angebotsoptionen aus Buchungsportalen zur Freigabe durch die Sachbearbeitung.",
+      "kategorien": [
+        "it:backend",
+        "it:integration",
+        "it:ai-pipeline"
+      ],
+      "stories": [
+        {
+          "story_id": "st-634f-e760-7156-a256d03c3310-1",
+          "titel": "Erfassungsbogen als Trigger verarbeiten",
+          "beschreibung": "Als Assistenzsystem möchte ich den befüllten Erfassungsbogen mit Reisedaten, Personenzahl und Budget einlesen, damit die Portalabfragen ausgelöst werden können.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given ein vollständig befüllter Erfassungsbogen mit Reisedaten, Personenzahl und Budget, When das Assistenzsystem den Datensatz erhält, Then werden die Daten maschinenlesbar extrahiert und für die Portalabfragen bereitgestellt.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": []
+        },
+        {
+          "story_id": "st-634f-e760-7156-a256d03c3310-2",
+          "titel": "Portalabfragen für Flug, Hotel und Mietwagen durchführen",
+          "beschreibung": "Als Assistenzsystem möchte ich die Buchungsportale für Flug, Hotel und Mietwagen parallel abfragen, um Trefferlisten zu erhalten.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given ein auslösender Erfassungsbogen, When das Assistenzsystem die Portalabfragen startet, Then werden Treffer aus allen angebundenen Portalen (API oder Web-Scraping) aggregiert.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Given ein Portal, das nur über Weboberfläche abfragbar ist, When das Assistenzsystem die Abfrage durchführt, Then wird Web-Scraping eingesetzt, sofern die rechtliche Zulässigkeit dokumentiert ist.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-634f-e760-7156-a256d03c3310-1"
+          ]
+        },
+        {
+          "story_id": "st-634f-e760-7156-a256d03c3310-3",
+          "titel": "Treffer nach Budget prüfen und kombinieren",
+          "beschreibung": "Als Assistenzsystem möchte ich die aggregierten Treffer gegen das Budget prüfen und günstigste Kombinationsoptionen innerhalb des Budgets erstellen, damit bis zu drei Vorschläge zur Freigabe aufbereitet werden können.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given aggregierte Treffer aus den Portalen, When das Assistenzsystem die Kombinationslogik anwendet, Then werden bis zu drei Optionen mit dem günstigsten Gesamtpreis innerhalb des Budgets priorisiert.",
+              "messverfahren": "Stichprobe von Angebotsvorgängen: Prüfung, ob bis zu drei Optionen innerhalb des Budgets im Vorgangsprotokoll dokumentiert und zur Freigabe bereitgestellt wurden."
+            },
+            {
+              "text": "Gegeben ein Erfassungsbogen, bei dem kein Treffer innerhalb des Budgets verfügbar ist, wenn das Assistenzsystem die Suche abschließt, dann informiert es die Sachbearbeitung mit der nächstgünstigsten verfügbaren Option und markiert sie als außerhalb des Budgets liegend.",
+              "messverfahren": "Testlauf mit Budgetvorgaben, bei denen kein Treffer erwartet wird: Prüfung im Vorgangsprotokoll, ob die Meldung korrekt ausgelöst und die nächstgünstige Option übergeben wurde.",
+              "bc2_kriterium_id": "bc2:c16f541b/096d9e21/2"
+            },
+            {
+              "text": "Given die Budgetprüfung, When das Assistenzsystem Optionen aufbereitet, Then werden Optionen oberhalb des Budgets nicht als reguläre Vorschläge präsentiert.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Gegeben ein vollständig befüllter Erfassungsbogen mit Reisedaten, Personenzahl und Budget, wenn das Assistenzsystem die Portalabfrage durchführt, dann werden bis zu drei Kombinationsoptionen innerhalb des Budgets einheitlich aufbereitet und der Sachbearbeitung zur Freigabe vorgelegt.",
+              "messverfahren": "Stichprobe von Angebotsvorgängen: Prüfung, ob bis zu drei Optionen innerhalb des Budgets im Vorgangsprotokoll dokumentiert und zur Freigabe bereitgestellt wurden.",
+              "bc2_kriterium_id": "bc2:c16f541b/096d9e21/1"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-634f-e760-7156-a256d03c3310-2"
+          ]
+        },
+        {
+          "story_id": "st-634f-e760-7156-a256d03c3310-4",
+          "titel": "Optionen einheitlich zur Freigabe aufbereiten",
+          "beschreibung": "Als Assistenzsystem möchte ich die bis zu drei Kombinationsoptionen strukturiert und einheitlich aufbereiten, damit die Sachbearbeitung sie prüfen und freigeben kann.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given bis zu drei Kombinationsoptionen, When das Assistenzsystem die Aufbereitung abschließt, Then werden die Optionen in NocoDB zur Freigabe präsentiert.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            },
+            {
+              "text": "Given eine Option außerhalb des Budgets, When das Assistenzsystem die Aufbereitung durchführt, Then wird die Option als außerhalb des Budgets liegend markiert.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-634f-e760-7156-a256d03c3310-3"
+          ]
+        },
+        {
+          "story_id": "st-634f-e760-7156-a256d03c3310-5",
+          "titel": "Freigegebene Option in Angebotsliste übernehmen",
+          "beschreibung": "Als Assistenzsystem möchte ich eine durch die Sachbearbeitung freigegebene Option automatisch in die Angebotsliste eintragen, damit sie für den Angebotsversand bereitsteht.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Gegeben eine durch die Sachbearbeitung freigegebene Angebotsoption, wenn die Freigabe erteilt wird, dann wird die Option automatisch mit Angebotsnummer in die Angebotsliste eingetragen und ist für den Angebotsversand bereit.",
+              "messverfahren": "Stichprobe von freigegebenen Angeboten: Vorgangsprotokoll wird auf automatisch gesetzten Angebotseintrag mit Angebotsnummer und Zeitstempel geprüft.",
+              "bc2_kriterium_id": "bc2:c16f541b/096d9e21/3"
+            },
+            {
+              "text": "Given eine freigegebene Option, When das Assistenzsystem die Übernahme durchführt, Then wird die Freigabe mit Zeitstempel im Vorgangsprotokoll dokumentiert.",
+              "messverfahren": "Stichprobe von freigegebenen Angeboten: Vorgangsprotokoll wird auf automatisch gesetzten Angebotseintrag mit Angebotsnummer und Zeitstempel geprüft."
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-634f-e760-7156-a256d03c3310-4"
+          ]
+        },
+        {
+          "story_id": "st-634f-e760-7156-a256d03c3310-6",
+          "titel": "Vorgangsprotokoll für Recherche und Freigabe führen",
+          "beschreibung": "Als Assistenzsystem möchte ich alle Rechercheergebnisse, Kombinationsvorschläge und Freigaben mit Zeitstempel in PostgreSQL dokumentieren, um die Nachvollziehbarkeit zu gewährleisten.",
+          "akzeptanzkriterien": [
+            {
+              "text": "Given ein Recherche- oder Freigabevorgang, When das Assistenzsystem den Schritt abschließt, Then werden die Daten mit Zeitstempel im Vorgangsprotokoll gespeichert.",
+              "messverfahren": "offen: von BC3 abgeleitet, BC2 nennt dafür kein Messverfahren"
+            }
+          ],
+          "abhaengigkeiten": [
+            "st-634f-e760-7156-a256d03c3310-1",
+            "st-634f-e760-7156-a256d03c3310-3",
+            "st-634f-e760-7156-a256d03c3310-5"
+          ]
+        }
+      ],
+      "teilprozess_ids": [
+        "KP-06.TP-2"
+      ],
+      "potenzial_id": "096d9e21-45e1-45cb-93e5-fa5a6c93cc76"
+    }
+  ],
+  "gate2": {
+    "status": "approved"
+  }
+}
