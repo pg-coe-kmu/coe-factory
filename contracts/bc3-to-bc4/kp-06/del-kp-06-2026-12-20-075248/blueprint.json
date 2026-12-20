@@ -1,0 +1,252 @@
+{
+  "projekt_kurzname": "kp-06",
+  "lieferung_id": "del-kp-06-2026-12-20-075248",
+  "kp_id": "KP-06",
+  "teilprozess_ids": [
+    "KP-06.TP-2",
+    "KP-06.TP-3",
+    "KP-06.TP-4",
+    "KP-06.TP-5"
+  ],
+  "erzeugt_am": "2026-12-20T07:52:48.858Z",
+  "erzeugt_von": "BC3-50 Bauplan erzeugen",
+  "komponenten": [
+    {
+      "name": "E-Mail / Telefon",
+      "anbindung": "Email",
+      "rollen": [
+        "Quelle"
+      ],
+      "verwendet_in": [
+        "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen",
+        "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen"
+      ]
+    },
+    {
+      "name": "Erfassungsbogen",
+      "anbindung": "Datei",
+      "rollen": [
+        "Ziel",
+        "Quelle"
+      ],
+      "verwendet_in": [
+        "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen",
+        "Angebotsrecherche und Optionszusammenstellung assistieren"
+      ]
+    },
+    {
+      "name": "n8n",
+      "anbindung": "API",
+      "rollen": [
+        "Ziel"
+      ],
+      "verwendet_in": [
+        "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen",
+        "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen",
+        "Angebotsrecherche und Optionszusammenstellung assistieren"
+      ]
+    },
+    {
+      "name": "Ollama",
+      "anbindung": "API",
+      "rollen": [
+        "Ziel"
+      ],
+      "verwendet_in": [
+        "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen befüllen"
+      ]
+    },
+    {
+      "name": "Angebotsliste",
+      "anbindung": "Datei",
+      "rollen": [
+        "Quelle",
+        "Ziel"
+      ],
+      "verwendet_in": [
+        "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen",
+        "Angebotsrecherche und Optionszusammenstellung assistieren"
+      ]
+    },
+    {
+      "name": "Vorgangsliste",
+      "anbindung": "Datei",
+      "rollen": [
+        "Quelle+Ziel"
+      ],
+      "verwendet_in": [
+        "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen"
+      ]
+    },
+    {
+      "name": "PostgreSQL 16",
+      "anbindung": "DB",
+      "rollen": [
+        "Ziel"
+      ],
+      "verwendet_in": [
+        "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen",
+        "Angebotsrecherche und Optionszusammenstellung assistieren"
+      ]
+    },
+    {
+      "name": "NocoDB",
+      "anbindung": "API",
+      "rollen": [
+        "Ziel"
+      ],
+      "verwendet_in": [
+        "Angebotsrecherche und Optionszusammenstellung assistieren"
+      ]
+    }
+  ],
+  "datenfluesse": [
+    {
+      "von": "E-Mail / Telefon",
+      "nach": "Prozess",
+      "art": "liest"
+    },
+    {
+      "von": "Prozess",
+      "nach": "Erfassungsbogen",
+      "art": "schreibt"
+    },
+    {
+      "von": "Erfassungsbogen",
+      "nach": "Prozess",
+      "art": "liest"
+    },
+    {
+      "von": "Prozess",
+      "nach": "n8n",
+      "art": "schreibt"
+    },
+    {
+      "von": "Prozess",
+      "nach": "Ollama",
+      "art": "schreibt"
+    },
+    {
+      "von": "Angebotsliste",
+      "nach": "Prozess",
+      "art": "liest"
+    },
+    {
+      "von": "Prozess",
+      "nach": "Angebotsliste",
+      "art": "schreibt"
+    },
+    {
+      "von": "Vorgangsliste",
+      "nach": "Prozess",
+      "art": "liest"
+    },
+    {
+      "von": "Prozess",
+      "nach": "Vorgangsliste",
+      "art": "schreibt"
+    },
+    {
+      "von": "Prozess",
+      "nach": "PostgreSQL 16",
+      "art": "schreibt"
+    },
+    {
+      "von": "Prozess",
+      "nach": "NocoDB",
+      "art": "schreibt"
+    }
+  ],
+  "menschliche_entscheidungspunkte": [
+    {
+      "story_id": "st-b61d-928d-5970-3f6f46e35829-6",
+      "epic_id": "ep-b61d-928d-5970-3f6f46e35829",
+      "titel": "Sachbearbeitung für Prüfung und Freigabe des Erfassungsbogens einbinden",
+      "erkannt_an": "Freigab"
+    },
+    {
+      "story_id": "st-6798-a18a-3b28-988034dfd202-1",
+      "epic_id": "ep-6798-a18a-3b28-988034dfd202",
+      "titel": "Integrationsschicht für manuelle Aktionsinitiierung einrichten",
+      "erkannt_an": "Freigab"
+    },
+    {
+      "story_id": "st-6798-a18a-3b28-988034dfd202-5",
+      "epic_id": "ep-6798-a18a-3b28-988034dfd202",
+      "titel": "Fallback-Mechanismus für Portal-Updates oder -Ausfälle implementieren",
+      "erkannt_an": "manuelle Bearbeitung"
+    },
+    {
+      "story_id": "st-6798-a18a-3b28-988034dfd202-7",
+      "epic_id": "ep-6798-a18a-3b28-988034dfd202",
+      "titel": "Puffermechanismus für Lastspitzen in der Integrationsschicht einrichten",
+      "erkannt_an": "verwerf"
+    },
+    {
+      "story_id": "st-634f-e760-7156-a256d03c3310-3",
+      "epic_id": "ep-634f-e760-7156-a256d03c3310",
+      "titel": "Treffer nach Budget prüfen und kombinieren",
+      "erkannt_an": "Freigab"
+    },
+    {
+      "story_id": "st-634f-e760-7156-a256d03c3310-4",
+      "epic_id": "ep-634f-e760-7156-a256d03c3310",
+      "titel": "Optionen einheitlich zur Freigabe aufbereiten",
+      "erkannt_an": "Freigab"
+    },
+    {
+      "story_id": "st-634f-e760-7156-a256d03c3310-6",
+      "epic_id": "ep-634f-e760-7156-a256d03c3310",
+      "titel": "Vorgangsprotokoll für Recherche und Freigabe führen",
+      "erkannt_an": "Freigab"
+    }
+  ],
+  "tech_stack": [
+    "n8n (Workflow-Automatisierung, Trigger und Orchestrierung)",
+    "Ollama mit Mistral oder Llama (lokale LLM-Extraktion, EU/OSS)",
+    "NocoDB (strukturierte Ablage des Erfassungsbogens)",
+    "PostgreSQL 16 (Vorgangsprotokoll)",
+    "Nextcloud Hub (Dokumentenablage und Sachbearbeiterzugriff)",
+    "n8n (Workflow-Orchestrierung und Portalanbindung)",
+    "NocoDB (zentrale Vorgangsliste und Angebotsliste)",
+    "PostgreSQL 16 (Vorgangsprotokoll und Fehlerlog)",
+    "Grafana + Loki (Monitoring und Auswertung der Integrationsschicht)",
+    "Nextcloud Hub (Ablage von Bestätigungsdokumenten)",
+    "n8n (Workflow-Orchestrierung und Portalabfrage)",
+    "Ollama mit Mistral oder Llama (optionale LLM-Kommentierung der Optionen)",
+    "NocoDB (Präsentation der Angebotsoptionen zur Freigabe, Angebotsliste)",
+    "PostgreSQL 16 (Vorgangsprotokoll, Angebotsdatenbank)",
+    "Nextcloud Hub (Dokumentenablage für strukturierte Angebotsübersichten)"
+  ],
+  "epics": [
+    {
+      "epic_id": "ep-b61d-928d-5970-3f6f46e35829",
+      "titel": "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen automatisch befüllen",
+      "kategorien": [
+        "it:backend",
+        "it:integration",
+        "it:ai-pipeline"
+      ],
+      "anzahl_stories": 7
+    },
+    {
+      "epic_id": "ep-6798-a18a-3b28-988034dfd202",
+      "titel": "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen",
+      "kategorien": [
+        "it:backend",
+        "it:integration"
+      ],
+      "anzahl_stories": 9
+    },
+    {
+      "epic_id": "ep-634f-e760-7156-a256d03c3310",
+      "titel": "Assistenzsystem für Angebotsrecherche und Optionszusammenstellung",
+      "kategorien": [
+        "it:backend",
+        "it:integration",
+        "it:ai-pipeline"
+      ],
+      "anzahl_stories": 6
+    }
+  ]
+}

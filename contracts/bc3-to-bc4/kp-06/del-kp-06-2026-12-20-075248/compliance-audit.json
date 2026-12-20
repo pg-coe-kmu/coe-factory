@@ -1,0 +1,270 @@
+{
+  "lieferung_id": "del-kp-06-2026-12-20-075248",
+  "schema_version": "3.7",
+  "projekt_kurzname": "kp-06",
+  "erzeugt_am": "2026-12-20T07:52:48.334Z",
+  "konzept_ref": {
+    "konzept_id": "4397ae98-28e8-4a24-a03c-332a258dc455",
+    "schema_version": "3.2",
+    "source_file": "konzept_KP-06.json",
+    "kp_id": "KP-06",
+    "teilprozess_ids": [
+      "KP-06.TP-2",
+      "KP-06.TP-3",
+      "KP-06.TP-4",
+      "KP-06.TP-5"
+    ],
+    "value_quelle": "berechnet",
+    "company_id": "7c2d5ee9-2a9a-5990-810f-502ea2b2012d",
+    "paket_id": "88d64a12-2968-4b60-9a59-f4c784513bb0",
+    "priorisierung_id": "c16f541b-b578-44ce-94a0-32e8040d01a4"
+  },
+  "prozess_kurzbeschreibung": "Der Kernprozess Personal umfasst die Bearbeitung von Reiseanfragen von der Anfrage über Angebot und Reservierung bis zur Stornierung – heute geprägt von manuellen Übertragen zwischen E-Mail, Erfassungsbogen, Buchungsportalen und Vorgangsliste.",
+  "vorpruefung": {
+    "ampel": "yellow",
+    "ai_act_klasse": "limited",
+    "anhang_iii_kategorie": null,
+    "dsgvo_rechtsgrundlage": "Artikel 6 Absatz 1 Buchstabe b (Vertragserfüllung), Artikel 28 (AV-Vertrag bei externen Modellen), Artikel 32 (Sicherheit der Verarbeitung)",
+    "betroffene_datenarten": [
+      "E-Mail-Adresse (Stufe gering)",
+      "Telefonnummer (Stufe gering)",
+      "Reise- und Termindaten (Stufe gering)",
+      "Kostenstelle und Budget (Stufe gering)"
+    ],
+    "begruendung_ampel": "Die Ampel steht auf yellow, da der Prozess geldwirksame Entscheidungen trifft (Reservierung, Stornierung), die nach DSGVO Artikel 22 eine menschliche Freigabe erfordern. Diese Freigabe ist in den Epics bereits vorgesehen (Stories st-b61d-928d-5970-3f6f46e35829-6, st-6798-a18a-3b28-988034dfd202-1, st-634f-e760-7156-a256d03c3310-5). Die KI-Klasse ist limited, da keine Hochrisiko-Anwendung nach Anhang III vorliegt und keine verbotenen Praktiken nach Artikel 5 AI-Act verwendet werden. Die Maßnahmen zur Pseudonymisierung, Transparenz und menschlichen Freigabe reduzieren die Risiken auf ein akzeptables Niveau."
+  },
+  "pflichten": [
+    {
+      "id": "p1",
+      "tag": "[AI-Act Art. 4]",
+      "text": "Personen, die das KI-System nutzen (Sachbearbeitung), müssen in der Nutzung des Systems geschult werden, um die erforderliche Kompetenz sicherzustellen.",
+      "massnahme": "hinweis_geben",
+      "datenkategorie": "gering",
+      "stelle": "Einführung des Systems (kein spezifischer Schritt in den Epics)",
+      "adressat": "organisation",
+      "wird_zu_story": false,
+      "owner": "BC3",
+      "abgedeckt_durch": []
+    },
+    {
+      "id": "p2",
+      "tag": "[AI-Act Art. 50 Absatz 1]",
+      "text": "Personen, die mit dem KI-System interagieren (z. B. Sachbearbeitung), müssen darüber informiert werden, dass sie mit einem KI-System kommunizieren.",
+      "massnahme": "hinweis_geben",
+      "datenkategorie": "gering",
+      "stelle": "Zentrale Oberfläche für Sachbearbeitung (z. B. in der UI der Integrationsschicht, Epic st-6798-a18a-3b28-988034dfd202-1)",
+      "adressat": "bc4",
+      "wird_zu_story": true,
+      "owner": "BC3",
+      "abgedeckt_durch": []
+    },
+    {
+      "id": "p3",
+      "tag": "[DSGVO Art. 25]",
+      "text": "Personenbezogene Daten (E-Mail-Adresse, Telefonnummer) müssen vor der Verarbeitung durch das KI-Modell pseudonymisiert werden, um Datenschutz durch Technikgestaltung zu gewährleisten.",
+      "massnahme": "pseudonymisieren",
+      "datenkategorie": "gering",
+      "stelle": "Extraktion der Reiseanfragedaten aus E-Mail-Text (Story st-b61d-928d-5970-3f6f46e35829-2)",
+      "adressat": "bc4",
+      "wird_zu_story": true,
+      "owner": "BC3",
+      "abgedeckt_durch": []
+    },
+    {
+      "id": "p4",
+      "tag": "[DSGVO Art. 32]",
+      "text": "Die Verarbeitung personenbezogener Daten muss durch technische und organisatorische Maßnahmen abgesichert werden, z. B. durch Verschlüsselung und Zugriffskontrollen.",
+      "massnahme": "eu_modell",
+      "datenkategorie": "gering",
+      "stelle": "Gesamter Prozess (insbesondere Stories st-b61d-928d-5970-3f6f46e35829-2, st-6798-a18a-3b28-988034dfd202-6)",
+      "adressat": "plattform",
+      "wird_zu_story": false,
+      "owner": "BC3",
+      "abgedeckt_durch": []
+    },
+    {
+      "id": "p5",
+      "tag": "[DSGVO Art. 28]",
+      "text": "Bei Nutzung externer KI-Modelle oder API-Endpunkte muss ein Auftragsverarbeitungsvertrag (AV-Vertrag) abgeschlossen werden.",
+      "massnahme": "frist_vereinbaren",
+      "datenkategorie": "gering",
+      "stelle": "Nutzung externer Modelle (laut Konzept ausgeschlossen, aber als Pflicht dokumentiert)",
+      "adressat": "organisation",
+      "wird_zu_story": false,
+      "owner": "BC3",
+      "abgedeckt_durch": []
+    },
+    {
+      "id": "p6",
+      "tag": "[DSGVO Art. 22]",
+      "text": "Geldwirksame Entscheidungen (z. B. Reservierung, Stornierung) dürfen nicht ausschließlich automatisiert getroffen werden. Ein Mensch muss die finale Entscheidung treffen.",
+      "massnahme": "mensch_prueft",
+      "datenkategorie": "gering",
+      "stelle": "Freigabe des Erfassungsbogens durch Sachbearbeitung (Story st-b61d-928d-5970-3f6f46e35829-6), Freigabe von Aktionen in der Integrationsschicht (Story st-6798-a18a-3b28-988034dfd202-1), Freigabe von Angebotsoptionen (Story st-634f-e760-7156-a256d03c3310-5)",
+      "adressat": "bc4",
+      "wird_zu_story": false,
+      "owner": "BC3",
+      "abgedeckt_durch": [
+        "st-b61d-928d-5970-3f6f46e35829-6",
+        "st-6798-a18a-3b28-988034dfd202-1",
+        "st-634f-e760-7156-a256d03c3310-5"
+      ]
+    },
+    {
+      "id": "p7",
+      "tag": "[AI-Act Art. 12, 13]",
+      "text": "Das KI-System muss eine Betriebsanleitung und Transparenzhinweise bereitstellen, die die Funktionsweise und Grenzen des Systems erklären (nur bei Hochrisiko, hier nicht zutreffend, aber als Dokumentationspflicht für limited)",
+      "massnahme": "hinweis_geben",
+      "datenkategorie": "gering",
+      "stelle": "Dokumentation des Systems (kein spezifischer Schritt in den Epics)",
+      "adressat": "organisation",
+      "wird_zu_story": false,
+      "owner": "BC3",
+      "abgedeckt_durch": [],
+      "freiwillig": true,
+      "grundlage_hinweis": "Art. 12 KI-VO gilt nur für Hochrisiko-Systeme, hier begrenztes Risiko; als freiwillige Maßnahme übernommen"
+    },
+    {
+      "id": "p8",
+      "tag": "[DSGVO Art. 5 Absatz 1 Buchstabe c]",
+      "text": "Personenbezogene Daten dürfen nur in dem Umfang verarbeitet werden, der für den Zweck erforderlich ist. Felder, die nicht für die Bearbeitung der Reiseanfrage benötigt werden, dürfen nicht extrahiert oder gespeichert werden.",
+      "massnahme": "feld_weglassen",
+      "datenkategorie": "gering",
+      "stelle": "Extraktion der Reiseanfragedaten aus E-Mail-Text (Story st-b61d-928d-5970-3f6f46e35829-2)",
+      "adressat": "bc4",
+      "wird_zu_story": false,
+      "owner": "BC3",
+      "abgedeckt_durch": [
+        "st-b61d-928d-5970-3f6f46e35829-2"
+      ]
+    },
+    {
+      "id": "p9",
+      "tag": "[DSGVO Art. 5 Absatz 1 Buchstabe e]",
+      "text": "Personenbezogene Daten dürfen nur so lange gespeichert werden, wie es für den Zweck der Verarbeitung erforderlich ist. Aufbewahrungsfristen müssen definiert und umgesetzt werden.",
+      "massnahme": "frist_vereinbaren",
+      "datenkategorie": "gering",
+      "stelle": "Vorgangsprotokoll (Stories st-b61d-928d-5970-3f6f46e35829-5, st-634f-e760-7156-a256d03c3310-6)",
+      "adressat": "organisation",
+      "wird_zu_story": false,
+      "owner": "BC3",
+      "abgedeckt_durch": []
+    }
+  ],
+  "pflichten_nach_adressat": {
+    "bc4": [
+      "p2",
+      "p3",
+      "p6",
+      "p8"
+    ],
+    "organisation": [
+      "p1",
+      "p5",
+      "p7",
+      "p9"
+    ],
+    "plattform": [
+      "p4"
+    ],
+    "ohne_angabe": []
+  },
+  "nicht_an_bc4": [],
+  "plattform_standards": [
+    "Verschlüsselung personenbezogener Daten in Ruhe und bei Übertragung",
+    "Zugriffskontrollen für personenbezogene Daten",
+    "Zentrales Audit-Log für alle Verarbeitungsschritte",
+    "Löschungs-Cron für Vorgangsprotokolle nach definierten Fristen"
+  ],
+  "zuordnung": [
+    {
+      "epic_id": "ep-b61d-928d-5970-3f6f46e35829",
+      "use_case_id_ref": "8d0370af-f2b0-4bb3-8dd4-d6a977549311",
+      "id_saat": "8d0370af-f2b0-4bb3-8dd4-d6a977549311",
+      "titel": "Reiseanfrage-Daten aus E-Mail extrahieren und Erfassungsbogen automatisch befüllen"
+    },
+    {
+      "story_id": "st-b61d-928d-5970-3f6f46e35829-7",
+      "herkunft": "compliance",
+      "pflicht_ids": [
+        "p3"
+      ]
+    },
+    {
+      "epic_id": "ep-6798-a18a-3b28-988034dfd202",
+      "use_case_id_ref": "4ef451de-7a48-407c-921c-1d00ce2e73ad",
+      "id_saat": "4ef451de-7a48-407c-921c-1d00ce2e73ad",
+      "titel": "Medienbrüche zwischen Angebotsliste, Anbieterportal und Vorgangsliste schließen"
+    },
+    {
+      "story_id": "st-6798-a18a-3b28-988034dfd202-9",
+      "herkunft": "compliance",
+      "pflicht_ids": [
+        "p2"
+      ]
+    },
+    {
+      "epic_id": "ep-634f-e760-7156-a256d03c3310",
+      "use_case_id_ref": "096d9e21-45e1-45cb-93e5-fa5a6c93cc76",
+      "id_saat": "096d9e21-45e1-45cb-93e5-fa5a6c93cc76",
+      "titel": "Assistenzsystem für Angebotsrecherche und Optionszusammenstellung"
+    },
+    {
+      "story_id": "st-b61d-928d-5970-3f6f46e35829-6",
+      "herkunft": "fachlich mit Pflicht",
+      "pflicht_ids": [
+        "p6"
+      ],
+      "quelle": "abgedeckt_durch"
+    },
+    {
+      "story_id": "st-6798-a18a-3b28-988034dfd202-1",
+      "herkunft": "fachlich mit Pflicht",
+      "pflicht_ids": [
+        "p6"
+      ],
+      "quelle": "abgedeckt_durch"
+    },
+    {
+      "story_id": "st-634f-e760-7156-a256d03c3310-5",
+      "herkunft": "fachlich mit Pflicht",
+      "pflicht_ids": [
+        "p6"
+      ],
+      "quelle": "abgedeckt_durch"
+    },
+    {
+      "story_id": "st-b61d-928d-5970-3f6f46e35829-2",
+      "herkunft": "fachlich mit Pflicht",
+      "pflicht_ids": [
+        "p8"
+      ],
+      "quelle": "abgedeckt_durch"
+    }
+  ],
+  "nicht_zugeordnete_compliance_stories": [],
+  "zuordnung_korrigiert": [],
+  "zusammengelegt": [],
+  "befunde_zuordnung": [
+    "Prüfen: Pflicht p6 [DSGVO Art. 22] gilt laut BC3-30 durch „Sachbearbeitung für Prüfung und Freigabe des Erfassungsbogen“ und „Integrationsschicht für manuelle Aktionsinitiierung einricht“ und „Freigegebene Option in Angebotsliste übernehmen“ als erfüllt.",
+    "Prüfen: Pflicht p8 [DSGVO Art. 5 Absatz 1 Buchstabe c] gilt laut BC3-30 durch „Reiseanfragedaten aus E-Mail-Text extrahieren und strukturie“ als erfüllt."
+  ],
+  "pflichten_ohne_story": [],
+  "pflichten_mit_story_ohne_vermerk": [
+    "p6",
+    "p8"
+  ],
+  "befunde_adressat": [],
+  "pruefung_bc3": {
+    "geprueft_gegen": "tickets.schema.json 3.7",
+    "ergebnis": "bestanden",
+    "befunde": [],
+    "epics": 3,
+    "stories": 20,
+    "potenziale": 3,
+    "anforderungen_im_eingang": 18,
+    "akzeptanzkriterien_im_eingang": 10,
+    "vorgaben_bc3": 0,
+    "stories_ohne_kriterium": 0
+  }
+}
