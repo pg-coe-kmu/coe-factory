@@ -68,6 +68,8 @@ ZIEL = BASE / f"bc3-engineering-architect/simulation/{COMPANY_SLUG}-{PAKET_ID}-f
 
 # Eigener Namensraum fuer BC3s Simulationen, damit die Kennungen nicht mit BC2s kollidieren
 NS = uuid.UUID("3c1b9d52-7e4a-4f0b-8a61-2d5e9f3b7c13")
+# Vertrag BC3->BC4 3.7 verlangt paket_id als UUID; abgeleitet wie die uebrigen Kennungen.
+PAKET_UUID = str(uuid.uuid5(NS, f"{PAKET_ID}:paket"))
 
 MARKER = "[SIMULIERT]"
 
@@ -221,7 +223,7 @@ def main() -> None:
         "konzept_id": konzept_id,
         "schema_version": "3.1",
         "company_id": COMPANY_ID,
-        "paket_id": PAKET_ID,
+        "paket_id": PAKET_UUID,
         "uebergeben_am": UEBERGEBEN_AM,
         "gelesen_am": GELESEN_AM,
         "fassung": FASSUNG,
@@ -251,7 +253,7 @@ def main() -> None:
         # 3.0 wie in BC2s UC3-Simulation: 3.1 verlangt ausgangslage, die BC3s Vorlage nicht hat
         "schema_version": "3.0",
         "company_id": COMPANY_ID,
-        "paket_id": PAKET_ID,
+        "paket_id": PAKET_UUID,
         "uebergeben_am": UEBERGEBEN_AM,
         "gelesen_am": GELESEN_AM,
         "fassung": FASSUNG,
