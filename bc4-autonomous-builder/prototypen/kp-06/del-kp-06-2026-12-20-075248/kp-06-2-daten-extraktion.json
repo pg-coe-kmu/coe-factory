@@ -1,0 +1,440 @@
+{
+  "name": "kp-06 · 2/5 Datenextraktion",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        110
+      ],
+      "parameters": {
+        "content": "## kp-06 · 2/5 Datenextraktion\nBC4 v4.9.4 · 2026-12-21 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** ENTWURF – statische Prüfung nicht bestanden (1 Fehler, siehe Bericht).\n\n**Aufgabe:** Reiseanfragedaten aus E-Mail-Text extrahieren und strukturieren.\n**Auslöser:** Aufruf durch „kp-06 · 1/5 E-Mail Extraktion“\n**Bekommt:** `email_id`, `email_content`\n**Ruft auf:** „kp-06 · 3/5 Erfassungsbogen Vorbereitung“ – wenn Extraktion erfolgreich – mit `extrahierte_daten`\n**Gibt zurück:** `extrahierte_daten`, `status`, `message`\n\n**Einrichten:**\n- Zugang **emailSend**: Sachbearbeitung benachrichtigen\n- In „Konfiguration“ eintragen: `EINTRAGEN_OLLAMA_URL`, `EINTRAGEN_OLLAMA_MODELL`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG`\n- In „Aufruf erfassungsbogen-vorbereitung“ den Workflow „kp-06 · 3/5 Erfassungsbogen Vorbereitung“ auswählen (From list)\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 1/5 E-Mail Extraktion“ gestartet\n\nStories: st-b61d-928d-5970-3f6f46e35829-2, st-b61d-928d-5970-3f6f46e35829-7",
+        "height": 528,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Ausloeser",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Aufruf durch E-Mail Extraktion"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const i=$input.first().json;\nreturn [{json:{email_id:i.email_id??null,email_content:typeof i.email_content==='string'?i.email_content:'',ollama_url:'EINTRAGEN_OLLAMA_URL',modell:'EINTRAGEN_OLLAMA_MODELL',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG'}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Eingang email_id, email_content und Einstellungen"
+    },
+    {
+      "id": "n3",
+      "name": "Pseudonymisieren und pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$json;let t=c.email_content||'';const map={};const dates=[];\nt=t.replace(/\\b\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}\\b/g,m=>{dates.push(m);return '§D'+(dates.length-1)+'§';});\nlet e=0,p=0;\nt=t.replace(/[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/g,m=>{const k='[EMAIL_'+(++e)+']';map[k]=m;return k;});\nt=t.replace(/\\+?\\d[\\d \\/().-]{7,}\\d/g,m=>{if(m.replace(/\\D/g,'').length<9)return m;const k='[TELEFON_'+(++p)+']';map[k]=m;return k;});\nt=t.replace(/§D(\\d+)§/g,(m,n)=>dates[+n]);\nconst w=(t.toLowerCase().match(/[a-zäöüß]+/g)||[]);\nconst stop=['und','der','die','das','ich','wir','nach','für','mit','von','reise','bitte','the','and','to','for','we','please','trip','travel','hotel','flug'];\nconst hits=w.filter(x=>stop.includes(x)).length;\nlet grund='';\nif(!t.trim())grund='E-Mail ohne Text';\nelse if(/anhang|anlage|beigef|attach|siehe pdf/i.test(t)&&w.length<40)grund='Informationen vermutlich im Anhang';\nelse if(w.length>=5&&hits===0)grund='Ungewoehnliche Sprache';\nreturn [{json:{email_id:c.email_id,text_pseudonym:t,kontakt_map:map,pseudonymisiert:Object.keys(map).length,sonderfall:!!grund,sonderfall_grund:grund}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-7, st-b61d-928d-5970-3f6f46e35829-2: Datumsangaben vorab durch Platzhalter geschuetzt, dann Kontaktdaten ersetzt (Telefon mind. 9 Ziffern), Sonderfall erkennen"
+    },
+    {
+      "id": "n4",
+      "name": "Sonderfall?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.sonderfall }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Sonderfall verzweigen"
+    },
+    {
+      "id": "n5",
+      "name": "Sachbearbeitung benachrichtigen",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1000,
+        150
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "={{ 'Sonderfall Reiseanfrage ' + $json.email_id }}",
+        "emailFormat": "text",
+        "text": "={{ 'Die E-Mail ' + $json.email_id + ' wurde als Sonderfall markiert: ' + $json.sonderfall_grund + '. Bitte manuell erfassen.' }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Benachrichtigung bei Sonderfall"
+    },
+    {
+      "id": "n6",
+      "name": "Antwort Sonderfall",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        150
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Pseudonymisieren und pruefen').first().json;\nreturn [{json:{email_id:p.email_id,extrahierte_daten:{reisedaten:null,reiseziele:null,personenzahl:null,budget:null},status:'sonderfall',message:'Sonderfall markiert ('+p.sonderfall_grund+'); Sachbearbeitung benachrichtigt.'}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Rueckgabe Sonderfall"
+    },
+    {
+      "id": "n7",
+      "name": "Prompt bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Konfiguration').first().json;\nconst prompt='Extrahiere aus der folgenden Reiseanfrage NUR eindeutig genannte Angaben. Antworte ausschliesslich als JSON {\"reisedaten\":string|null,\"reiseziele\":string|null,\"personenzahl\":number|null,\"budget\":string|null}. Nicht eindeutig erkennbare Felder sind null. Keine weiteren Felder.\\n\\nE-Mail:\\n'+$json.text_pseudonym;\nreturn [{json:{body:{model:k.modell,prompt,stream:false,format:'json',options:{temperature:0}},url:k.ollama_url.replace(/\\/$/,'')+'/api/generate'}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-7: Nur pseudonymisierter Text geht an das Modell"
+    },
+    {
+      "id": "n8",
+      "name": "Ollama Extraktion",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "onError": "continueErrorOutput",
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Lokale LLM-Extraktion"
+    },
+    {
+      "id": "n9",
+      "name": "Extraktion auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Pseudonymisieren und pruefen').first().json;const map=p.kontakt_map||{};\nconst re=v=>typeof v==='string'?v.replace(/\\[(EMAIL|TELEFON)_\\d+\\]/g,m=>map[m]??m):v;\nlet o=null;try{o=JSON.parse($json.response||'');}catch(e){o=null;}\nif(!o||typeof o!=='object')return [{json:{ok:false,email_id:p.email_id}}];\nconst leer=v=>v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length)?null:v;\nconst pz=leer(o.personenzahl);const n=pz===null?null:Number(pz);\nconst ed={reisedaten:re(leer(o.reisedaten)),reiseziele:re(leer(Array.isArray(o.reiseziele)?o.reiseziele.join(', '):o.reiseziele)),personenzahl:Number.isFinite(n)&&n>0?n:null,budget:re(leer(o.budget===null||o.budget===undefined?null:String(o.budget)))};\nconst kontakt={email:Object.keys(map).filter(x=>x.startsWith('[EMAIL')).map(x=>map[x]),telefon:Object.keys(map).filter(x=>x.startsWith('[TELEFON')).map(x=>map[x])};\nconst fehlend=Object.keys(ed).filter(x=>ed[x]===null);\nreturn [{json:{ok:true,email_id:p.email_id,extrahierte_daten:ed,kontaktdaten:kontakt,fehlende_felder:fehlend}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2, st-b61d-928d-5970-3f6f46e35829-7: Nur erkannte Felder, Rest null; Kennungen durch Originalkontakte ersetzen"
+    },
+    {
+      "id": "n10",
+      "name": "Extraktion erfolgreich?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1750,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Erfolg pruefen"
+    },
+    {
+      "id": "n11",
+      "name": "Uebergabe erfassungsbogen-vorbereitung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{extrahierte_daten:$json.extrahierte_daten}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Uebergabe an Erfassungsbogen"
+    },
+    {
+      "id": "n12",
+      "name": "Aufruf erfassungsbogen-vorbereitung",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2250,
+        300
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "EINTRAGEN_WORKFLOW_ID_ERFASSUNGSBOGEN_VORBEREITUNG"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Erfassungsbogen zur Pruefung durch Sachbearbeitung"
+    },
+    {
+      "id": "n13",
+      "name": "Antwort bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const a=$('Extraktion auswerten').first().json;const z=$json;\nreturn [{json:{...z,extrahierte_daten:z.extrahierte_daten??a.extrahierte_daten,kontaktdaten:z.kontaktdaten??a.kontaktdaten,fehlende_felder:z.fehlende_felder??a.fehlende_felder,email_id:z.email_id??a.email_id,status:z.status??'unbekannt',message:z.message??'',ki_hinweis:a.fehlende_felder.length?'Nicht erkannt, bitte durch Sachbearbeitung ergaenzen: '+a.fehlende_felder.join(', '):'Alle Felder erkannt; Pruefung durch Sachbearbeitung erforderlich.'}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2, st-b61d-928d-5970-3f6f46e35829-7: Antwort des Ziels vollstaendig weitergeben"
+    },
+    {
+      "id": "n14",
+      "name": "Antwort Extraktionsfehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Pseudonymisieren und pruefen').first().json;\nreturn [{json:{email_id:p.email_id,extrahierte_daten:{reisedaten:null,reiseziele:null,personenzahl:null,budget:null},status:'extraktion_fehlgeschlagen',message:'Modellantwort nicht lesbar; bitte manuell erfassen.'}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Fehlerzweig unlesbare Antwort"
+    },
+    {
+      "id": "n15",
+      "name": "Antwort technischer Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Pseudonymisieren und pruefen').first().json;\nreturn [{json:{email_id:p.email_id,extrahierte_daten:{reisedaten:null,reiseziele:null,personenzahl:null,budget:null},status:'technischer_fehler',message:'Ollama nicht erreichbar: '+($json.error?.message||$json.message||'unbekannt')}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Fehlerzweig Modellaufruf"
+    }
+  ],
+  "connections": {
+    "Ausloeser": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Pseudonymisieren und pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pseudonymisieren und pruefen": {
+      "main": [
+        [
+          {
+            "node": "Sonderfall?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sonderfall?": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prompt bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung benachrichtigen": {
+      "main": [
+        [
+          {
+            "node": "Antwort Sonderfall",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt bauen": {
+      "main": [
+        [
+          {
+            "node": "Ollama Extraktion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Extraktion": {
+      "main": [
+        [
+          {
+            "node": "Extraktion auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwort technischer Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraktion auswerten": {
+      "main": [
+        [
+          {
+            "node": "Extraktion erfolgreich?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraktion erfolgreich?": {
+      "main": [
+        [
+          {
+            "node": "Uebergabe erfassungsbogen-vorbereitung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwort Extraktionsfehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uebergabe erfassungsbogen-vorbereitung": {
+      "main": [
+        [
+          {
+            "node": "Aufruf erfassungsbogen-vorbereitung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aufruf erfassungsbogen-vorbereitung": {
+      "main": [
+        [
+          {
+            "node": "Antwort bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

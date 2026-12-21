@@ -1,0 +1,314 @@
+{
+ "pruefart": "trockenlauf",
+ "art": "Trockenlauf: Workflows in einem lokalen n8n ausgeführt, externe Systeme und Sprachmodell durch Attrappen ersetzt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "keines (Antworten des Sprachmodells sind im Trockenlauf fest vorgegeben)",
+ "ausfuehrung": "1146",
+ "zeit": "2026-12-21T11:15:56.172Z",
+ "umgebung": "n8n 1.123 lokal; Attrappen für das Mail-Postfach, Ollama, NocoDB (Erfassungsbogen, Vorgangsliste, Angebotsliste), Postgres (Vorgangsprotokoll), den Mailversand, die Formulare, das Anbieterportal und die drei Suchportale. Die Workflows 1 bis 3 liefen verkettet wie im Betrieb. Die Antworten der Portale folgen den Annahmen des Generators im Bericht, weil die Lieferung keine Schnittstelle nennt; ob echte Portale so antworten, zeigt der Trockenlauf nicht",
+ "testfaelle_datei": "kp-06-testfaelle.json",
+ "befunde": [
+  "Integrationsschicht, Portalausfall (Testfall 26): „Portalaktion ausfuehren“ hat „Always Output Data“ und einen Fehlerausgang zugleich; bei einem Ausfall laufen beide Zweige. Es entstehen zwei Zeilen in der Vorgangsliste (fehlgeschlagen und fallback_manuell) und zwei gleiche Eskalationsmails mit der Ursache „Leere Antwort des Anbieterportals“; die Ausgabe meldet fehlgeschlagen statt fallback_manuell. Mit einem Mini-Workflow gegengeprüft: ohne „Always Output Data“ läuft nur der Fehlerausgang. Die statische Prüfung erkennt das nicht.",
+  "Integrationsschicht, Kundenmail (Testfälle 20, 22, 25): Die Mail beginnt mit dem Satz „… vor dem Versand von einem Menschen geprueft“, wird aber ohne Prüfung automatisch versandt (so verlangen es die Kriterien zum automatischen Versand). Der Satz stimmt für diese Mail nicht. Ursache ist die allgemeine Kennzeichnungsregel des Generators für Felder mit „entwurf“ im Namen.",
+  "Datenextraktion steht als Entwurf im Bau, weil die statische Prüfung dreimal dasselbe bemängelt hat (Telefon-Muster träfe Datumsangaben). Im Trockenlauf bestanden (Testfall 6): Datumsangaben bleiben erhalten, E-Mail-Adresse und Telefonnummer werden vor dem Sprachmodell ersetzt. Die Prüfregel sieht den Schutz der Datumsangaben und die Mindestzahl von 9 Ziffern nicht; die Einstufung als Entwurf ist ein Fehlalarm.",
+  "Testfall-Datei: Die Testfälle 32, 34 bis 39 und 42 nennen für das Formular der Portalabfrage nur einen Teil der Pflichtfelder, die Testfälle 23 bis 26 und 28 nur das Verhalten des Portals. Die fehlenden Formularwerte wurden aus den Testfällen 31 und 20 ergänzt; ohne Ergänzung endeten diese Fälle mit „eingabefehler“ oder wären nicht startbar.",
+  "Sieben Testfälle sind nicht ausführbar (16, 17, 29, 30, 33, 40, 41): Der Generator hat die Kriterien selbst als offen oder als Einrichtung eingestuft (Freigabe und Korrektur durch Menschen in NocoDB, Quote als Betriebskennzahl, RPA, rechtliche Prüfung für Scraping), oder es geht um die Anzeige des Formulars, die der Trockenlauf nicht zeigt.",
+  "Der Generator meldet im Bericht „Ticket-Set UNGÜLTIG: schema_version 3.7 ist weder 3.4 noch 3.5“ und hat trotzdem gebaut. Der Trockenlauf prüft nur die gebauten Workflows, nicht, ob der Generator ein Ticket-Set der Fassung 3.7 vollständig liest."
+ ],
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-1#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: Übergabe enthält email_id und email_content; Datenextraktion wurde aufgerufen (Sprachmodell gefragt, Bogen angelegt); Status des Ziels kommt zurück; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-1#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: kein Aufruf der Datenextraktion; Ausgabe status keine_reiseanfrage."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: reiseziele Rom, personenzahl 3, reisedaten gesetzt, budget null; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: nur reiseziele gesetzt; ki_hinweis nennt reisedaten, personenzahl, budget."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: status sonderfall; E-Mail an die Sachbearbeitung gesendet; Sprachmodell wird nicht gefragt."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Prompt enthält [EMAIL_1] und [TELEFON_1]; Prompt enthält weder Adresse noch Telefonnummer im Klartext; Datum 2026-06-03 bleibt im Prompt unverändert."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Antwort enthält kontaktdaten.email mit max@firma.de; Adresse geht nicht an das Sprachmodell."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 4 von 4 Prüfungen bestanden: status zur_pruefung; NocoDB-Datensatz mit allen vier Feldern; Protokoll vollstaendig_vorausgefuellt = true; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Reisedaten und Budget sind im Bogen null; fehlende_felder nennt beide."
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Extrahierte_Urwerte in NocoDB enthalten die Ursprungswerte; urspruengliche_werte im Protokoll enthalten die Ursprungswerte."
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: status rueckfrage_zur_freigabe; Entwurf beginnt mit dem KI-Hinweis; Protokoll rueckfrage_generiert = true und bogen_weitergeleitet = false."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-4#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: nur die Sachbearbeitung erhält eine E-Mail; Rueckfrage_Freigegeben ist false."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-5#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: Protokollzeile: urspruengliche_werte gefüllt, korrigierte_werte leer."
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-5#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Protokollzeile nennt Schritte und fehlende Felder; Aktion extraktion_befuellung_rueckfrage_generiert."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: NocoDB-Datensatz hat Entscheidung = offen; E-Mail nennt freigeben, korrigieren, sonderfall."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#2",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Die Freigabe geschieht durch einen Menschen im NocoDB-Feld „Entscheidung“; der Workflow hat dafür keinen Baustein (vom Generator als Einrichtung eingestuft)."
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#3",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Die Quote von 50 % ist eine Betriebskennzahl über viele Vorgänge; ein einzelner Lauf kann sie nicht zeigen (vom Generator als offen eingestuft)."
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-1#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Status abgebrochen; kein Portalaufruf, kein Eintrag, keine E-Mail."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Vorgangsliste enthält Zeile mit Zeitstempel und allen Statusspalten; Portal bekommt nur Aktionstyp, Angebotsnummer und Vorgangs-ID; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Reservierungsnummer in der Vorgangsliste; Bestätigungsmail an k@x.de."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Spalten gueltig, stornierbar, bezahlt gesetzt; keine Kundenmail."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#4",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Stornierergebnis eingetragen; Rückmeldungsmail an den Kunden versandt."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Zeile mit Status fehlgeschlagen und Fehlermeldung; Eskalationsmail an die Sachbearbeitung, keine Kundenmail."
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-3#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Spalte eskalation = true; Ausgabe status fehlgeschlagen."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: Kundenmail enthält R9, Gültigkeit und Zahlungsfrist."
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-5#1",
+   "bestanden": false,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 5 Prüfungen bestanden. Nicht bestanden: genau eine Eskalation, und sie nennt den Ausfall des Portals (2 Mails: [\"Portal meldet Fehler: Leere Antwort des Anbieterportals\",\"Portal meldet Fehler: Leere Antwort des Anbieterportals\"]); keine zweite Zeile mit anderem Ausgang, Ausgabe status fallback_manuell (Zeilen [\"gepuffert\",\"fehlgeschlagen\",\"fallback_manuell\"], Ausgabe {\"status\":\"fehlgeschlagen\",\"message\":\"Portal meldet Fehler: Leere Antwort ) Ursache: Der Baustein „Portalaktion ausfuehren“ hat zugleich „Always Output Data“ und einen Fehlerausgang. Fällt das Portal aus, laufen deshalb beide Ausgänge: der normale mit einem leeren Datensatz und der Fehlerausgang. Folge: zwei Zeilen in der Vorgangsliste (fehlgeschlagen mit „Leere Antwort des Anbieterportals“ und fallback_manuell), zwei gleiche Eskalationsmails mit der falschen Ursache, und die Ausgabe meldet fehlgeschlagen statt fallback_manuell. Der Hinweis „Portal nicht erreichbar, manuelle Bearbeitung noetig“ erreicht die Sachbearbeitung nicht."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Aktion wird abgebrochen; Hinweis auf fehlende HTTPS-Schnittstelle."
+  },
+  {
+   "nr": 28,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-7#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Zeile gepuffert vorhanden; Aufruf wird wiederholt; Vorgang geht nicht verloren (am Ende reserviert)."
+  },
+  {
+   "nr": 29,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-8#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Im Workflow gibt es keine Browser-Automatisierung (vom Generator als offen eingestuft). Der manuelle Fallback selbst ist Gegenstand von Testfall 26."
+  },
+  {
+   "nr": 30,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-9#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Der Trockenlauf zeigt kein Formular an. Statisch gesehen: Die Formularbeschreibung enthält den Hinweis „Dieses System arbeitet KI-gestuetzt …“."
+  },
+  {
+   "nr": 31,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-1#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: Eingabe lesen liefert reisedaten-Objekt; budget 1500 als Zahl."
+  },
+  {
+   "nr": 32,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-2#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Treffer aggregieren enthält Treffer aller drei Portale; alle drei Portale wurden gefragt; nur bekannte Aufrufe an die nachgespielten Dienste."
+  },
+  {
+   "nr": 33,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-2#2",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Rechtliche Prüfung vor dem Eintragen eines Scraping-Portals ist ein Schritt der Einrichtung, kein Verhalten des Workflows."
+  },
+  {
+   "nr": 34,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: höchstens drei Optionen, alle <= 1500; aufsteigend nach Gesamtpreis, die drei günstigsten."
+  },
+  {
+   "nr": 35,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 3 von 3 Prüfungen bestanden: Status ausserhalb_budget; E-Mail an die Sachbearbeitung mit der nächstgünstigsten Option; Protokolleintrag."
+  },
+  {
+   "nr": 36,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#3",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: keine Option über 800 erscheint mit ausserhalb_budget = false."
+  },
+  {
+   "nr": 37,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#4",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 2 von 2 Prüfungen bestanden: bis zu drei Zeilen mit freigabestatus zur_freigabe in NocoDB; Protokolleintrag."
+  },
+  {
+   "nr": 38,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-4#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: Angebotsliste enthält Zeilen EB-1-A1 bis A3."
+  },
+  {
+   "nr": 39,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-4#2",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: NocoDB-Zeile hat ausserhalb_budget = true."
+  },
+  {
+   "nr": 40,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-5#1",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Der Workflow hat keinen Auslöser für die Freigabe (vom Generator als offen eingestuft)."
+  },
+  {
+   "nr": 41,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-5#2",
+   "bestanden": false,
+   "ausgefuehrt": false,
+   "beobachtung": "Nicht ausführbar: Das Protokollieren der Freigabe braucht ein Freigabe-Ereignis, das der Workflow nicht empfängt (vom Generator als offen eingestuft)."
+  },
+  {
+   "nr": 42,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-6#1",
+   "bestanden": true,
+   "ausgefuehrt": true,
+   "beobachtung": "Ausgeführt, 1 von 1 Prüfungen bestanden: vorgangsprotokoll hat Zeile mit vorgangs_id EB-1, zeitstempel und details."
+  }
+ ]
+}

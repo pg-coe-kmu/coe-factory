@@ -1,0 +1,268 @@
+{
+ "pruefart": "statisch",
+ "art": "Statische Prüfung des Generators v4.9.4, nicht ausgeführt",
+ "generator_version": "v4.9.4",
+ "generator_modell": "gpt-4o-2024-08-06 (Plan); claude-opus-5-5 (Workflows)",
+ "ausfuehrung": "1146",
+ "lieferung": "kp-06/del-kp-06-2026-12-20-075248",
+ "ticket_set_sha": "b8f527767096f810d295d81b10c0cda30d376349",
+ "kette_ok": true,
+ "testfaelle_datei": "kp-06-testfaelle.json",
+ "vermerke": [
+  "Workflow daten-extraktion: vom Generator v4.9.4 als Entwurf ausgeliefert (1 Meldungen der Datumsregel). Die Regel schlug falsch an: Der Baustein schützt Datumsangaben vor der Maskierung. Nachprüfung mit der korrigierten Regel (v4.9.5): ohne Fehler."
+ ],
+ "ergebnisse": [
+  {
+   "nr": 1,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-1#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen E-Mail-Eingang, Eingang lesen und Reiseanfrage erkennen, Reiseanfrage erkannt?, Uebergabe daten-extraktion, Aufruf daten-extraktion, Ergebnis Extraktion zugeordnet; Workflow email-extraktion ohne Prüffehler."
+  },
+  {
+   "nr": 2,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-1#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Reiseanfrage erkannt?, Keine Reiseanfrage zugeordnet; Workflow email-extraktion ohne Prüffehler."
+  },
+  {
+   "nr": 3,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Prompt bauen, Ollama Extraktion, Extraktion auswerten zugeordnet; Workflow daten-extraktion ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 4,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Extraktion auswerten, Aufruf erfassungsbogen-vorbereitung, Antwort bauen zugeordnet; Workflow daten-extraktion ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 5,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Pseudonymisieren und pruefen, Sonderfall?, Sachbearbeitung benachrichtigen, Antwort Sonderfall zugeordnet; Workflow daten-extraktion ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 6,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Pseudonymisieren und pruefen, Prompt bauen zugeordnet; Workflow daten-extraktion ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 7,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Extraktion auswerten, Antwort bauen zugeordnet; Workflow daten-extraktion ohne Prüffehler (Datumsregel mit korrigierter Fassung nachgeprüft)."
+  },
+  {
+   "nr": 8,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Bogen pruefen, Erfassungsbogen speichern, Sachbearbeitung Pruefung melden, Protokoll schreiben zugeordnet; Workflow erfassungsbogen-vorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 9,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Bogen pruefen zugeordnet; Workflow erfassungsbogen-vorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 10,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#3",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 11,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Bogen pruefen, Bogen vollstaendig, Rueckfrage zur Freigabe melden, Protokoll schreiben zugeordnet; Workflow erfassungsbogen-vorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 12,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-4#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Erfassungsbogen speichern, Rueckfrage zur Freigabe melden zugeordnet; Workflow erfassungsbogen-vorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 13,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-5#1",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 14,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-5#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Protokolldaten, Protokoll schreiben, Fehler Ablage, Protokoll Fehler zugeordnet; Workflow erfassungsbogen-vorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 15,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Erfassungsbogen speichern, Sachbearbeitung Pruefung melden zugeordnet; Workflow erfassungsbogen-vorbereitung ohne Prüffehler."
+  },
+  {
+   "nr": 16,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#2",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „einrichtung“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 17,
+   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#3",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 18,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-1#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Aktion initiieren, Konfiguration, Bestaetigt?, Abbruch ohne Freigabe zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 19,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Rueckmeldung auswerten, Eintrag aufbauen, Status eintragen zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 20,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eintrag aufbauen, Status eintragen, E-Mail-Entwurf erstellen, Kundenmail senden zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 21,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eintrag aufbauen, Status eintragen zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 22,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#4",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Eintrag aufbauen, Status eintragen, Kundenmail senden zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 23,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Aktion erfolgreich?, Fehler aufbauen, Fehler protokollieren, Eskalation senden zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 24,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-3#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Fehler protokollieren, Eskalation senden, Ausgabe Fehler zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 25,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen E-Mail-Entwurf erstellen, Kundenmail senden zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 26,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-5#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Portalaktion ausfuehren, Fallback manuell, Fehler protokollieren, Eskalation senden zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 27,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Konfiguration, Portalaktion ausfuehren zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 28,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-7#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Vorgang puffern, Portalaktion ausfuehren zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 29,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-8#1",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 30,
+   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-9#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Aktion initiieren zugeordnet; Workflow integrationsschicht ohne Prüffehler."
+  },
+  {
+   "nr": 31,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-1#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Erfassungsbogen, Eingabe lesen, Eingabe gueltig zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 32,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-2#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Portal Flug, Portal Hotel, Portal Mietwagen, Treffer aggregieren zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 33,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-2#2",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „einrichtung“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 34,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Kombinieren und aufbereiten, Vorgangsprotokoll schreiben zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 35,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Kombinieren und aufbereiten, Sachbearbeitung benachrichtigen, Vorgangsprotokoll schreiben zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 36,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#3",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Kombinieren und aufbereiten zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 37,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#4",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Kombinieren und aufbereiten, Angebotsliste NocoDB schreiben, Vorgangsprotokoll schreiben zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 38,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-4#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Angebotsliste NocoDB schreiben zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 39,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-4#2",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Kombinieren und aufbereiten, Angebotsliste NocoDB schreiben zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  },
+  {
+   "nr": 40,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-5#1",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 41,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-5#2",
+   "bestanden": false,
+   "beobachtung": "Kriterium nur „offen“ umgesetzt, nicht im Workflow"
+  },
+  {
+   "nr": 42,
+   "kriterium_id": "st-634f-e760-7156-a256d03c3310-6#1",
+   "bestanden": true,
+   "beobachtung": "Kriterium den Bausteinen Protokoll vorbereiten, Vorgangsprotokoll schreiben zugeordnet; Workflow portalabfrage ohne Prüffehler."
+  }
+ ]
+}

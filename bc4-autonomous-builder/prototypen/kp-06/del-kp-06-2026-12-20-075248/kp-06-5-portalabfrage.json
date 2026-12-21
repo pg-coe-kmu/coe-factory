@@ -1,0 +1,597 @@
+{
+  "name": "kp-06 · 5/5 Portalabfrage",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        160
+      ],
+      "parameters": {
+        "content": "## kp-06 · 5/5 Portalabfrage\nBC4 v4.9.4 · 2026-12-21 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Portalabfragen für Flug, Hotel und Mietwagen durchführen und Ergebnisse verarbeiten.\n**Auslöser:** formTrigger\n**Bekommt:** `erfassungsbogen_id`, `reisedaten`, `budget`\n**Gibt zurück:** `status`, `message`\n**Tabelle:** angebotsliste (nocodb, schreibt)\n**Tabelle:** vorgangsprotokoll (Postgres, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (httpHeaderAuth)**: Portal Flug, Portal Hotel, Portal Mietwagen, Angebotsliste NocoDB schreiben\n- Zugang **postgres**: Vorgangsprotokoll schreiben\n- Zugang **emailSend**: Sachbearbeitung benachrichtigen\n- In „Konfiguration“ eintragen: `EINTRAGEN_PORTAL_FLUG_URL`, `EINTRAGEN_PORTAL_HOTEL_URL`, `EINTRAGEN_PORTAL_MIETWAGEN_URL`, `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_ANGEBOTSLISTE`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG`\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-634f-e760-7156-a256d03c3310-1, st-634f-e760-7156-a256d03c3310-2, st-634f-e760-7156-a256d03c3310-3, st-634f-e760-7156-a256d03c3310-4, st-634f-e760-7156-a256d03c3310-5, st-634f-e760-7156-a256d03c3310-6",
+        "height": 580,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Erfassungsbogen",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Erfassungsbogen Portalabfrage",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "erfassungsbogen_id",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "start",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "end",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "destination",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "budget",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Erfassungsbogen als Ausloeser"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{...$json,portal_flug_url:'EINTRAGEN_PORTAL_FLUG_URL',portal_hotel_url:'EINTRAGEN_PORTAL_HOTEL_URL',portal_mietwagen_url:'EINTRAGEN_PORTAL_MIETWAGEN_URL',nocodb_url:'EINTRAGEN_NOCODB_URL',nocodb_tabelle:'EINTRAGEN_NOCODB_TABELLE_ANGEBOTSLISTE',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG'}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Konfigurationswerte"
+    },
+    {
+      "id": "n3",
+      "name": "Eingabe lesen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const f=$('Erfassungsbogen').first().json;const t=v=>String(v??'').trim();const erfassungsbogen_id=t(f['erfassungsbogen_id']);const reisedaten={start:t(f['start']),end:t(f['end']),destination:t(f['destination'])};const b=Number(String(f['budget']??'').replace(',','.'));const fehler=[];if(!erfassungsbogen_id)fehler.push('erfassungsbogen_id fehlt');if(!reisedaten.start||!reisedaten.end||!reisedaten.destination)fehler.push('Reisedaten unvollstaendig');if(!isFinite(b)||b<=0)fehler.push('Budget ist keine positive Zahl');return [{json:{erfassungsbogen_id,reisedaten,budget:isFinite(b)?b:null,gueltig:fehler.length===0,fehler}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Daten maschinenlesbar extrahieren"
+    },
+    {
+      "id": "n4",
+      "name": "Eingabe gueltig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.gueltig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Pruefung der Eingabe"
+    },
+    {
+      "id": "n5",
+      "name": "Eingabefehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        500
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{status:'eingabefehler',message:'Erfassungsbogen unvollstaendig: '+$json.fehler.join('; ')}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Hinweis bei fehlerhafter Eingabe"
+    },
+    {
+      "id": "n6",
+      "name": "Portal Flug",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.portal_flug_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({erfassungsbogen_id:$('Eingabe lesen').first().json.erfassungsbogen_id,reisedaten:$('Eingabe lesen').first().json.reisedaten,budget:$('Eingabe lesen').first().json.budget}) }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Flugportal abfragen"
+    },
+    {
+      "id": "n7",
+      "name": "Portal Hotel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        300
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.portal_hotel_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({erfassungsbogen_id:$('Eingabe lesen').first().json.erfassungsbogen_id,reisedaten:$('Eingabe lesen').first().json.reisedaten,budget:$('Eingabe lesen').first().json.budget}) }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Hotelportal abfragen"
+    },
+    {
+      "id": "n8",
+      "name": "Portal Mietwagen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        300
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.portal_mietwagen_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({erfassungsbogen_id:$('Eingabe lesen').first().json.erfassungsbogen_id,reisedaten:$('Eingabe lesen').first().json.reisedaten,budget:$('Eingabe lesen').first().json.budget}) }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Mietwagenportal abfragen"
+    },
+    {
+      "id": "n9",
+      "name": "Treffer aggregieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const lies=(n,k)=>{let a=[];try{a=$(n).all().map(i=>i.json)}catch(e){}const fehler=a.some(j=>j&&j.error);const t=a.filter(j=>j&&!j.error&&Object.keys(j).length).flatMap(j=>Array.isArray(j.angebote)?j.angebote:[]).map(o=>({kategorie:k,id:String(o.id??''),anbieter:String(o.anbieter??''),beschreibung:String(o.beschreibung??''),preis:Number(o.preis)})).filter(o=>isFinite(o.preis));return {t,fehler};};const f=lies('Portal Flug','flug'),h=lies('Portal Hotel','hotel'),m=lies('Portal Mietwagen','mietwagen');return [{json:{flug:f.t,hotel:h.t,mietwagen:m.t,portalfehler:[f.fehler?'flug':null,h.fehler?'hotel':null,m.fehler?'mietwagen':null].filter(Boolean),anzahl_treffer:f.t.length+h.t.length+m.t.length}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Treffer aller Portale aggregieren"
+    },
+    {
+      "id": "n10",
+      "name": "Kombinieren und aufbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Eingabe lesen').first().json;const a=$json;const kats=[a.flug,a.hotel,a.mietwagen].filter(l=>l.length);let combos=[[]];for(const l of kats){const n=[];for(const c of combos)for(const o of l)n.push([...c,o]);combos=n;}if(!kats.length)combos=[];const opts=combos.map(c=>({bestandteile:c,gesamtpreis:Math.round(c.reduce((s,o)=>s+o.preis,0)*100)/100})).sort((x,y)=>x.gesamtpreis-y.gesamtpreis);const imBudget=opts.filter(o=>o.gesamtpreis<=e.budget).slice(0,3);let gewaehlt,ausserhalb=false;if(imBudget.length)gewaehlt=imBudget;else if(opts.length){gewaehlt=[opts[0]];ausserhalb=true;}else gewaehlt=[];const zs=new Date().toISOString();const rows=gewaehlt.map((o,i)=>({zeitstempel:zs,angebotsnummer:e.erfassungsbogen_id+'-A'+(i+1),optionen:JSON.stringify({rang:i+1,gesamtpreis:o.gesamtpreis,budget:e.budget,reisedaten:e.reisedaten,bestandteile:o.bestandteile}),freigabestatus:'zur_freigabe',erfassungsbogen_id:e.erfassungsbogen_id,gesamtpreis:o.gesamtpreis,ausserhalb_budget:ausserhalb}));return [{json:{erfassungsbogen_id:e.erfassungsbogen_id,budget:e.budget,rows,optionen_anzahl:rows.length,ausserhalb_budget:ausserhalb,keine_treffer:rows.length===0,anzahl_treffer:a.anzahl_treffer,portalfehler:a.portalfehler}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-3, st-634f-e760-7156-a256d03c3310-4: bis zu drei guenstigste Optionen im Budget, sonst naechstguenstigste markiert"
+    },
+    {
+      "id": "n11",
+      "name": "Optionen vorhanden",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2250,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.optionen_anzahl }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-4: nur vorhandene Optionen in NocoDB"
+    },
+    {
+      "id": "n12",
+      "name": "Angebotsliste NocoDB schreiben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2500,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url + '/api/v2/tables/' + $('Konfiguration').first().json.nocodb_tabelle + '/records' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.rows) }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-4, st-634f-e760-7156-a256d03c3310-5: Optionen mit Angebotsnummer zur Freigabe in NocoDB"
+    },
+    {
+      "id": "n13",
+      "name": "Protokoll vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Kombinieren und aufbereiten').first().json;let nocoFehler=false;try{const r=$('Angebotsliste NocoDB schreiben').all().map(i=>i.json);nocoFehler=k.optionen_anzahl>0&&r.some(j=>j&&j.error);}catch(e){}const status=k.keine_treffer?'keine_treffer':(k.ausserhalb_budget?'ausserhalb_budget':'zur_freigabe');return [{json:{zeitstempel:new Date().toISOString(),vorgangs_id:k.erfassungsbogen_id,aktion:'portalrecherche_kombination',status:nocoFehler?'fehler_angebotsliste':status,details:JSON.stringify({budget:k.budget,portalfehler:k.portalfehler,optionen:k.rows}),anzahl_treffer:k.anzahl_treffer,angebotsnummern:k.rows.map(r=>r.angebotsnummer).join(','),optionen_anzahl:k.optionen_anzahl,ausserhalb_budget:k.ausserhalb_budget}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-6: Recherche und Vorschlaege mit Zeitstempel protokollieren"
+    },
+    {
+      "id": "n14",
+      "name": "Vorgangsprotokoll schreiben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3000,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "vorgangsprotokoll"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-6, st-634f-e760-7156-a256d03c3310-3: Eintrag im Vorgangsprotokoll"
+    },
+    {
+      "id": "n15",
+      "name": "Sachbearbeitung informieren noetig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3250,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Protokoll vorbereiten').first().json.status !== 'zur_freigabe' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-3: kein Treffer im Budget"
+    },
+    {
+      "id": "n16",
+      "name": "Sachbearbeitung benachrichtigen",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3500,
+        200
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "={{ 'Portalabfrage ' + $('Protokoll vorbereiten').first().json.vorgangs_id + ': ' + $('Protokoll vorbereiten').first().json.status }}",
+        "emailFormat": "text",
+        "text": "={{ 'Fuer Erfassungsbogen ' + $('Protokoll vorbereiten').first().json.vorgangs_id + ' gibt es keinen Treffer innerhalb des Budgets (' + $('Kombinieren und aufbereiten').first().json.budget + '). ' + ($('Kombinieren und aufbereiten').first().json.rows.length ? 'Naechstguenstigste Option AUSSERHALB DES BUDGETS: ' + $('Kombinieren und aufbereiten').first().json.rows[0].angebotsnummer + ', Gesamtpreis ' + $('Kombinieren und aufbereiten').first().json.rows[0].gesamtpreis + ' (in der Angebotsliste zur Freigabe).' : 'Es wurde gar kein Treffer gefunden.') }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-3: Sachbearbeitung mit naechstguenstigster Option informieren"
+    },
+    {
+      "id": "n17",
+      "name": "Antwort",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3750,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Protokoll vorbereiten').first().json;const m={zur_freigabe:p.optionen_anzahl+' Option(en) innerhalb des Budgets zur Freigabe in NocoDB bereitgestellt.',ausserhalb_budget:'Kein Treffer im Budget; naechstguenstigste Option als ausserhalb des Budgets markiert, Sachbearbeitung informiert.',keine_treffer:'Keine Treffer in den Portalen; Sachbearbeitung informiert.',fehler_angebotsliste:'Optionen konnten nicht in die Angebotsliste geschrieben werden.'};return [{json:{status:p.status,message:m[p.status]||p.status}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-4: Rueckmeldung status/message"
+    }
+  ],
+  "connections": {
+    "Erfassungsbogen": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Eingabe lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe lesen": {
+      "main": [
+        [
+          {
+            "node": "Eingabe gueltig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe gueltig": {
+      "main": [
+        [
+          {
+            "node": "Portal Flug",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Eingabefehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Portal Flug": {
+      "main": [
+        [
+          {
+            "node": "Portal Hotel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Portal Hotel": {
+      "main": [
+        [
+          {
+            "node": "Portal Mietwagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Portal Mietwagen": {
+      "main": [
+        [
+          {
+            "node": "Treffer aggregieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Treffer aggregieren": {
+      "main": [
+        [
+          {
+            "node": "Kombinieren und aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kombinieren und aufbereiten": {
+      "main": [
+        [
+          {
+            "node": "Optionen vorhanden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Optionen vorhanden": {
+      "main": [
+        [
+          {
+            "node": "Angebotsliste NocoDB schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Protokoll vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Angebotsliste NocoDB schreiben": {
+      "main": [
+        [
+          {
+            "node": "Protokoll vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorgangsprotokoll schreiben": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung informieren noetig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung informieren noetig": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung benachrichtigen": {
+      "main": [
+        [
+          {
+            "node": "Antwort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

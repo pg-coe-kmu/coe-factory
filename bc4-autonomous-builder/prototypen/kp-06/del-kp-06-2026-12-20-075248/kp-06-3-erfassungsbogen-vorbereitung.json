@@ -1,0 +1,434 @@
+{
+  "name": "kp-06 · 3/5 Erfassungsbogen Vorbereitung",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        60
+      ],
+      "parameters": {
+        "content": "## kp-06 · 3/5 Erfassungsbogen Vorbereitung\nBC4 v4.9.4 · 2026-12-21 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Extrahierte Daten in den Erfassungsbogen übernehmen und zur Prüfung bereitstellen.\n**Auslöser:** Aufruf durch „kp-06 · 2/5 Datenextraktion“\n**Bekommt:** `extrahierte_daten`\n**Gibt zurück:** `status`, `message`\n**Tabelle:** vorgangsprotokoll (Postgres, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (nocoDbApiToken)**: Erfassungsbogen speichern\n- Zugang **postgres**: Protokoll schreiben, Protokoll Fehler\n- Zugang **emailSend**: Sachbearbeitung Pruefung melden, Rueckfrage zur Freigabe melden\n- In „Konfiguration“ eintragen: `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_ERFASSUNGSBOGEN`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG`\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 2/5 Datenextraktion“ gestartet\n\nStories: st-b61d-928d-5970-3f6f46e35829-3, st-b61d-928d-5970-3f6f46e35829-4, st-b61d-928d-5970-3f6f46e35829-5, st-b61d-928d-5970-3f6f46e35829-6",
+        "height": 554,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Ausloeser",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-3: Aufruf durch Datenextraktion mit extrahierte_daten"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { extrahierte_daten: $json.extrahierte_daten, nocodb_url: 'EINTRAGEN_NOCODB_URL', nocodb_tabelle_id: 'EINTRAGEN_NOCODB_TABELLE_ERFASSUNGSBOGEN', absender: 'EINTRAGEN_ABSENDER', empfaenger: 'EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG' } }];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-3: Eingang extrahierte_daten lesen und Einstellungen"
+    },
+    {
+      "id": "n3",
+      "name": "Bogen pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c = $('Konfiguration').first().json;\nconst d = (c.extrahierte_daten && typeof c.extrahierte_daten === 'object' && !Array.isArray(c.extrahierte_daten)) ? c.extrahierte_daten : {};\nconst pf = ['reisedaten','reiseziele','personenzahl','budget'];\nconst leer = v => v === undefined || v === null || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);\nconst bogen = {}; const fehlend = [];\nfor (const f of pf) { if (leer(d[f])) { bogen[f] = null; fehlend.push(f); } else { bogen[f] = d[f]; } }\nconst vid = d.vorgangs_id ? String(d.vorgangs_id) : 'VG-' + Date.now();\nconst vollst = fehlend.length === 0;\nconst t = { reisedaten: 'Reisedaten (Hin- und Rueckreise)', reiseziele: 'Reiseziel(e)', personenzahl: 'Anzahl der Reisenden', budget: 'Budget bzw. Kostenrahmen' };\nconst k = vollst ? {} : { rueckfrage_entwurf: 'Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.\\n\\nGuten Tag,\\n\\nvielen Dank fuer Ihre Reiseanfrage. Fuer die Bearbeitung fehlen uns noch folgende Angaben:\\n' + fehlend.map(f => '- ' + t[f]).join('\\n') + '\\n\\nBitte senden Sie uns diese Angaben als Antwort auf diese E-Mail.\\n\\nMit freundlichen Gruessen\\nIhr Reiseteam', kuenstlich_erzeugt: true };\nconst s = v => v === null ? null : (typeof v === 'object' ? JSON.stringify(v) : String(v));\nconst nocodb_body = { Vorgangs_ID: vid, Reisedaten: s(bogen.reisedaten), Reiseziele: s(bogen.reiseziele), Personenzahl: s(bogen.personenzahl), Budget: s(bogen.budget), Extrahierte_Urwerte: JSON.stringify(bogen), Fehlende_Felder: fehlend.join(', '), Bogen_Status: vollst ? 'zur_pruefung' : 'rueckfrage_zur_freigabe', Entscheidung: 'offen', Rueckfrage_Entwurf: k.rueckfrage_entwurf || null, Rueckfrage_Freigegeben: false, KI_erzeugt: !vollst };\nreturn [{ json: { vorgangs_id: vid, bogen, fehlende_felder: fehlend, vollstaendig: vollst, ...k, nocodb_body } }];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-3, st-b61d-928d-5970-3f6f46e35829-4: nur erkannte Felder befuellen, fehlende Pflichtfelder erkennen, Rueckfrage-Entwurf"
+    },
+    {
+      "id": "n4",
+      "name": "Erfassungsbogen speichern",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.nocodb_tabelle_id }}/records",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "nocoDbApiToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.nocodb_body) }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-3, st-b61d-928d-5970-3f6f46e35829-6: Bogen in NocoDB zur Pruefung ablegen (Entscheidung offen)"
+    },
+    {
+      "id": "n5",
+      "name": "Protokolldaten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Bogen pruefen').first().json;\nconst r = $input.first().json || {};\nreturn [{ json: { zeitstempel: new Date().toISOString(), vorgangs_id: b.vorgangs_id, aktion: b.vollstaendig ? 'extraktion_befuellung_zur_pruefung' : 'extraktion_befuellung_rueckfrage_generiert', status: b.vollstaendig ? 'zur_pruefung' : 'rueckfrage_zur_freigabe', details: JSON.stringify({ schritte: ['extraktion_uebernommen','befuellung','bereitstellung_pruefung'], nocodb_id: r.Id ?? null }), schritt: 'befuellung', urspruengliche_werte: JSON.stringify(b.bogen), korrigierte_werte: null, fehlende_felder: b.fehlende_felder.join(', '), vollstaendig_vorausgefuellt: b.vollstaendig, rueckfrage_generiert: !b.vollstaendig, bogen_weitergeleitet: false } }];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: Protokollzeile mit Ursprungswerten und Schritten bauen"
+    },
+    {
+      "id": "n6",
+      "name": "Protokoll schreiben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1250,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "vorgangsprotokoll"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5, st-b61d-928d-5970-3f6f46e35829-4: Vorgangsprotokoll schreiben"
+    },
+    {
+      "id": "n7",
+      "name": "Bogen vollstaendig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1500,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Bogen pruefen').first().json.vollstaendig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-4: unvollstaendiger Bogen wird nicht weitergegeben"
+    },
+    {
+      "id": "n8",
+      "name": "Sachbearbeitung Pruefung melden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1750,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "=Erfassungsbogen {{ $('Bogen pruefen').first().json.vorgangs_id }} zur Pruefung",
+        "emailFormat": "text",
+        "text": "=Der Erfassungsbogen {{ $('Bogen pruefen').first().json.vorgangs_id }} wurde automatisiert (KI-gestuetzte Extraktion) vorausgefuellt und liegt in NocoDB zur Pruefung bereit.\nBitte im Feld Entscheidung waehlen: freigeben, korrigieren oder sonderfall.\nWerte: {{ JSON.stringify($('Bogen pruefen').first().json.bogen) }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-6: Sachbearbeitung zur Pruefung/Freigabe benachrichtigen"
+    },
+    {
+      "id": "n9",
+      "name": "Rueckfrage zur Freigabe melden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1750,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "=Rueckfrage zu Vorgang {{ $('Bogen pruefen').first().json.vorgangs_id }} freigeben",
+        "emailFormat": "text",
+        "text": "=Im Vorgang {{ $('Bogen pruefen').first().json.vorgangs_id }} fehlen Pflichtfelder: {{ $('Bogen pruefen').first().json.fehlende_felder.join(', ') }}.\nDer folgende Entwurf wird erst nach Ihrer Freigabe (NocoDB-Feld Rueckfrage_Freigegeben) versendet:\n\n{{ $('Bogen pruefen').first().json.rueckfrage_entwurf }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-4: Rueckfrage-Entwurf der Sachbearbeitung zur Freigabe vorlegen"
+    },
+    {
+      "id": "n10",
+      "name": "Antwort Pruefung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Bogen pruefen').first().json;\nreturn [{ json: { status: 'zur_pruefung', message: 'Erfassungsbogen ' + b.vorgangs_id + ' vollstaendig vorausgefuellt und der Sachbearbeitung zur Pruefung bereitgestellt.', vorgangs_id: b.vorgangs_id } }];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-3: Rueckgabe status/message"
+    },
+    {
+      "id": "n11",
+      "name": "Antwort Rueckfrage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Bogen pruefen').first().json;\nreturn [{ json: { status: 'rueckfrage_zur_freigabe', message: 'Pflichtfelder fehlen (' + b.fehlende_felder.join(', ') + '); Rueckfrage-Entwurf liegt zur Freigabe bei der Sachbearbeitung, Bogen nicht weitergegeben.', vorgangs_id: b.vorgangs_id } }];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-4: Rueckgabe status/message"
+    },
+    {
+      "id": "n12",
+      "name": "Fehler Ablage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        450
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Bogen pruefen').first().json;\nconst e = $input.first().json || {};\nreturn [{ json: { zeitstempel: new Date().toISOString(), vorgangs_id: b.vorgangs_id, aktion: 'befuellung_fehlgeschlagen', status: 'technischer_fehler', details: JSON.stringify({ fehler: e.error || e.message || 'NocoDB nicht erreichbar' }), schritt: 'befuellung', urspruengliche_werte: JSON.stringify(b.bogen), korrigierte_werte: null, fehlende_felder: b.fehlende_felder.join(', '), vollstaendig_vorausgefuellt: b.vollstaendig, rueckfrage_generiert: !b.vollstaendig, bogen_weitergeleitet: false } }];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: technischer Fehler beim Ablegen protokollieren"
+    },
+    {
+      "id": "n13",
+      "name": "Protokoll Fehler",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1250,
+        450
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "vorgangsprotokoll"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: Fehler ins Vorgangsprotokoll"
+    },
+    {
+      "id": "n14",
+      "name": "Antwort Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        450
+      ],
+      "parameters": {
+        "jsCode": "const b = $('Bogen pruefen').first().json;\nreturn [{ json: { status: 'technischer_fehler', message: 'Erfassungsbogen ' + b.vorgangs_id + ' konnte nicht in NocoDB abgelegt werden; bitte manuell pruefen.', vorgangs_id: b.vorgangs_id } }];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-3: Fehlerzweig gibt status/message zurueck"
+    }
+  ],
+  "connections": {
+    "Ausloeser": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Bogen pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bogen pruefen": {
+      "main": [
+        [
+          {
+            "node": "Erfassungsbogen speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erfassungsbogen speichern": {
+      "main": [
+        [
+          {
+            "node": "Protokolldaten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler Ablage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokolldaten": {
+      "main": [
+        [
+          {
+            "node": "Protokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll schreiben": {
+      "main": [
+        [
+          {
+            "node": "Bogen vollstaendig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bogen vollstaendig": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung Pruefung melden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rueckfrage zur Freigabe melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung Pruefung melden": {
+      "main": [
+        [
+          {
+            "node": "Antwort Pruefung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rueckfrage zur Freigabe melden": {
+      "main": [
+        [
+          {
+            "node": "Antwort Rueckfrage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler Ablage": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Fehler": {
+      "main": [
+        [
+          {
+            "node": "Antwort Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

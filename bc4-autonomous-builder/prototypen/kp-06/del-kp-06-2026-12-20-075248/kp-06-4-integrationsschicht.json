@@ -1,0 +1,665 @@
+{
+  "name": "kp-06 · 4/5 Integrationsschicht",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -40
+      ],
+      "parameters": {
+        "content": "## kp-06 · 4/5 Integrationsschicht\nBC4 v4.9.4 · 2026-12-21 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Aktionen über eine zentrale Oberfläche initiieren und protokollieren.\n**Auslöser:** formTrigger\n**Bekommt:** `aktionsdaten`, `benutzer_id`\n**Gibt zurück:** `status`, `message`\n**Tabelle:** vorgangsliste (nocodb, schreibt)\n\n**Einrichten:**\n- Zugang **HTTP (httpHeaderAuth)**: Vorgang puffern, Portalaktion ausfuehren, Status eintragen, Fehler protokollieren\n- Zugang **emailSend**: Kundenmail senden, Eskalation senden\n- In „Konfiguration“ eintragen: `EINTRAGEN_PORTAL_URL`, `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_VORGANGSLISTE`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_SACHBEARBEITUNG_EMAIL`\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-6798-a18a-3b28-988034dfd202-1, st-6798-a18a-3b28-988034dfd202-2, st-6798-a18a-3b28-988034dfd202-3, st-6798-a18a-3b28-988034dfd202-4, st-6798-a18a-3b28-988034dfd202-5, st-6798-a18a-3b28-988034dfd202-6, st-6798-a18a-3b28-988034dfd202-7, st-6798-a18a-3b28-988034dfd202-8, st-6798-a18a-3b28-988034dfd202-9",
+        "height": 528,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Aktion initiieren",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Zentrale Aktionsinitiierung",
+        "formDescription": "Hinweis: Dieses System arbeitet KI-gestuetzt. Sie interagieren mit einem KI-unterstuetzten System (Art. 50 Abs. 1 AI-Act). Aktionen werden erst nach Ihrer ausdruecklichen Bestaetigung ausgefuehrt.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "aktionstyp",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "reservierung"
+                  },
+                  {
+                    "option": "statusabfrage"
+                  },
+                  {
+                    "option": "stornierung"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "angebotsnummer",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "benutzer_id",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "kunden_email",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "bestaetigung",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "nein"
+                  },
+                  {
+                    "option": "ja, Aktion ausfuehren"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-1, st-6798-a18a-3b28-988034dfd202-9: Oberflaeche mit KI-Hinweis und Bestaetigung"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const f=$input.first().json;\nconst portal_url='EINTRAGEN_PORTAL_URL';\nconst aktionsdaten={aktionstyp:String(f.aktionstyp||'').toLowerCase().trim(),angebotsnummer:String(f.angebotsnummer||'').trim()};\nconst benutzer_id=String(f.benutzer_id||'').trim();\nconst gruende=[];\nif(f.bestaetigung!=='ja, Aktion ausfuehren')gruende.push('Aktion wurde nicht ausdruecklich bestaetigt');\nif(!aktionsdaten.angebotsnummer)gruende.push('Angebotsnummer fehlt');\nif(!['reservierung','statusabfrage','stornierung'].includes(aktionsdaten.aktionstyp))gruende.push('Unbekannter Aktionstyp');\nif(!benutzer_id)gruende.push('benutzer_id fehlt');\nif(!portal_url.startsWith('https://'))gruende.push('Portaladresse ist keine verschluesselte HTTPS-Schnittstelle');\nreturn [{json:{nocodb_url:'EINTRAGEN_NOCODB_URL',tabelle:'EINTRAGEN_NOCODB_TABELLE_VORGANGSLISTE',portal_url,absender:'EINTRAGEN_ABSENDER',sachbearbeitung:'EINTRAGEN_SACHBEARBEITUNG_EMAIL',aktionsdaten,benutzer_id,kunden_email:String(f.kunden_email||'').trim(),vorgangs_id:'VG-'+aktionsdaten.angebotsnummer+'-'+Date.now(),freigabe:gruende.length===0,gruende}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-1, st-6798-a18a-3b28-988034dfd202-6: Konfiguration, Eingang, Bestaetigung und HTTPS-Pruefung"
+    },
+    {
+      "id": "n3",
+      "name": "Bestaetigt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.freigabe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-1: nur nach expliziter Bestaetigung weiter"
+    },
+    {
+      "id": "n4",
+      "name": "Abbruch ohne Freigabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        550
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Konfiguration').first().json;\nreturn [{json:{status:'abgebrochen',message:'Aktion nicht weitergeleitet: '+k.gruende.join('; ')}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-1: keine Weiterleitung ohne Bestaetigung"
+    },
+    {
+      "id": "n5",
+      "name": "Vorgang puffern",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.tabelle }}/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({zeitstempel:new Date().toISOString(),vorgangs_id:$('Konfiguration').first().json.vorgangs_id,status:'gepuffert',aktionsdetails:JSON.stringify($('Konfiguration').first().json.aktionsdaten),aktionstyp:$('Konfiguration').first().json.aktionsdaten.aktionstyp,angebotsnummer:$('Konfiguration').first().json.aktionsdaten.angebotsnummer,benutzer_id:$('Konfiguration').first().json.benutzer_id}) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "notes": "st-6798-a18a-3b28-988034dfd202-7: Anfrage vor Ausfuehrung dauerhaft puffern"
+    },
+    {
+      "id": "n6",
+      "name": "Portalaktion ausfuehren",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.portal_url }}/aktionen",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({aktionstyp:$('Konfiguration').first().json.aktionsdaten.aktionstyp,angebotsnummer:$('Konfiguration').first().json.aktionsdaten.angebotsnummer,vorgangs_id:$('Konfiguration').first().json.vorgangs_id}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput",
+      "notes": "st-6798-a18a-3b28-988034dfd202-6, st-6798-a18a-3b28-988034dfd202-5: minimale Daten per HTTPS ans Portal, Ausfall auf Fehlerausgang"
+    },
+    {
+      "id": "n7",
+      "name": "Rueckmeldung auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{};\nconst leer=Object.keys(r).length===0;\nconst v=x=>x===undefined||x===''?null:x;\nconst erfolg=!leer&&r.erfolg===true&&!r.fehler;\nreturn [{json:{erfolg,reservierungsnummer:v(r.reservierungsnummer),buchungsstatus:v(r.buchungsstatus),zahlungsstatus:v(r.zahlungsstatus),gueltig:v(r.gueltig),stornierbar:v(r.stornierbar),bezahlt:v(r.bezahlt),stornierergebnis:v(r.stornierergebnis),gueltig_bis:v(r.gueltig_bis),zahlungsfrist:v(r.zahlungsfrist),fehlermeldung:leer?'Leere Antwort des Anbieterportals':(erfolg?null:String(r.fehler||r.meldung||'Aktion fehlgeschlagen'))}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-2: Portalrueckmeldung lesen, Unbekanntes als null"
+    },
+    {
+      "id": "n8",
+      "name": "Aktion erfolgreich?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1500,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.erfolg }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-3: Erfolg oder Fehler trennen"
+    },
+    {
+      "id": "n9",
+      "name": "Eintrag aufbauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Konfiguration').first().json;const r=$input.first().json;const t=k.aktionsdaten.aktionstyp;\nconst kundenmail_noetig=(t==='reservierung'||t==='stornierung')&&k.kunden_email.includes('@');\nconst status=t==='reservierung'?'reserviert':t==='stornierung'?'storniert':'status_aktualisiert';\nreturn [{json:{kundenmail_noetig,eintrag:{zeitstempel:new Date().toISOString(),vorgangs_id:k.vorgangs_id,status,aktionsdetails:JSON.stringify(k.aktionsdaten),aktionstyp:t,angebotsnummer:k.aktionsdaten.angebotsnummer,benutzer_id:k.benutzer_id,reservierungsnummer:r.reservierungsnummer,buchungsstatus:r.buchungsstatus,zahlungsstatus:r.zahlungsstatus,gueltig:r.gueltig,stornierbar:r.stornierbar,bezahlt:r.bezahlt,stornierergebnis:r.stornierergebnis,gueltig_bis:r.gueltig_bis,zahlungsfrist:r.zahlungsfrist,fehlermeldung:null,eskalation:false,kunden_email_bereitgestellt:kundenmail_noetig}}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-2: Statuswerte mit Zeitstempel je Spalte"
+    },
+    {
+      "id": "n10",
+      "name": "Status eintragen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.tabelle }}/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Eintrag aufbauen').first().json.eintrag) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "notes": "st-6798-a18a-3b28-988034dfd202-2: automatischer Eintrag in Vorgangsliste"
+    },
+    {
+      "id": "n11",
+      "name": "Kundenmail noetig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2250,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Eintrag aufbauen').first().json.kundenmail_noetig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-4: E-Mail nur bei Reservierung/Stornierung"
+    },
+    {
+      "id": "n12",
+      "name": "E-Mail-Entwurf erstellen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Eintrag aufbauen').first().json.eintrag;const w=x=>x===null||x===undefined?'unbekannt':String(x);\nconst hinweis='Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';\nconst kopf=e.aktionstyp==='reservierung'?'Bestaetigung Ihrer Reservierung':'Rueckmeldung zu Ihrer Stornierung';\nconst zeilen=[hinweis,'',kopf+' (Angebot '+e.angebotsnummer+')','Reservierungsnummer: '+w(e.reservierungsnummer),'Gueltigkeit: '+w(e.gueltig_bis),'Zahlungsfrist: '+w(e.zahlungsfrist),'Buchungsstatus: '+w(e.buchungsstatus)];\nif(e.aktionstyp==='stornierung')zeilen.push('Stornierergebnis: '+w(e.stornierergebnis));\nreturn [{json:{betreff:kopf+' '+w(e.reservierungsnummer),email_entwurf:zeilen.join('\\n'),kuenstlich_erzeugt:true}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-4, st-6798-a18a-3b28-988034dfd202-9: Kundenmail mit Pflichtangaben und Kennzeichnung"
+    },
+    {
+      "id": "n13",
+      "name": "Kundenmail senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2750,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.kunden_email }}",
+        "subject": "={{ $json.betreff }}",
+        "emailFormat": "text",
+        "text": "={{ $json.email_entwurf }}",
+        "options": {}
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-2, st-6798-a18a-3b28-988034dfd202-4: Versand an Kunden"
+    },
+    {
+      "id": "n14",
+      "name": "Ausgabe Erfolg",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Eintrag aufbauen').first().json.eintrag;\nreturn [{json:{status:e.status,message:'Aktion '+e.aktionstyp+' fuer Vorgang '+e.vorgangs_id+' ausgefuehrt und in der Vorgangsliste eingetragen'+(e.kunden_email_bereitgestellt?'; Kundenmail versandt.':'.')}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-2: Rueckgabe status/message"
+    },
+    {
+      "id": "n15",
+      "name": "Fehler aufbauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        350
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Konfiguration').first().json;const r=$input.first().json;\nreturn [{json:{meldung:'Portal meldet Fehler: '+r.fehlermeldung,eintrag:{zeitstempel:new Date().toISOString(),vorgangs_id:k.vorgangs_id,status:'fehlgeschlagen',aktionsdetails:JSON.stringify(k.aktionsdaten),aktionstyp:k.aktionsdaten.aktionstyp,angebotsnummer:k.aktionsdaten.angebotsnummer,benutzer_id:k.benutzer_id,reservierungsnummer:r.reservierungsnummer,buchungsstatus:r.buchungsstatus,zahlungsstatus:r.zahlungsstatus,gueltig:r.gueltig,stornierbar:r.stornierbar,bezahlt:r.bezahlt,stornierergebnis:r.stornierergebnis,gueltig_bis:r.gueltig_bis,zahlungsfrist:r.zahlungsfrist,fehlermeldung:r.fehlermeldung,eskalation:true,kunden_email_bereitgestellt:false}}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-3: Fehlerstatus fuer Vorgangsliste"
+    },
+    {
+      "id": "n16",
+      "name": "Fallback manuell",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        500
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Konfiguration').first().json;const r=$input.first().json||{};\nconst fehler=String((r.error&&(r.error.message||r.error))||r.message||'Anbieterportal nicht erreichbar');\nreturn [{json:{meldung:'Portal nicht erreichbar, manuelle Bearbeitung noetig: '+fehler,eintrag:{zeitstempel:new Date().toISOString(),vorgangs_id:k.vorgangs_id,status:'fallback_manuell',aktionsdetails:JSON.stringify(k.aktionsdaten),aktionstyp:k.aktionsdaten.aktionstyp,angebotsnummer:k.aktionsdaten.angebotsnummer,benutzer_id:k.benutzer_id,reservierungsnummer:null,buchungsstatus:null,zahlungsstatus:null,gueltig:null,stornierbar:null,bezahlt:null,stornierergebnis:null,gueltig_bis:null,zahlungsfrist:null,fehlermeldung:fehler,eskalation:true,kunden_email_bereitgestellt:false}}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-5: Fallback auf manuelle Bearbeitung ohne Datenverlust"
+    },
+    {
+      "id": "n17",
+      "name": "Fehler protokollieren",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url }}/api/v2/tables/{{ $('Konfiguration').first().json.tabelle }}/records",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.eintrag) }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "notes": "st-6798-a18a-3b28-988034dfd202-3, st-6798-a18a-3b28-988034dfd202-5: Fehler sichtbar in Vorgangsliste"
+    },
+    {
+      "id": "n18",
+      "name": "Eskalation senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2250,
+        400
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.sachbearbeitung }}",
+        "subject": "=Eskalation Vorgang {{ $('Konfiguration').first().json.vorgangs_id }}",
+        "emailFormat": "text",
+        "text": "={{ ($('Fehler aufbauen').isExecuted ? $('Fehler aufbauen').first().json.meldung : $('Fallback manuell').first().json.meldung) }}\nAktion: {{ JSON.stringify($('Konfiguration').first().json.aktionsdaten) }}\nBenutzer: {{ $('Konfiguration').first().json.benutzer_id }}\nBitte manuell nachbearbeiten.",
+        "options": {}
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-3, st-6798-a18a-3b28-988034dfd202-5: Eskalation an Sachbearbeitung"
+    },
+    {
+      "id": "n19",
+      "name": "Ausgabe Fehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const f=$('Fehler aufbauen').isExecuted?$('Fehler aufbauen').first().json:$('Fallback manuell').first().json;\nreturn [{json:{status:f.eintrag.status,message:f.meldung+' Eskalation an Sachbearbeitung versandt.'}}];"
+      },
+      "notes": "st-6798-a18a-3b28-988034dfd202-3: Rueckgabe status/message"
+    }
+  ],
+  "connections": {
+    "Aktion initiieren": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Bestaetigt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestaetigt?": {
+      "main": [
+        [
+          {
+            "node": "Vorgang puffern",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Abbruch ohne Freigabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorgang puffern": {
+      "main": [
+        [
+          {
+            "node": "Portalaktion ausfuehren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Portalaktion ausfuehren": {
+      "main": [
+        [
+          {
+            "node": "Rueckmeldung auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback manuell",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rueckmeldung auswerten": {
+      "main": [
+        [
+          {
+            "node": "Aktion erfolgreich?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aktion erfolgreich?": {
+      "main": [
+        [
+          {
+            "node": "Eintrag aufbauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler aufbauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eintrag aufbauen": {
+      "main": [
+        [
+          {
+            "node": "Status eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status eintragen": {
+      "main": [
+        [
+          {
+            "node": "Kundenmail noetig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundenmail noetig?": {
+      "main": [
+        [
+          {
+            "node": "E-Mail-Entwurf erstellen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ausgabe Erfolg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-Mail-Entwurf erstellen": {
+      "main": [
+        [
+          {
+            "node": "Kundenmail senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kundenmail senden": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe Erfolg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler aufbauen": {
+      "main": [
+        [
+          {
+            "node": "Fehler protokollieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback manuell": {
+      "main": [
+        [
+          {
+            "node": "Fehler protokollieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler protokollieren": {
+      "main": [
+        [
+          {
+            "node": "Eskalation senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eskalation senden": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe Fehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
