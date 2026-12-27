@@ -1,5 +1,5 @@
 {
-  "name": "kp-06 · 1/5 E-Mail Extraktion",
+  "name": "kp-06 · 1/4 E-Mail Überwachung und Extraktion",
   "nodes": [
     {
       "id": "notiz-bc4",
@@ -8,10 +8,10 @@
       "typeVersion": 1,
       "position": [
         -620,
-        -190
+        -140
       ],
       "parameters": {
-        "content": "## kp-06 · 1/5 E-Mail Extraktion\nBC4 v4.9.4 · 2026-12-21 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Eingehende E-Mails mit Reiseanfragen erkennen und den Extraktionsprozess starten.\n**Auslöser:** E-Mail-Postfach (IMAP, INBOX)\n**Bekommt:** `email_id`, `email_content`\n**Ruft auf:** „kp-06 · 2/5 Datenextraktion“ – wenn Reiseanfrage erkannt – mit `email_id`, `email_content`\n**Gibt zurück:** `status`\n\n**Einrichten:**\n- Zugang **emailReadImap**: E-Mail-Eingang\n- In „Aufruf daten-extraktion“ den Workflow „kp-06 · 2/5 Datenextraktion“ auswählen (From list)\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-b61d-928d-5970-3f6f46e35829-1",
+        "content": "## kp-06 · 1/4 E-Mail Überwachung und Extraktion\nBC4 v4.9.4 · 2026-12-27 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Überwacht eingehende E-Mails auf Reiseanfragen und startet den Extraktionsprozess.\n**Auslöser:** E-Mail-Postfach (IMAP, INBOX)\n**Bekommt:** `subject`, `textPlain`, `from`\n**Ruft auf:** „kp-06 · 2/4 Datenextraktion und Erfassungsbogen“ – wenn Betreff oder Inhalt ist Reiseanfrage – mit `subject`, `textPlain`, `from`\n**Gibt zurück:** `status`\n\n**Einrichten:**\n- Zugang **emailReadImap**: E-Mail Eingang\n- In „Aufruf extraktion“ den Workflow „kp-06 · 2/4 Datenextraktion und Erfassungsbogen“ auswählen (From list)\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-b61d-928d-5970-3f6f46e35829-1",
         "height": 502,
         "width": 560,
         "color": 6
@@ -19,7 +19,7 @@
     },
     {
       "id": "n1",
-      "name": "E-Mail-Eingang",
+      "name": "E-Mail Eingang",
       "type": "n8n-nodes-base.emailReadImap",
       "typeVersion": 2,
       "position": [
@@ -44,13 +44,13 @@
         0
       ],
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({ json: { ...i.json, schluesselwoerter: ['reiseanfrage','reise','dienstreise','flug','hotel','mietwagen','übernachtung','uebernachtung','bahn','zugticket','abflug','anreise','abreise','buchung'] } }));"
+        "jsCode": "return $input.all().map(i => ({ json: { ...i.json, schluesselwoerter: ['reiseanfrage','reise','flug','hotel','mietwagen','buchung','hinreise','rueckreise','rückreise','abreise','übernachtung','uebernachtung','dienstreise','trip'], api_basis: 'https://bc04-travel-mock-api.onrender.com' } }));"
       },
-      "notes": "st-b61d-928d-5970-3f6f46e35829-1: Schluesselwoerter fuer die Erkennung von Reiseanfragen"
+      "notes": "st-b61d-928d-5970-3f6f46e35829-1: Schluesselwoerter fuer die Erkennung"
     },
     {
       "id": "n3",
-      "name": "Eingang lesen und Reiseanfrage erkennen",
+      "name": "Reiseanfrage erkennen",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -58,13 +58,13 @@
         0
       ],
       "parameters": {
-        "jsCode": "const out = [];\nfor (const i of $input.all()) {\n  const j = i.json || {};\n  const email_id = String(j.email_id || j.messageId || j['message-id'] || ((j.from || '') + '|' + (j.date || '') + '|' + (j.subject || '')));\n  const betreff = String(j.subject || '');\n  const email_content = String(j.email_content || j.text || j.textPlain || '');\n  const woerter = j.schluesselwoerter || [];\n  const pruef = (betreff + ' ' + email_content).toLowerCase();\n  const gefunden = woerter.filter(w => pruef.includes(w));\n  out.push({ json: { email_id, email_content, betreff, ist_reiseanfrage: gefunden.length > 0, erkannte_begriffe: gefunden } });\n}\nreturn out;"
+        "jsCode": "const out = [];\nfor (const i of $input.all()) {\n  const j = i.json;\n  const subject = typeof j.subject === 'string' ? j.subject : '';\n  const textPlain = typeof j.textPlain === 'string' ? j.textPlain : '';\n  const from = typeof j.from === 'string' ? j.from : (j.from && j.from.value && j.from.value[0] ? String(j.from.value[0].address || '') : String(j.from || ''));\n  const woerter = j.schluesselwoerter || [];\n  const inhalt = (subject + ' ' + textPlain).toLowerCase();\n  const treffer = woerter.filter(w => new RegExp('(^|[^a-zäöüß])' + w + '([^a-zäöüß]|$)').test(inhalt) || inhalt.includes(w + 'n') );\n  out.push({ json: { subject, textPlain, from, ist_reiseanfrage: treffer.length > 0, erkannte_begriffe: treffer } });\n}\nreturn out;"
       },
-      "notes": "st-b61d-928d-5970-3f6f46e35829-1: email_id und email_content lesen, Betreff und Inhalt auf Reiseanfrage pruefen"
+      "notes": "st-b61d-928d-5970-3f6f46e35829-1: Betreff und Inhalt auf Reiseanfrage pruefen"
     },
     {
       "id": "n4",
-      "name": "Reiseanfrage erkannt?",
+      "name": "Ist Reiseanfrage",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -95,37 +95,37 @@
         },
         "options": {}
       },
-      "notes": "st-b61d-928d-5970-3f6f46e35829-1: nur Reiseanfragen zur Extraktion weiterleiten"
+      "notes": "st-b61d-928d-5970-3f6f46e35829-1: nur Reiseanfragen weiterleiten"
     },
     {
       "id": "n5",
-      "name": "Uebergabe daten-extraktion",
+      "name": "Uebergabe extraktion",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1000,
-        -150
+        -100
       ],
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({ json: { email_id: i.json.email_id, email_content: i.json.email_content } }));"
+        "jsCode": "const j = $input.first().json;\nreturn [{ json: { subject: j.subject, textPlain: j.textPlain, from: j.from } }];"
       },
       "notes": "st-b61d-928d-5970-3f6f46e35829-1: Felder laut Schnittstelle uebergeben"
     },
     {
       "id": "n6",
-      "name": "Aufruf daten-extraktion",
+      "name": "Aufruf extraktion",
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
         1250,
-        -150
+        -100
       ],
       "parameters": {
         "source": "database",
         "workflowId": {
           "__rl": true,
           "mode": "id",
-          "value": "EINTRAGEN_WORKFLOW_ID_DATEN_EXTRAKTION"
+          "value": "EINTRAGEN_WORKFLOW_ID_EXTRAKTION"
         },
         "mode": "once",
         "options": {
@@ -141,12 +141,12 @@
       "typeVersion": 2,
       "position": [
         1500,
-        -150
+        -100
       ],
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({ json: { ...i.json, status: i.json.status !== undefined ? i.json.status : 'unbekannt', ki_hinweis: 'Extraktionsprozess wurde automatisch gestartet.' } }));"
+        "jsCode": "const e = $('Reiseanfrage erkennen').first().json;\nreturn [{ json: { ...$json, ki_hinweis: 'Extraktion gestartet fuer erkannte Begriffe: ' + (e.erkannte_begriffe || []).join(', ') } }];"
       },
-      "notes": "st-b61d-928d-5970-3f6f46e35829-1: Antwort der Datenextraktion vollstaendig weitergeben"
+      "notes": "st-b61d-928d-5970-3f6f46e35829-1: Antwort der Extraktion vollstaendig weitergeben"
     },
     {
       "id": "n8",
@@ -155,16 +155,16 @@
       "typeVersion": 2,
       "position": [
         1000,
-        150
+        100
       ],
       "parameters": {
-        "jsCode": "return $input.all().map(i => ({ json: { email_id: i.json.email_id, status: 'keine_reiseanfrage', message: 'Keine Reiseanfrage erkannt, kein Extraktionsprozess ausgeloest.' } }));"
+        "jsCode": "return [{ json: { status: 'keine_reiseanfrage', message: 'E-Mail betrifft keine Reiseanfrage; kein Extraktionsprozess ausgeloest.' } }];"
       },
-      "notes": "st-b61d-928d-5970-3f6f46e35829-1: keine Extraktion fuer fremde E-Mails"
+      "notes": "st-b61d-928d-5970-3f6f46e35829-1: keine Extraktion bei sonstigen E-Mails"
     }
   ],
   "connections": {
-    "E-Mail-Eingang": {
+    "E-Mail Eingang": {
       "main": [
         [
           {
@@ -179,29 +179,29 @@
       "main": [
         [
           {
-            "node": "Eingang lesen und Reiseanfrage erkennen",
+            "node": "Reiseanfrage erkennen",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Eingang lesen und Reiseanfrage erkennen": {
+    "Reiseanfrage erkennen": {
       "main": [
         [
           {
-            "node": "Reiseanfrage erkannt?",
+            "node": "Ist Reiseanfrage",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Reiseanfrage erkannt?": {
+    "Ist Reiseanfrage": {
       "main": [
         [
           {
-            "node": "Uebergabe daten-extraktion",
+            "node": "Uebergabe extraktion",
             "type": "main",
             "index": 0
           }
@@ -215,18 +215,18 @@
         ]
       ]
     },
-    "Uebergabe daten-extraktion": {
+    "Uebergabe extraktion": {
       "main": [
         [
           {
-            "node": "Aufruf daten-extraktion",
+            "node": "Aufruf extraktion",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Aufruf daten-extraktion": {
+    "Aufruf extraktion": {
       "main": [
         [
           {

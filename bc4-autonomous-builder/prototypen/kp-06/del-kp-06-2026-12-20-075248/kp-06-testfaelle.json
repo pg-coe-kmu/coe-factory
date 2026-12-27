@@ -1,308 +1,295 @@
 [
  {
-  "workflow": "email-extraktion",
+  "workflow": "email-ueberwachung",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-1#1",
   "eingabe": {
-   "subject": "Reiseanfrage Berlin",
-   "text": "Bitte Flug und Hotel 12.05.2025 buchen."
+   "subject": "Reiseanfrage Madrid",
+   "textPlain": "Flug und Hotel 10.12.-17.12.2026 fuer 2 Personen",
+   "from": "a@example.org"
   },
-  "erwartung": "Aufruf daten-extraktion wird mit email_id und email_content ausgefuehrt und der status des Ziels zurueckgegeben."
+  "erwartung": "Aufruf extraktion wird mit subject, textPlain und from ausgefuehrt und dessen status zurueckgegeben."
  },
  {
-  "workflow": "email-extraktion",
+  "workflow": "email-ueberwachung",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-1#2",
   "eingabe": {
-   "subject": "Rechnung Mai",
-   "text": "Anbei die Rechnung."
+   "subject": "Rechnung Maerz",
+   "textPlain": "Anbei die Rechnung.",
+   "from": "c@example.org"
   },
-  "erwartung": "Es erfolgt kein Aufruf, Ausgabe status keine_reiseanfrage."
+  "erwartung": "Kein Aufruf extraktion; Ausgabe status keine_reiseanfrage."
  },
  {
-  "workflow": "daten-extraktion",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#1",
   "eingabe": {
-   "email_id": "m1",
-   "email_content": "Wir reisen zu dritt nach Rom vom 12.05.2025 bis 15.05.2025."
+   "subject": "Reise",
+   "textPlain": "Flug nach Madrid fuer 2 Personen",
+   "from": "a@example.org"
   },
-  "erwartung": "reiseziele Rom, personenzahl 3, reisedaten gesetzt, budget null."
+  "erwartung": "zielort=Madrid, erwachsene=2, abreiseort und Daten bleiben null."
  },
  {
-  "workflow": "daten-extraktion",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#2",
   "eingabe": {
-   "email_id": "m2",
-   "email_content": "Bitte Flug nach Berlin buchen."
+   "subject": "Madrid?",
+   "textPlain": "Madrid im Dezember",
+   "from": "a@example.org"
   },
-  "erwartung": "Nur reiseziele gesetzt, ki_hinweis nennt reisedaten, personenzahl, budget."
+  "erwartung": "Bogen nur mit zielort angelegt, Rueckfrage an Sachbearbeitung versendet."
  },
  {
-  "workflow": "daten-extraktion",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-2#3",
   "eingabe": {
-   "email_id": "m3",
-   "email_content": "Details siehe Anhang."
+   "subject": "Anfrage",
+   "textPlain": "Siehe Anhang",
+   "from": "a@example.org"
   },
-  "erwartung": "status sonderfall und E-Mail an Sachbearbeitung gesendet."
+  "erwartung": "status=sonderfall und Benachrichtigungs-Mail an Sachbearbeitung."
  },
  {
-  "workflow": "daten-extraktion",
-  "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#1",
-  "eingabe": {
-   "email_id": "m4",
-   "email_content": "Kontakt max@example.org, +49 170 1234567, Reise am 2026-06-03 nach Wien."
-  },
-  "erwartung": "Prompt an Ollama enthaelt [EMAIL_1] und [TELEFON_1], das Datum 2026-06-03 bleibt unveraendert."
- },
- {
-  "workflow": "daten-extraktion",
-  "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#2",
-  "eingabe": {
-   "email_id": "m5",
-   "email_content": "Bitte an max@example.org antworten, 2 Personen nach Wien."
-  },
-  "erwartung": "Antwort enthaelt kontaktdaten.email mit max@example.org"
- },
- {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#1",
   "eingabe": {
-   "extrahierte_daten": {
-    "reisedaten": {
-     "hin": "2025-05-01",
-     "rueck": "2025-05-05"
-    },
-    "reiseziele": [
-     "Wien"
-    ],
-    "personenzahl": 2,
-    "budget": 1500
-   }
+   "subject": "Reise",
+   "textPlain": "Von Frankfurt nach Madrid 2026-12-10 bis 2026-12-17, 2 Erwachsene, Flug und Hotel, Budget 2000 EUR",
+   "from": "a@example.org"
   },
-  "erwartung": "status zur_pruefung, NocoDB-Datensatz mit allen vier Feldern, Protokoll vollstaendig_vorausgefuellt=true."
+  "erwartung": "Alle Pflichtfelder befuellt, status=zur_pruefung."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#2",
   "eingabe": {
-   "extrahierte_daten": {
-    "reiseziele": [
-     "Rom"
-    ],
-    "personenzahl": 1
-   }
+   "subject": "Reise",
+   "textPlain": "Nach Madrid, 2 Erwachsene",
+   "from": "a@example.org"
   },
-  "erwartung": "Reisedaten und Budget sind im Bogen null, fehlende_felder nennt beide."
+  "erwartung": "budget, hinreisedatum, rueckreisedatum sind null und in fehlende_felder."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-3#3",
   "eingabe": {
-   "extrahierte_daten": {
-    "reisedaten": "1.-3.6.",
-    "reiseziele": [
-     "Paris"
-    ],
-    "personenzahl": 3,
-    "budget": 900
+   "bogen_id": "1",
+   "korrektur": {
+    "zielort": "Barcelona"
    }
   },
-  "erwartung": "Extrahierte_Urwerte in NocoDB und urspruengliche_werte im Protokoll enthalten die Ursprungswerte."
+  "erwartung": "Offen: extrahierte_daten enthaelt Madrid, Korrektur braucht eigenen Workflow."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-4#1",
   "eingabe": {
-   "extrahierte_daten": {
-    "reiseziele": [
-     "Berlin"
-    ],
-    "personenzahl": 2,
-    "budget": 800
-   }
+   "subject": "Reise",
+   "textPlain": "Hotel in Madrid",
+   "from": "a@example.org"
   },
-  "erwartung": "status rueckfrage_zur_freigabe, Entwurf beginnt mit KI-Hinweis, Protokoll rueckfrage_generiert=true und bogen_weitergeleitet=false."
+  "erwartung": "Rueckfrage-Entwurf mit KI-Hinweis und Liste fehlender Felder an Sachbearbeitung, status=rueckfrage_zur_freigabe, Protokoll enthaelt rueckfrage_entwurf und kuenstlich_erzeugt=true."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-4#2",
   "eingabe": {
-   "extrahierte_daten": {}
+   "subject": "Reise",
+   "textPlain": "Hotel in Madrid",
+   "from": "a@example.org"
   },
-  "erwartung": "Nur die Sachbearbeitung erhaelt eine E-Mail, Rueckfrage_Freigegeben ist false."
+  "erwartung": "Keine Mail an a@example.org, nur an EINTRAGEN_SACHBEARBEITUNG_EMAIL mit Freigabe-Hinweis."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-5#1",
   "eingabe": {
-   "extrahierte_daten": {
-    "reisedaten": "x",
-    "reiseziele": [
-     "Oslo"
-    ],
-    "personenzahl": 1,
-    "budget": 500
+   "bogen_id": "1",
+   "korrektur": {
+    "budget": 2500
    }
   },
-  "erwartung": "Protokollzeile hat Spalte urspruengliche_werte gefuellt und korrigierte_werte leer."
+  "erwartung": "Offen: korrigierte_daten bleibt in diesem Workflow null."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-5#2",
   "eingabe": {
-   "extrahierte_daten": {
-    "reiseziele": [
-     "Prag"
-    ]
-   }
+   "subject": "Reise",
+   "textPlain": "Nach Madrid",
+   "from": "a@example.org"
   },
-  "erwartung": "Protokollzeile nennt Schritte, fehlende Felder und Aktion extraktion_befuellung_rueckfrage_generiert."
+  "erwartung": "Eine Zeile in vorgangsprotokoll mit aktion, status, extrahierte_daten, bogen_id und fehlende_felder."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#1",
   "eingabe": {
-   "extrahierte_daten": {
-    "reisedaten": "x",
-    "reiseziele": [
-     "Bern"
-    ],
-    "personenzahl": 2,
-    "budget": 700
-   }
+   "subject": "Reise",
+   "textPlain": "vollstaendige Angaben",
+   "from": "a@example.org"
   },
-  "erwartung": "NocoDB-Datensatz hat Entscheidung=offen und die E-Mail nennt freigeben, korrigieren, sonderfall."
+  "erwartung": "Sachbearbeitung erhaelt Pruef-Mail und kann in NocoDB status setzen."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#2",
   "eingabe": {
-   "nocodb_entscheidung": "freigeben"
+   "bogen_id": "1",
+   "status": "korrigiert"
   },
-  "erwartung": "Nach Setzen von Entscheidung=freigeben in NocoDB ist der korrigierte Bogen freigegeben."
+  "erwartung": "Offen: Freigabe erfolgt in NocoDB ausserhalb dieses Laufs."
  },
  {
-  "workflow": "erfassungsbogen-vorbereitung",
+  "workflow": "extraktion",
   "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-6#3",
   "eingabe": {
-   "auswertung": "vorgangsprotokoll"
+   "stichprobe": 100
   },
-  "erwartung": "Anteil vollstaendig_vorausgefuellt=true liegt bei mindestens 50 %."
+  "erwartung": "Mindestens 50 Zeilen mit status=zur_pruefung im Vorgangsprotokoll."
+ },
+ {
+  "workflow": "extraktion",
+  "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#1",
+  "eingabe": {
+   "subject": "Reise",
+   "textPlain": "Am 10.12.2026 nach Madrid, Tel 0171 1234567, max@example.org",
+   "from": "max@example.org"
+  },
+  "erwartung": "Prompt enthaelt [TEL_n] und [EMAIL_n], aber das Datum 10.12.2026 unveraendert."
+ },
+ {
+  "workflow": "extraktion",
+  "kriterium_id": "st-b61d-928d-5970-3f6f46e35829-7#2",
+  "eingabe": {
+   "subject": "Reise",
+   "textPlain": "Tel 0171 1234567",
+   "from": "max@example.org"
+  },
+  "erwartung": "Bogen enthaelt kontakt_email=max@example.org und kontakt_telefon=0171 1234567."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-1#1",
   "eingabe": {
-   "aktionstyp": "reservierung",
-   "angebotsnummer": "A-1",
-   "benutzer_id": "u1",
-   "bestaetigung": "nein"
+   "aktion": "Stornierung",
+   "angebotsnummer": "BOOK-20261115-T4XW9P",
+   "bestaetigung": "Nein"
   },
-  "erwartung": "Status abgebrochen, kein Portalaufruf."
+  "erwartung": "Kein Portalaufruf, status abgelehnt."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#1",
   "eingabe": {
-   "aktionstyp": "reservierung",
-   "angebotsnummer": "A-1",
-   "benutzer_id": "u1",
-   "bestaetigung": "ja, Aktion ausfuehren"
+   "aktion": "Statusabfrage",
+   "angebotsnummer": "BOOK-20261115-T4XW9P",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Vorgangsliste enthaelt Zeile mit Zeitstempel und allen Statusspalten."
+  "erwartung": "Protokollzeile mit zeitstempel, reservierungsnummer, buchungsstatus, zahlungsstatus, stornierbarkeit."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#2",
   "eingabe": {
-   "aktionstyp": "reservierung",
-   "angebotsnummer": "A-1",
-   "benutzer_id": "u1",
-   "kunden_email": "k@example.org",
-   "bestaetigung": "ja, Aktion ausfuehren"
+   "aktion": "Reservierung",
+   "angebotsnummer": "ANG-1",
+   "origin": "Frankfurt am Main",
+   "destination": "Madrid",
+   "departureDate": "2026-12-10",
+   "adults": "2",
+   "flightId": "FL-1001",
+   "kunde_email": "k@example.org",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Reservierungsnummer in Vorgangsliste und Bestaetigungsmail an k@example.org"
+  "erwartung": "reservierungsnummer RES-... im Protokoll und Bestätigungsmail versandt."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#3",
   "eingabe": {
-   "aktionstyp": "statusabfrage",
-   "angebotsnummer": "A-1",
-   "benutzer_id": "u1",
-   "bestaetigung": "ja, Aktion ausfuehren"
+   "aktion": "Statusabfrage",
+   "angebotsnummer": "BOOK-20261115-T4XW9P",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Spalten gueltig, stornierbar, bezahlt gesetzt, keine Kundenmail."
+  "erwartung": "gueltig ja, zahlungsstatus bezahlt, stornierbarkeit unbekannt im Protokoll."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-2#4",
   "eingabe": {
-   "aktionstyp": "stornierung",
-   "angebotsnummer": "A-1",
-   "benutzer_id": "u1",
-   "kunden_email": "k@example.org",
-   "bestaetigung": "ja, Aktion ausfuehren"
+   "aktion": "Stornierung",
+   "angebotsnummer": "BOOK-20261115-T4XW9P",
+   "kunde_email": "k@example.org",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Stornierergebnis eingetragen und Rueckmeldungsmail versandt."
+  "erwartung": "stornierergebnis 'storniert am ...' protokolliert und Kundenmail versandt."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-3#1",
   "eingabe": {
-   "portalantwort": {
-    "erfolg": false,
-    "fehler": "Buchung nicht gefunden"
-   }
+   "aktion": "Statusabfrage",
+   "angebotsnummer": "BOOK-20261115-XXXXXX",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Zeile mit Status fehlgeschlagen und Eskalationsmail an Sachbearbeitung."
+  "erwartung": "404-Meldung als fehler protokolliert, Eskalationsmail an Sachbearbeitung."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-3#2",
   "eingabe": {
-   "portalantwort": {
-    "erfolg": false,
-    "fehler": "Stornierung nicht moeglich"
-   }
+   "aktion": "Stornierung",
+   "angebotsnummer": "BOOK-ROOM-105",
+   "kunde_email": "k@example.org",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Spalte eskalation=true und Ausgabe status fehlgeschlagen."
+  "erwartung": "409 führt zu status fehler, stornierergebnis 'nicht storniert', Eskalation."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-4#1",
   "eingabe": {
-   "portalantwort": {
-    "erfolg": true,
-    "reservierungsnummer": "R9",
-    "gueltig_bis": "2025-07-01",
-    "zahlungsfrist": "2025-06-20"
-   }
+   "aktion": "Reservierung",
+   "angebotsnummer": "ANG-1",
+   "origin": "Frankfurt am Main",
+   "destination": "Madrid",
+   "departureDate": "2026-12-10",
+   "adults": "2",
+   "kunde_email": "k@example.org",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Kundenmail enthaelt R9, Gueltigkeit und Zahlungsfrist."
+  "erwartung": "Mail enthält Reservierungsnummer, Gültig bis und Zahlungsfrist sowie KI-Hinweis."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-5#1",
   "eingabe": {
-   "portal": "nicht erreichbar"
+   "aktion": "Statusabfrage",
+   "angebotsnummer": "BOOK-1",
+   "bestaetigung": "Ja, Aktion ausfuehren",
+   "_portal": "nicht erreichbar"
   },
-  "erwartung": "Zeile mit Status fallback_manuell und vollen Aktionsdaten, Eskalationsmail versandt."
+  "erwartung": "status technischer_fehler, Anfragedaten in korrigierte_daten gesichert, Eskalation."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-6#1",
   "eingabe": {
-   "portal_url": "http://portal.example"
+   "aktion": "Stornierung",
+   "angebotsnummer": "BOOK-1",
+   "kunde_email": "k@example.org",
+   "bestaetigung": "Ja, Aktion ausfuehren"
   },
-  "erwartung": "Aktion wird abgebrochen mit Hinweis auf fehlende HTTPS-Schnittstelle."
+  "erwartung": "Anfrage geht nur per https mit Body {bookingNumber}, ohne Kunden-E-Mail."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-7#1",
   "eingabe": {
-   "portal": "HTTP 429"
+   "gleichzeitige_anfragen": 50
   },
-  "erwartung": "Zeile gepuffert vorhanden, Aufruf wird wiederholt, Vorgang geht nicht verloren."
+  "erwartung": "Offen: Pufferkonzept wird ausserhalb dieses Workflows festgelegt."
  },
  {
   "workflow": "integrationsschicht",
@@ -310,116 +297,127 @@
   "eingabe": {
    "portal": "ohne API"
   },
-  "erwartung": "Kein RPA im Workflow; Fallback manuell greift."
+  "erwartung": "Offen: RPA-Anbindung und Risikodokumentation vor Umsetzung festlegen."
  },
  {
   "workflow": "integrationsschicht",
   "kriterium_id": "st-6798-a18a-3b28-988034dfd202-9#1",
   "eingabe": {
-   "formular": "laden"
+   "formular": "öffnen"
   },
-  "erwartung": "Formular zeigt sichtbaren Hinweis auf KI-gestuetztes System."
+  "erwartung": "Hinweis 'Dieses System arbeitet KI-gestützt' ist sichtbar."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-1#1",
   "eingabe": {
-   "erfassungsbogen_id": "EB-1",
-   "start": "2025-05-01",
-   "end": "2025-05-05",
-   "destination": "Rom",
-   "budget": "1500"
+   "abreiseort": "Frankfurt am Main",
+   "zielort": "Madrid",
+   "hinreisedatum": "2026-12-10",
+   "rueckreisedatum": "2026-12-17",
+   "erwachsene": 2,
+   "kinder": 0,
+   "leistungsarten": "Flug, Hotel, Mietwagen",
+   "budget": 2000
   },
-  "erwartung": "Eingabe lesen liefert reisedaten-Objekt und budget 1500 als Zahl."
+  "erwartung": "Eingabe pruefen liefert gueltig true und eingang mit Zahlen fuer erwachsene und budget."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-2#1",
   "eingabe": {
-   "erfassungsbogen_id": "EB-1",
-   "budget": "1500"
+   "abreiseort": "Frankfurt am Main",
+   "zielort": "Madrid",
+   "hinreisedatum": "2026-12-10",
+   "rueckreisedatum": "2026-12-17",
+   "erwachsene": 2,
+   "leistungsarten": "Flug, Hotel, Mietwagen",
+   "budget": 2000
   },
-  "erwartung": "Treffer aggregieren enthaelt Treffer aller drei Portale."
+  "erwartung": "treffer enthaelt Zaehler fuer Hinfluege, Rueckfluege, Zimmer und Mietwagen."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-2#2",
-  "eingabe": {
-   "portal": "nur Weboberflaeche"
-  },
-  "erwartung": "Scraping-Portal wird erst nach dokumentierter Rechtspruefung als URL eingetragen."
+  "eingabe": {},
+  "erwartung": "Kein Scraping-Baustein vorhanden; Kriterium bleibt offen bis zur Dokumentation."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#1",
   "eingabe": {
-   "budget": "1500"
+   "zielort": "Madrid",
+   "leistungsarten": "Flug, Hotel",
+   "budget": 5000
   },
-  "erwartung": "Hoechstens drei Optionen <=1500, aufsteigend nach Gesamtpreis."
+  "erwartung": "Hoechstens drei Optionen, aufsteigend nach gesamtpreis, alle <= 5000."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#2",
   "eingabe": {
-   "budget": "10"
+   "zielort": "Madrid",
+   "leistungsarten": "Flug, Hotel, Mietwagen",
+   "budget": 50
   },
-  "erwartung": "Status ausserhalb_budget, E-Mail an Sachbearbeitung mit naechstguenstigster Option, Protokolleintrag."
+  "erwartung": "Status ausserhalb_budget, eine Option mit ausserhalb_budget true, E-Mail versendet und Protokollzeile vorhanden."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#3",
   "eingabe": {
-   "budget": "800"
+   "leistungsarten": "Hotel",
+   "budget": 1000
   },
-  "erwartung": "Keine Option ueber 800 erscheint mit ausserhalb_budget=false."
+  "erwartung": "Keine Option mit gesamtpreis > 1000 erscheint mit ausserhalb_budget false."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-3#4",
   "eingabe": {
-   "budget": "2000"
+   "leistungsarten": "Flug, Hotel, Mietwagen",
+   "budget": 3000
   },
-  "erwartung": "Bis zu drei Zeilen mit freigabestatus zur_freigabe in NocoDB und Protokolleintrag."
+  "erwartung": "Bis zu drei einheitlich strukturierte Zeilen in NocoDB mit freigabe_status zur_freigabe."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-4#1",
   "eingabe": {
-   "budget": "2000"
+   "leistungsarten": "Hotel",
+   "budget": 3000
   },
-  "erwartung": "Angebotsliste enthaelt Zeilen EB-1-A1 bis A3."
+  "erwartung": "NocoDB-Tabelle enthaelt je Option eine Zeile mit vorgang_id und option_nr."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-4#2",
   "eingabe": {
-   "budget": "10"
+   "leistungsarten": "Hotel",
+   "budget": 10
   },
-  "erwartung": "NocoDB-Zeile hat ausserhalb_budget=true."
+  "erwartung": "NocoDB-Zeile hat ausserhalb_budget true."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-5#1",
-  "eingabe": {
-   "freigabe": "EB-1-A1"
-  },
-  "erwartung": "Offen: von separatem Freigabe-Workflow zu pruefen."
+  "eingabe": {},
+  "erwartung": "Offen: kein Freigabe-Ausloeser in diesem Workflow."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-5#2",
-  "eingabe": {
-   "freigabe": "EB-1-A1"
-  },
-  "erwartung": "Offen: Freigabeprotokoll durch separaten Workflow."
+  "eingabe": {},
+  "erwartung": "Offen: Freigabeprotokoll erst mit Freigabe-Ausloeser pruefbar."
  },
  {
-  "workflow": "portalabfrage",
+  "workflow": "portalabfragen",
   "kriterium_id": "st-634f-e760-7156-a256d03c3310-6#1",
   "eingabe": {
-   "erfassungsbogen_id": "EB-1",
-   "budget": "1500"
+   "abreiseort": "",
+   "zielort": "Madrid",
+   "budget": 100
   },
-  "erwartung": "vorgangsprotokoll hat Zeile mit vorgangs_id EB-1, zeitstempel und details."
+  "erwartung": "vorgangsprotokoll enthaelt Zeile mit zeitstempel, aktion eingabepruefung und status eingabefehler."
  }
 ]

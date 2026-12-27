@@ -1,0 +1,588 @@
+{
+  "name": "kp-06 · 2/4 Datenextraktion und Erfassungsbogen",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        60
+      ],
+      "parameters": {
+        "content": "## kp-06 · 2/4 Datenextraktion und Erfassungsbogen\nBC4 v4.9.4 · 2026-12-27 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Extrahiert Reiseanfragedaten aus E-Mails und füllt den Erfassungsbogen vor.\n**Auslöser:** Aufruf durch „kp-06 · 1/4 E-Mail Überwachung und Extraktion“\n**Bekommt:** `subject`, `textPlain`, `from`\n**Gibt zurück:** `status`, `message`\n**Tabelle:** vorgangsprotokoll (Postgres, schreibt)\n\n**Einrichten:**\n- Zugang **emailSend**: Sonderfall melden, Rueckfrage zur Freigabe senden, Bogen zur Pruefung melden\n- Zugang **lmChatOllama**: Ollama Modell\n- Zugang **HTTP (nocoDbApiToken)**: Erfassungsbogen anlegen\n- Zugang **postgres**: Vorgangsprotokoll schreiben\n- In „Konfiguration“ eintragen: `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_ID`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_SACHBEARBEITUNG_EMAIL`\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 1/4 E-Mail Überwachung und Extraktion“ gestartet\n\nStories: st-b61d-928d-5970-3f6f46e35829-2, st-b61d-928d-5970-3f6f46e35829-3, st-b61d-928d-5970-3f6f46e35829-4, st-b61d-928d-5970-3f6f46e35829-5, st-b61d-928d-5970-3f6f46e35829-6, st-b61d-928d-5970-3f6f46e35829-7",
+        "height": 580,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Ausloeser",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Aufruf durch E-Mail Überwachung mit subject, textPlain, from"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{nocodb_url:'EINTRAGEN_NOCODB_URL',nocodb_tabelle:'EINTRAGEN_NOCODB_TABELLE_ID',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_SACHBEARBEITUNG_EMAIL',subject:String($json.subject||''),textPlain:String($json.textPlain||''),from:String($json.from||'')}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Konfiguration und Eingangsfelder subject, textPlain, from"
+    },
+    {
+      "id": "n3",
+      "name": "Pseudonymisierung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const c=$json;let t=c.subject+'\\n'+c.textPlain;const map={};let n=0;const ds=[];\nt=t.replace(/\\b(\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\/\\d{1,2}\\/\\d{4})\\b/g,m=>{ds.push(m);return '§D'+(ds.length-1)+'§';});\nt=t.replace(/[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/g,m=>{const k='[EMAIL_'+(++n)+']';map[k]=m;return k;});\nt=t.replace(/\\+?\\d[\\d \\/().-]{7,}\\d/g,m=>{if(m.replace(/\\D/g,'').length<9)return m;const k='[TEL_'+(++n)+']';map[k]=m;return k;});\nt=t.replace(/§D(\\d+)§/g,(x,i)=>ds[+i]);\nconst body=c.textPlain.trim();const anhang=/anhang|anlage|attached|attachment|siehe pdf/i.test(t)&&body.length<300;\nconst w=(body.toLowerCase().match(/\\b(der|die|das|und|nach|von|bitte|reise|flug|hotel|the|and|to|from|trip|travel|please)\\b/g)||[]).length;\nconst sprache=body.length>40&&w===0;const leer=!body&&!c.subject.trim();\nconst grund=anhang?'Anhang als primaerer Informationstraeger':sprache?'ungewoehnliche Sprache':leer?'leere E-Mail':null;\nconst prompt='Extrahiere aus der folgenden Reiseanfrage NUR diese Felder als JSON ohne weiteren Text: {\"abreiseort\":null,\"zielort\":null,\"hinreisedatum\":\"JJJJ-MM-TT\",\"rueckreisedatum\":\"JJJJ-MM-TT\",\"erwachsene\":null,\"kinder\":null,\"leistungsarten\":[\"flug\",\"hotel\",\"mietwagen\"],\"budget\":null,\"unsichere_felder\":[]}. Setze null, wenn ein Feld nicht eindeutig im Text steht; nichts raten. Keine Namen oder Kontaktdaten ausgeben. Felder mit Zweifel in unsichere_felder nennen.\\n\\nTEXT:\\n'+t;\nreturn [{json:{prompt,map,pseudo_text:t,sonderfall:!!grund,sonderfall_grund:grund,pseudonymisiert:Object.keys(map).length}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-7, st-b61d-928d-5970-3f6f46e35829-2: Kontaktdaten durch Kennung ersetzen (Datumsangaben geschuetzt), Sonderfall erkennen"
+    },
+    {
+      "id": "n4",
+      "name": "IF Sonderfall",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.sonderfall }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Sonderfall verzweigen"
+    },
+    {
+      "id": "n5",
+      "name": "Sonderfall melden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1000,
+        100
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "=Sonderfall Reiseanfrage: {{ $('Konfiguration').first().json.subject }}",
+        "emailFormat": "text",
+        "text": "=Eine Reiseanfrage wurde als Sonderfall markiert ({{ $json.sonderfall_grund }}). Bitte manuell erfassen.\nAbsender: {{ $('Konfiguration').first().json.from }}\nBetreff: {{ $('Konfiguration').first().json.subject }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Benachrichtigung der Sachbearbeitung bei Sonderfall"
+    },
+    {
+      "id": "n6",
+      "name": "Protokoll Sonderfall",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Pseudonymisierung').first().json;return [{json:{zeitstempel:new Date().toISOString(),aktion:'sonderfall',status:'sonderfall',message:'E-Mail als Sonderfall markiert: '+p.sonderfall_grund+'; Sachbearbeitung benachrichtigt.',extrahierte_daten:null,korrigierte_daten:null,angebotsnummer:null,bogen_id:null,fehlende_felder:null,unsichere_felder:null,sonderfall_grund:p.sonderfall_grund,pseudonymisiert:p.pseudonymisiert}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: Protokollzeile Sonderfall"
+    },
+    {
+      "id": "n7",
+      "name": "KI Extraktion",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1000,
+        400
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: Extraktion mit lokalem Modell auf pseudonymisiertem Text"
+    },
+    {
+      "id": "n8",
+      "name": "Ollama Modell",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        600
+      ],
+      "parameters": {
+        "model": "mistral",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2: lokales LLM (EU/OSS)"
+    },
+    {
+      "id": "n9",
+      "name": "Extraktion auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Pseudonymisierung').first().json;const c=$('Konfiguration').first().json;let d={};let lesbar=true;\ntry{const r=String($json.text||'');const m=r.match(/\\{[\\s\\S]*\\}/);d=JSON.parse(m?m[0]:r);}catch(e){lesbar=false;d={};}\nconst iso=v=>typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)?v:null;\nconst zahl=v=>{const x=typeof v==='number'?v:parseFloat(String(v??'').replace(',','.'));return Number.isFinite(x)&&x>=0?x:null;};\nconst txt=v=>typeof v==='string'&&v.trim()&&!/\\[(EMAIL|TEL)_/.test(v)?v.trim():null;\nconst la=Array.isArray(d.leistungsarten)?d.leistungsarten.map(x=>String(x).toLowerCase()).filter(x=>['flug','hotel','mietwagen'].includes(x)):[];\nconst namen=['abreiseort','zielort','hinreisedatum','rueckreisedatum','erwachsene','kinder','leistungsarten','budget'];\nconst ex={abreiseort:txt(d.abreiseort),zielort:txt(d.zielort),hinreisedatum:iso(d.hinreisedatum),rueckreisedatum:iso(d.rueckreisedatum),erwachsene:zahl(d.erwachsene),kinder:zahl(d.kinder),leistungsarten:la.length?la.join(','):null,budget:zahl(d.budget)};\nconst uns=(Array.isArray(d.unsichere_felder)?d.unsichere_felder:[]).filter(f=>namen.includes(f));\nconst pflicht=['abreiseort','zielort','hinreisedatum','rueckreisedatum','erwachsene','leistungsarten','budget'];\nconst fehl=pflicht.filter(f=>ex[f]===null);\nconst vals=Object.values(p.map);const mail=(c.from.match(/[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/)||[])[0]||vals.find(v=>v.includes('@'))||null;const tel=Object.entries(p.map).find(([k])=>k.startsWith('[TEL_'));\nconst status=fehl.length?'rueckfrage_zur_freigabe':'zur_pruefung';\nconst bogen={...ex,unsichere_felder:uns.join(',')||null,status,kontakt_email:mail,kontakt_telefon:tel?tel[1]:null};\nconst lbl={abreiseort:'Abreiseort',zielort:'Zielort',hinreisedatum:'Hinreisedatum',rueckreisedatum:'Rueckreisedatum',erwachsene:'Anzahl Erwachsene',leistungsarten:'Gewuenschte Leistungen (Flug, Hotel, Mietwagen)',budget:'Budget'};\nconst entwurf=fehl.length?'Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.\\n\\nGuten Tag,\\n\\nvielen Dank fuer Ihre Reiseanfrage. Damit wir sie bearbeiten koennen, fehlen uns noch folgende Angaben:\\n'+fehl.map(f=>'- '+lbl[f]).join('\\n')+'\\n\\nMit freundlichen Gruessen':null;\nconst msg=fehl.length?'Erfassungsbogen teilweise vorausgefuellt, fehlende Pflichtfelder: '+fehl.join(', ')+'. Rueckfrage zur Freigabe bereitgestellt, Bogen nicht weitergegeben.':'Erfassungsbogen mit allen Pflichtfeldern vorausgefuellt, bereit zur Pruefung.';\nreturn [{json:{bogen,extrahiert:{...ex,unsichere_felder:uns},fehlende_felder:fehl,rueckfrage_noetig:fehl.length>0,rueckfrage_entwurf:entwurf,kuenstlich_erzeugt:true,ki_json_lesbar:lesbar,pseudonymisiert:p.pseudonymisiert,status,message:msg}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-2, st-b61d-928d-5970-3f6f46e35829-3, st-b61d-928d-5970-3f6f46e35829-4, st-b61d-928d-5970-3f6f46e35829-7: nur eindeutige Felder uebernehmen, Pflichtfelder pruefen, Rueckfrage-Entwurf, Kontaktdaten wiederherstellen"
+    },
+    {
+      "id": "n10",
+      "name": "Fehler KI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        650
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Pseudonymisierung').first().json;return [{json:{zeitstempel:new Date().toISOString(),aktion:'extraktion',status:'technischer_fehler',message:'Technischer Fehler bei der KI-Extraktion; bitte manuell erfassen.',extrahierte_daten:null,korrigierte_daten:null,angebotsnummer:null,bogen_id:null,fehlende_felder:null,unsichere_felder:null,sonderfall_grund:null,rueckfrage_entwurf:'Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.\\n\\nKein Entwurf erzeugt (technischer Fehler bei der KI-Extraktion).',kuenstlich_erzeugt:true,pseudonymisiert:p.pseudonymisiert}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: Fehlerzweig KI"
+    },
+    {
+      "id": "n11",
+      "name": "Erfassungsbogen anlegen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        400
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url + '/api/v2/tables/' + $('Konfiguration').first().json.nocodb_tabelle + '/records' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "nocoDbApiToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.bogen) }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-3, st-b61d-928d-5970-3f6f46e35829-6, st-b61d-928d-5970-3f6f46e35829-7: Erfassungsbogen in NocoDB vorausfuellen inkl. wiederhergestellter Kontaktdaten"
+    },
+    {
+      "id": "n12",
+      "name": "Fehler Erfassungsbogen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        650
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Extraktion auswerten').first().json;const h='Hinweis: Dieser Text wurde automatisiert mit KI-Unterstuetzung erstellt und vor dem Versand von einem Menschen geprueft.';const ent=e.rueckfrage_entwurf||(h+'\\n\\nKein Rueckfrage-Entwurf noetig; Bogen konnte nicht gespeichert werden.');return [{json:{zeitstempel:new Date().toISOString(),aktion:'befuellung',status:'technischer_fehler',message:'Erfassungsbogen konnte nicht gespeichert werden (technischer Fehler).',extrahierte_daten:JSON.stringify(e.extrahiert),korrigierte_daten:null,angebotsnummer:null,bogen_id:null,fehlende_felder:e.fehlende_felder.join(','),unsichere_felder:e.bogen.unsichere_felder,sonderfall_grund:null,rueckfrage_entwurf:ent,kuenstlich_erzeugt:true,pseudonymisiert:e.pseudonymisiert}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: Fehlerzweig NocoDB"
+    },
+    {
+      "id": "n13",
+      "name": "IF Rueckfrage noetig",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1750,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Extraktion auswerten').first().json.rueckfrage_noetig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-4: fehlende Pflichtfelder verzweigen"
+    },
+    {
+      "id": "n14",
+      "name": "Rueckfrage zur Freigabe senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "=FREIGABE ERFORDERLICH: Rueckfrage zu Reiseanfrage {{ $('Konfiguration').first().json.subject }}",
+        "emailFormat": "text",
+        "text": "=Die KI-gestuetzte Extraktion hat fehlende Pflichtfelder erkannt: {{ $('Extraktion auswerten').first().json.fehlende_felder.join(', ') }}.\nDer Bogen wird NICHT weitergegeben. Bitte den folgenden Rueckfrage-Entwurf pruefen und erst nach Ihrer Freigabe an {{ $('Extraktion auswerten').first().json.bogen.kontakt_email }} senden:\n\n{{ $('Extraktion auswerten').first().json.rueckfrage_entwurf }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-4: Rueckfrage nur an Sachbearbeitung zur Freigabe, kein Versand an Kunden"
+    },
+    {
+      "id": "n15",
+      "name": "Bogen zur Pruefung melden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2000,
+        500
+      ],
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "=Erfassungsbogen zur Pruefung: {{ $('Konfiguration').first().json.subject }}",
+        "emailFormat": "text",
+        "text": "=Ein Erfassungsbogen wurde mit KI-Unterstuetzung vorausgefuellt (NocoDB-Datensatz {{ $('Erfassungsbogen anlegen').first().json.Id }}). Bitte pruefen und in der Spalte status freigeben, korrigieren oder als Sonderfall markieren.\nUnsichere Felder: {{ $('Extraktion auswerten').first().json.bogen.unsichere_felder || 'keine' }}",
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-6: Sachbearbeitung zur Pruefung und Freigabe einbinden (KI-Hinweis Art. 50)"
+    },
+    {
+      "id": "n16",
+      "name": "Protokoll Extraktion",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const e=$('Extraktion auswerten').first().json;const r=$('Erfassungsbogen anlegen').first().json;return [{json:{zeitstempel:new Date().toISOString(),aktion:e.rueckfrage_noetig?'extraktion_befuellung_rueckfrage':'extraktion_befuellung',status:e.status,message:e.message,extrahierte_daten:JSON.stringify(e.extrahiert),korrigierte_daten:null,angebotsnummer:null,bogen_id:String(r.Id??r.id??''),fehlende_felder:e.fehlende_felder.join(','),unsichere_felder:e.bogen.unsichere_felder,sonderfall_grund:null,rueckfrage_entwurf:e.rueckfrage_entwurf,kuenstlich_erzeugt:true,pseudonymisiert:e.pseudonymisiert}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5, st-b61d-928d-5970-3f6f46e35829-3: Ursprungswerte, Rueckfrage und Schritte protokollieren"
+    },
+    {
+      "id": "n17",
+      "name": "Vorgangsprotokoll schreiben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2500,
+        400
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "vorgangsprotokoll"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: Vorgangsprotokoll in Postgres"
+    },
+    {
+      "id": "n18",
+      "name": "Ausgabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const j=$json||{};if(j.status&&j.message)return [{json:{status:j.status,message:j.message}}];return [{json:{status:'technischer_fehler',message:'Vorgangsprotokoll konnte nicht geschrieben werden.'}}];"
+      },
+      "notes": "st-b61d-928d-5970-3f6f46e35829-5: Rueckgabe status und message"
+    }
+  ],
+  "connections": {
+    "Ausloeser": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Pseudonymisierung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pseudonymisierung": {
+      "main": [
+        [
+          {
+            "node": "IF Sonderfall",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Sonderfall": {
+      "main": [
+        [
+          {
+            "node": "Sonderfall melden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "KI Extraktion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sonderfall melden": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Sonderfall",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Sonderfall": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Modell": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "KI Extraktion",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI Extraktion": {
+      "main": [
+        [
+          {
+            "node": "Extraktion auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler KI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler KI": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraktion auswerten": {
+      "main": [
+        [
+          {
+            "node": "Erfassungsbogen anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erfassungsbogen anlegen": {
+      "main": [
+        [
+          {
+            "node": "IF Rueckfrage noetig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler Erfassungsbogen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler Erfassungsbogen": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Rueckfrage noetig": {
+      "main": [
+        [
+          {
+            "node": "Rueckfrage zur Freigabe senden",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bogen zur Pruefung melden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rueckfrage zur Freigabe senden": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Extraktion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bogen zur Pruefung melden": {
+      "main": [
+        [
+          {
+            "node": "Protokoll Extraktion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokoll Extraktion": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorgangsprotokoll schreiben": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ausgabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

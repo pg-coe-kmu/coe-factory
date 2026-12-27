@@ -1,0 +1,64 @@
+{
+  "name": "kp-06 · 0/4 Einrichtung",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -40
+      ],
+      "parameters": {
+        "content": "## kp-06 · 0/4 Einrichtung\nBC4 v4.9.4 · 2026-12-27 · Lieferung `del-kp-06-2026-12-20-075248`\n\n**Aufgabe:** legt die Tabellen an, die die Workflows brauchen. Mehrfach ausführbar.\n\n**Einrichten:**\n- Zugang **postgres** in „Tabellen anlegen“ auswählen\n- Einmal ausführen (nicht aktivieren)",
+        "height": 320,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "e1",
+      "name": "Einmal ausführen",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e2",
+      "name": "Tabellen anlegen",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Datenextraktion und Erfassungsbogen\nCREATE TABLE IF NOT EXISTS vorgangsprotokoll (id BIGSERIAL PRIMARY KEY, zeitstempel TIMESTAMPTZ, aktion TEXT, status TEXT, message TEXT, extrahierte_daten TEXT, korrigierte_daten TEXT, angebotsnummer TEXT); ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS bogen_id TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS fehlende_felder TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS unsichere_felder TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS sonderfall_grund TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS rueckfrage_entwurf TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS kuenstlich_erzeugt BOOLEAN; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS pseudonymisiert INTEGER;\n\n-- Integrationsschicht für Aktionen\nCREATE TABLE IF NOT EXISTS vorgangsprotokoll (id BIGSERIAL PRIMARY KEY, zeitstempel TIMESTAMPTZ, aktion TEXT, status TEXT, message TEXT, extrahierte_daten TEXT, korrigierte_daten TEXT, angebotsnummer TEXT); ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS reservierungsnummer TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS buchungsstatus TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS zahlungsstatus TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS stornierbarkeit TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS stornierergebnis TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS gueltig TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS fehler TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS eskalation BOOLEAN; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS kunden_mail BOOLEAN; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS email_entwurf TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS kuenstlich_erzeugt BOOLEAN;\n\n-- Portalabfragen und Trefferkombination\nCREATE TABLE IF NOT EXISTS vorgangsprotokoll (id BIGSERIAL PRIMARY KEY, zeitstempel TIMESTAMPTZ NOT NULL DEFAULT now(), aktion TEXT, status TEXT, message TEXT, extrahierte_daten TEXT, korrigierte_daten TEXT, angebotsnummer TEXT); ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS vorgang_id TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS optionen TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS anzahl_optionen INTEGER; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS ausserhalb_budget BOOLEAN; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS treffer TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS freigabe_status TEXT; ALTER TABLE vorgangsprotokoll ADD COLUMN IF NOT EXISTS nocodb_status TEXT;",
+        "options": {}
+      },
+      "notes": "Vom Generator. Postgres-Zugang (Supabase-Datenbank) hier auswählen."
+    }
+  ],
+  "connections": {
+    "Einmal ausführen": {
+      "main": [
+        [
+          {
+            "node": "Tabellen anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

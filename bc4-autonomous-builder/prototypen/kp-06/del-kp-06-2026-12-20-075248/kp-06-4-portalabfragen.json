@@ -1,0 +1,556 @@
+{
+  "name": "kp-06 · 4/4 Portalabfragen und Trefferkombination",
+  "nodes": [
+    {
+      "id": "notiz-bc4",
+      "name": "Notiz BC4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        60
+      ],
+      "parameters": {
+        "content": "## kp-06 · 4/4 Portalabfragen und Trefferkombination\nBC4 v4.9.4 · 2026-12-27 · Lieferung `del-kp-06-2026-12-20-075248`\n**Stand:** statisch geprüft, nicht ausgeführt.\n\n**Aufgabe:** Führt Portalabfragen für Flug, Hotel und Mietwagen durch und kombiniert Treffer.\n**Auslöser:** formTrigger\n**Bekommt:** `abreiseort`, `zielort`, `hinreisedatum`, `rueckreisedatum`, `erwachsene`, `kinder`, `leistungsarten`, `budget`\n**Gibt zurück:** `status`, `message`\n**Tabelle:** vorgangsprotokoll (Postgres, schreibt)\n\n**Einrichten:**\n- Zugang **emailSend**: Sachbearbeitung informieren\n- Zugang **HTTP (nocoDbApiToken)**: Optionen in NocoDB vorlegen\n- Zugang **postgres**: Vorgangsprotokoll schreiben\n- In „Konfiguration“ eintragen: `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_ANGEBOTE`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG`\n- Settings → Error Workflow: „kp-06 · Fehlerprotokoll“\n- Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht\n\nStories: st-634f-e760-7156-a256d03c3310-1, st-634f-e760-7156-a256d03c3310-2, st-634f-e760-7156-a256d03c3310-3, st-634f-e760-7156-a256d03c3310-4, st-634f-e760-7156-a256d03c3310-5, st-634f-e760-7156-a256d03c3310-6",
+        "height": 554,
+        "width": 560,
+        "color": 6
+      }
+    },
+    {
+      "id": "n1",
+      "name": "Erfassungsbogen",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Erfassungsbogen Reiseanfrage",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "abreiseort",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "zielort",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "hinreisedatum",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "rueckreisedatum",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "erwachsene",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "kinder",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "leistungsarten",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "budget",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Erfassungsbogen als Ausloeser"
+    },
+    {
+      "id": "n2",
+      "name": "Konfiguration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const f=$json;\nreturn [{json:{api_basis:'https://bc04-travel-mock-api.onrender.com',nocodb_url:'EINTRAGEN_NOCODB_URL',nocodb_tabelle_angebote:'EINTRAGEN_NOCODB_TABELLE_ANGEBOTE',absender:'EINTRAGEN_ABSENDER',empfaenger:'EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG',roh:{abreiseort:f['abreiseort'],zielort:f['zielort'],hinreisedatum:f['hinreisedatum'],rueckreisedatum:f['rueckreisedatum'],erwachsene:f['erwachsene'],kinder:f['kinder'],leistungsarten:f['leistungsarten'],budget:f['budget']}}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Konfiguration und Eingangsfelder lesen"
+    },
+    {
+      "id": "n3",
+      "name": "Eingabe pruefen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const r=$json.roh;\nconst t=v=>(v==null?'':String(v).trim());\nconst z=v=>{const s=t(v).replace(',','.');return s===''?null:Number(s);};\nconst e={abreiseort:t(r.abreiseort),zielort:t(r.zielort),hinreisedatum:t(r.hinreisedatum),rueckreisedatum:t(r.rueckreisedatum),erwachsene:z(r.erwachsene),kinder:z(r.kinder)??0,leistungsarten:t(r.leistungsarten),budget:z(r.budget)};\nconst f=[];\nfor(const n of ['abreiseort','zielort','leistungsarten']) if(!e[n]) f.push(n+' fehlt');\nconst d=/^\\d{4}-\\d{2}-\\d{2}$/;\nif(!d.test(e.hinreisedatum)) f.push('hinreisedatum nicht im Format JJJJ-MM-TT');\nif(!d.test(e.rueckreisedatum)) f.push('rueckreisedatum nicht im Format JJJJ-MM-TT');\nelse if(d.test(e.hinreisedatum)&&e.rueckreisedatum<e.hinreisedatum) f.push('rueckreisedatum liegt vor hinreisedatum');\nif(!(Number.isInteger(e.erwachsene)&&e.erwachsene>=1)) f.push('erwachsene fehlt oder ungueltig');\nif(!(Number.isInteger(e.kinder)&&e.kinder>=0)) f.push('kinder ungueltig');\nif(!(e.budget>0)) f.push('budget fehlt oder ungueltig');\nconst la=e.leistungsarten.toLowerCase();\nconst arten={flug:/flug/.test(la),hotel:/hotel|unterkunft/.test(la),mietwagen:/miet|wagen|auto|car/.test(la)};\nif(e.leistungsarten&&!arten.flug&&!arten.hotel&&!arten.mietwagen) f.push('leistungsarten nennt weder Flug, Hotel noch Mietwagen');\nconst vorgang_id='VG-'+new Date().toISOString().replace(/\\D/g,'').slice(0,14)+'-'+Math.random().toString(36).slice(2,6).toUpperCase();\nreturn [{json:{gueltig:f.length===0,fehler:f,eingang:e,arten,vorgang_id}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Daten maschinenlesbar aufbereiten und pruefen"
+    },
+    {
+      "id": "n4",
+      "name": "Eingabe gueltig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        750,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.gueltig }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Verzweigung gueltig/ungueltig"
+    },
+    {
+      "id": "n5",
+      "name": "Fluege Hinreise suchen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.api_basis + '/search/flights?origin=' + encodeURIComponent($('Eingabe pruefen').first().json.eingang.abreiseort) + '&destination=' + encodeURIComponent($('Eingabe pruefen').first().json.eingang.zielort) + '&departureDate=' + $('Eingabe pruefen').first().json.eingang.hinreisedatum + '&numberOfAdults=' + $('Eingabe pruefen').first().json.eingang.erwachsene }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Flugportal Hinreise"
+    },
+    {
+      "id": "n6",
+      "name": "Fluege Rueckreise suchen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1250,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.api_basis + '/search/flights?origin=' + encodeURIComponent($('Eingabe pruefen').first().json.eingang.zielort) + '&destination=' + encodeURIComponent($('Eingabe pruefen').first().json.eingang.abreiseort) + '&departureDate=' + $('Eingabe pruefen').first().json.eingang.rueckreisedatum + '&numberOfAdults=' + $('Eingabe pruefen').first().json.eingang.erwachsene }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Flugportal Rueckreise"
+    },
+    {
+      "id": "n7",
+      "name": "Hotels suchen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.api_basis + '/search/hotels?destination=' + encodeURIComponent($('Eingabe pruefen').first().json.eingang.zielort) + '&numberOfAdults=' + $('Eingabe pruefen').first().json.eingang.erwachsene }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Hotelportal"
+    },
+    {
+      "id": "n8",
+      "name": "Mietwagen suchen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1750,
+        200
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Konfiguration').first().json.api_basis + '/search/cars?location=' + encodeURIComponent($('Eingabe pruefen').first().json.eingang.zielort) }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2: Mietwagenportal"
+    },
+    {
+      "id": "n9",
+      "name": "Treffer kombinieren",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const E=$('Eingabe pruefen').first().json;const e=E.eingang,a=E.arten,vid=E.vorgang_id;\nconst get=n=>{try{return $(n).all().map(i=>i.json).filter(j=>j&&Object.keys(j).length&&!j.error)}catch(x){return []}};\nconst hin=get('Fluege Hinreise suchen').flatMap(j=>j.flights||[]).filter(f=>typeof f.price==='number');\nconst rue=get('Fluege Rueckreise suchen').flatMap(j=>j.flights||[]).filter(f=>typeof f.price==='number');\nconst tage=Math.max(1,Math.round((Date.parse(e.rueckreisedatum)-Date.parse(e.hinreisedatum))/864e5));\nconst zi=get('Hotels suchen').flatMap(j=>j.hotels||[]).flatMap(h=>(h.roomTypes||[]).filter(r=>typeof r.pricePerNight==='number'&&(!r.maxOccupancy||r.maxOccupancy.adults>=e.erwachsene)).map(r=>({hotelId:h.hotelId,hotelName:h.name,roomId:r.roomId,roomType:r.roomType,freeCancellation:r.cancellationPolicy?r.cancellationPolicy.freeCancellation:null,preis:r.pricePerNight*tage})));\nconst ca=get('Mietwagen suchen').flatMap(j=>j.providers||[]).flatMap(p=>(p.cars||[]).filter(c=>c.pricing&&typeof c.pricing.pricePerDay==='number').map(c=>({providerId:p.providerId,providerName:p.providerName,carId:c.carId,fahrzeug:(c.brand||'')+' '+(c.model||''),freeCancellation:c.cancellationPolicy?c.cancellationPolicy.freeCancellation:null,preis:c.pricing.pricePerDay*tage})));\nconst fl=f=>({flightId:f.flightId,airline:f.airline,flightNumber:f.flightNumber,departureTime:f.departureTime,preis:f.price});\nconst top=(l,k)=>l.slice().sort((x,y)=>x[k]-y[k]).slice(0,5);\nconst fehlend=[];\nconst L=(an,l,k,name)=>{if(!an)return [null];if(!l.length){fehlend.push(name);return [];}return top(l,k);};\nconst H=L(a.flug,hin.map(fl),'preis','Hinflug'),R=L(a.flug,rue.map(fl),'preis','Rueckflug'),Z=L(a.hotel,zi,'preis','Hotel'),C=L(a.mietwagen,ca,'preis','Mietwagen');\nconst combos=[];\nfor(const h of H)for(const r of R)for(const z of Z)for(const c of C){const g=[h,r,z,c].reduce((s,x)=>s+(x?x.preis:0),0);combos.push({hinflug:h,rueckflug:r,hotel:z,mietwagen:c,gesamtpreis:Math.round(g*100)/100,waehrung:'EUR'});}\ncombos.sort((x,y)=>x.gesamtpreis-y.gesamtpreis);\nconst innen=combos.filter(c=>c.gesamtpreis<=e.budget).slice(0,3);\nlet optionen,status,message;\nif(innen.length){optionen=innen.map(c=>({...c,ausserhalb_budget:false}));status='optionen_bereit';message=innen.length+' Option(en) innerhalb des Budgets von '+e.budget+' EUR zur Freigabe vorgelegt.';}\nelse if(combos.length){optionen=[{...combos[0],ausserhalb_budget:true}];status='ausserhalb_budget';message='Kein Treffer innerhalb des Budgets von '+e.budget+' EUR. Naechstguenstige Option ('+combos[0].gesamtpreis+' EUR) liegt AUSSERHALB DES BUDGETS und ist kein regulaerer Vorschlag.';}\nelse{optionen=[];status='keine_treffer';message='Keine vollstaendige Kombination gefunden. Ohne Treffer: '+(fehlend.join(', ')||'alle Portale')+'.';}\noptionen=optionen.map((o,i)=>({option_nr:i+1,vorgang_id:vid,...o}));\nconst nocodb_zeilen=optionen.map(o=>({vorgang_id:vid,option_nr:o.option_nr,gesamtpreis:o.gesamtpreis,waehrung:'EUR',budget:e.budget,ausserhalb_budget:o.ausserhalb_budget,abreiseort:e.abreiseort,zielort:e.zielort,hinreisedatum:e.hinreisedatum,rueckreisedatum:e.rueckreisedatum,erwachsene:e.erwachsene,kinder:e.kinder,flightId:o.hinflug?o.hinflug.flightId:null,returnFlightId:o.rueckflug?o.rueckflug.flightId:null,hotelId:o.hotel?o.hotel.hotelId:null,roomId:o.hotel?o.hotel.roomId:null,carId:o.mietwagen?o.mietwagen.carId:null,providerId:o.mietwagen?o.mietwagen.providerId:null,freigabe_status:'zur_freigabe'}));\nconst zeile=o=>'Option '+o.option_nr+(o.ausserhalb_budget?' [AUSSERHALB DES BUDGETS]':'')+': '+o.gesamtpreis+' EUR | Hin '+(o.hinflug?o.hinflug.flightNumber:'-')+' | Rueck '+(o.rueckflug?o.rueckflug.flightNumber:'-')+' | Hotel '+(o.hotel?o.hotel.hotelName+' '+o.hotel.roomType:'-')+' | Wagen '+(o.mietwagen?o.mietwagen.fahrzeug:'-');\nconst mail_text='Vorgang '+vid+' ('+e.abreiseort+' -> '+e.zielort+', '+e.hinreisedatum+' bis '+e.rueckreisedatum+')\\n'+message+'\\n\\n'+optionen.map(zeile).join('\\n')+'\\n\\nBitte in NocoDB pruefen und freigeben. Es erfolgt keine Reservierung ohne Ihre Freigabe.';\nreturn [{json:{vorgang_id:vid,eingang:e,status,message,optionen,anzahl:optionen.length,nocodb_zeilen,mail_text,treffer:{hinfluege:hin.length,rueckfluege:rue.length,zimmer:zi.length,mietwagen:ca.length}}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-2, st-634f-e760-7156-a256d03c3310-3, st-634f-e760-7156-a256d03c3310-4: Treffer aggregieren, Budget pruefen, bis zu drei Optionen einheitlich aufbereiten"
+    },
+    {
+      "id": "n10",
+      "name": "Sachbearbeitung informieren",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2250,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "fromEmail": "={{ $('Konfiguration').first().json.absender }}",
+        "toEmail": "={{ $('Konfiguration').first().json.empfaenger }}",
+        "subject": "={{ 'Angebotsoptionen zur Freigabe: ' + $('Treffer kombinieren').first().json.vorgang_id + ' (' + $('Treffer kombinieren').first().json.status + ')' }}",
+        "emailFormat": "text",
+        "text": "={{ $('Treffer kombinieren').first().json.mail_text }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-3: Sachbearbeitung ueber Optionen bzw. Option ausserhalb Budget informieren"
+    },
+    {
+      "id": "n11",
+      "name": "Optionen vorhanden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2500,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Treffer kombinieren').first().json.anzahl }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-4: nur bei Optionen in NocoDB schreiben"
+    },
+    {
+      "id": "n12",
+      "name": "Optionen in NocoDB vorlegen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2750,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Konfiguration').first().json.nocodb_url + '/api/v2/tables/' + $('Konfiguration').first().json.nocodb_tabelle_angebote + '/records' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "nocoDbApiToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Treffer kombinieren').first().json.nocodb_zeilen) }}",
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-4: Optionen in NocoDB zur Freigabe praesentieren (Markierung ausserhalb_budget)"
+    },
+    {
+      "id": "n13",
+      "name": "Protokolldaten Recherche",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const k=$('Treffer kombinieren').first().json;\nlet nocodb='nicht_noetig';\nif(k.anzahl){try{const n=$('Optionen in NocoDB vorlegen').first().json;nocodb=n&&n.error?'fehler':'geschrieben';}catch(x){nocodb='fehler';}}\nreturn [{json:{zeitstempel:new Date().toISOString(),aktion:'recherche_kombination',status:k.status,message:k.message+(nocodb==='fehler'?' Achtung: Eintrag in NocoDB fehlgeschlagen.':''),extrahierte_daten:JSON.stringify(k.eingang),korrigierte_daten:null,angebotsnummer:null,vorgang_id:k.vorgang_id,optionen:JSON.stringify(k.optionen),anzahl_optionen:k.anzahl,ausserhalb_budget:k.status==='ausserhalb_budget',treffer:JSON.stringify(k.treffer),freigabe_status:k.anzahl?'zur_freigabe':null,nocodb_status:nocodb}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-6, st-634f-e760-7156-a256d03c3310-3: Rechercheergebnis und Vorschlaege fuer Protokoll"
+    },
+    {
+      "id": "n14",
+      "name": "Protokolldaten Eingabefehler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        450
+      ],
+      "parameters": {
+        "jsCode": "const p=$('Eingabe pruefen').first().json;\nreturn [{json:{zeitstempel:new Date().toISOString(),aktion:'eingabepruefung',status:'eingabefehler',message:'Erfassungsbogen unvollstaendig oder fehlerhaft: '+p.fehler.join('; '),extrahierte_daten:JSON.stringify(p.eingang),korrigierte_daten:null,angebotsnummer:null,vorgang_id:p.vorgang_id,optionen:null,anzahl_optionen:0,ausserhalb_budget:false,treffer:null,freigabe_status:null,nocodb_status:'nicht_noetig'}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1, st-634f-e760-7156-a256d03c3310-6: Eingabefehler protokollieren"
+    },
+    {
+      "id": "n15",
+      "name": "Vorgangsprotokoll schreiben",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3250,
+        300
+      ],
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "name",
+          "value": "vorgangsprotokoll"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-6: Schritt mit Zeitstempel in PostgreSQL speichern"
+    },
+    {
+      "id": "n16",
+      "name": "Ausgabe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{status:$json.status,message:$json.message}}];"
+      },
+      "notes": "st-634f-e760-7156-a256d03c3310-1: Rueckgabe status und message"
+    }
+  ],
+  "connections": {
+    "Erfassungsbogen": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Eingabe pruefen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe pruefen": {
+      "main": [
+        [
+          {
+            "node": "Eingabe gueltig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingabe gueltig?": {
+      "main": [
+        [
+          {
+            "node": "Fluege Hinreise suchen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Protokolldaten Eingabefehler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fluege Hinreise suchen": {
+      "main": [
+        [
+          {
+            "node": "Fluege Rueckreise suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fluege Rueckreise suchen": {
+      "main": [
+        [
+          {
+            "node": "Hotels suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hotels suchen": {
+      "main": [
+        [
+          {
+            "node": "Mietwagen suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mietwagen suchen": {
+      "main": [
+        [
+          {
+            "node": "Treffer kombinieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Treffer kombinieren": {
+      "main": [
+        [
+          {
+            "node": "Sachbearbeitung informieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sachbearbeitung informieren": {
+      "main": [
+        [
+          {
+            "node": "Optionen vorhanden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Optionen vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Optionen in NocoDB vorlegen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Protokolldaten Recherche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Optionen in NocoDB vorlegen": {
+      "main": [
+        [
+          {
+            "node": "Protokolldaten Recherche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokolldaten Recherche": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protokolldaten Eingabefehler": {
+      "main": [
+        [
+          {
+            "node": "Vorgangsprotokoll schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorgangsprotokoll schreiben": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

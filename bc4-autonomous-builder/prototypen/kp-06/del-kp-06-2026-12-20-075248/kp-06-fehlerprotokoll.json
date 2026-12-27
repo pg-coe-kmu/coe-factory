@@ -11,7 +11,7 @@
         -40
       ],
       "parameters": {
-        "content": "## kp-06 · Fehlerprotokoll\nBC4 v4.9.4 · 2026-12-21 · Lieferung `del-kp-06-2026-12-20-075248`\n\n**Aufgabe:** schreibt jeden Fehler der Workflows dieses Projekts in die Data Table `bc4_fehlerprotokoll` (Workflow, Baustein, Meldung, Link zur Ausführung). Keine Nutzdaten.\n**Auslöser:** Error Trigger (n8n startet ihn, wenn ein Workflow mit dieser Einstellung fehlschlägt)\n\n**Einrichten:**\n- Data Table `bc4_fehlerprotokoll` anlegen, Spalten: zeit, projekt, workflow, workflow_id, ausfuehrung_id, ausfuehrung_url, baustein, fehler, modus (alle Text)\n- Speichern (veröffentlichen nur, wenn n8n es verlangt)\n- In jedem Workflow von kp-06: Settings → Error Workflow „kp-06 · Fehlerprotokoll“",
+        "content": "## kp-06 · Fehlerprotokoll\nBC4 v4.9.4 · 2026-12-27 · Lieferung `del-kp-06-2026-12-20-075248`\n\n**Aufgabe:** schreibt jeden Fehler der Workflows dieses Projekts in die Data Table `bc4_fehlerprotokoll` (Workflow, Baustein, Meldung, Link zur Ausführung). Keine Nutzdaten.\n**Auslöser:** Error Trigger (n8n startet ihn, wenn ein Workflow mit dieser Einstellung fehlschlägt)\n\n**Einrichten:**\n- Data Table `bc4_fehlerprotokoll` anlegen, Spalten: zeit, projekt, workflow, workflow_id, ausfuehrung_id, ausfuehrung_url, baustein, fehler, modus (alle Text)\n- Speichern (veröffentlichen nur, wenn n8n es verlangt)\n- In jedem Workflow von kp-06: Settings → Error Workflow „kp-06 · Fehlerprotokoll“",
         "height": 320,
         "width": 560,
         "color": 6

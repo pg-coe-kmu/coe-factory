@@ -1,61 +1,49 @@
 # Einrichtung: kp-06
 
-Erzeugt vom Generator v4.9.4 am 2026-12-21. Nur Schritte, die kein Workflow selbst kann. Jeder Workflow trägt oben links eine Notiz mit denselben Angaben.
+Erzeugt vom Generator v4.9.4 am 2026-12-27. Nur Schritte, die kein Workflow selbst kann. Jeder Workflow trägt oben links eine Notiz mit denselben Angaben.
 
-1. Alle Workflow-Dateien in n8n importieren (Workflows → Import from File). Die Nummer im Namen („kp-06 · 1/5 …“) zeigt die Reihenfolge.
-2. Fehler-Workflow einrichten: In n8n unter Data Tables die Tabelle `bc4_fehlerprotokoll` anlegen (einmal für alle Projekte; Spalten `zeit`, `projekt`, `workflow`, `workflow_id`, `ausfuehrung_id`, `ausfuehrung_url`, `baustein`, `fehler`, `modus`, alle Text). Dann „kp-06 · Fehlerprotokoll“ importieren und speichern (veröffentlichen nur, wenn n8n es verlangt). In jedem Workflow unten unter Settings → Error Workflow „kp-06 · Fehlerprotokoll“ wählen.
-3. Zuerst die aufgerufenen Workflows speichern und veröffentlichen, dann in den aufrufenden Workflows die Aufruf-Bausteine auf sie stellen (siehe je Workflow).
+1. Alle Workflow-Dateien in n8n importieren (Workflows → Import from File). Die Nummer im Namen („kp-06 · 1/4 …“) zeigt die Reihenfolge.
+2. Postgres-Zugang anlegen, dann den Workflow „kp-06 · 0/4 Einrichtung“ einmal ausführen.
+3. Fehler-Workflow einrichten: In n8n unter Data Tables die Tabelle `bc4_fehlerprotokoll` anlegen (einmal für alle Projekte; Spalten `zeit`, `projekt`, `workflow`, `workflow_id`, `ausfuehrung_id`, `ausfuehrung_url`, `baustein`, `fehler`, `modus`, alle Text). Dann „kp-06 · Fehlerprotokoll“ importieren und speichern (veröffentlichen nur, wenn n8n es verlangt). In jedem Workflow unten unter Settings → Error Workflow „kp-06 · Fehlerprotokoll“ wählen.
+4. Zuerst die aufgerufenen Workflows speichern und veröffentlichen, dann in den aufrufenden Workflows die Aufruf-Bausteine auf sie stellen (siehe je Workflow).
 
-## kp-06 · 1/5 E-Mail Extraktion
+## kp-06 · 1/4 E-Mail Überwachung und Extraktion
 
-1. Zugang für **emailReadImap** anlegen und in diesen Bausteinen auswählen: E-Mail-Eingang.
-2. Im Baustein „Aufruf daten-extraktion“ bei Workflow „From list“ wählen und „kp-06 · 2/5 Datenextraktion“ auswählen.
+1. Zugang für **emailReadImap** anlegen und in diesen Bausteinen auswählen: E-Mail Eingang.
+2. Im Baustein „Aufruf extraktion“ bei Workflow „From list“ wählen und „kp-06 · 2/4 Datenextraktion und Erfassungsbogen“ auswählen.
 3. Settings → Error Workflow: „kp-06 · Fehlerprotokoll“ wählen.
 4. Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht.
 
-## kp-06 · 2/5 Datenextraktion (ENTWURF, Prüfung nicht bestanden)
+## kp-06 · 2/4 Datenextraktion und Erfassungsbogen
 
-1. Zugang für **emailSend** anlegen und in diesen Bausteinen auswählen: Sachbearbeitung benachrichtigen.
-2. Im Baustein „Aufruf erfassungsbogen-vorbereitung“ bei Workflow „From list“ wählen und „kp-06 · 3/5 Erfassungsbogen Vorbereitung“ auswählen.
-3. EINTRAGEN_OLLAMA_URL (z. B. http://ollama:11434) und EINTRAGEN_OLLAMA_MODELL (z. B. mistral) setzen. (Baustein: Konfiguration)
-4. EINTRAGEN_ABSENDER und EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG setzen und SMTP-Zugang waehlen. (Baustein: Sachbearbeitung benachrichtigen)
+1. Zugang für **emailSend** anlegen und in diesen Bausteinen auswählen: Sonderfall melden, Rueckfrage zur Freigabe senden, Bogen zur Pruefung melden.
+2. Zugang für **lmChatOllama** anlegen und in diesen Bausteinen auswählen: Ollama Modell.
+3. Zugang für **HTTP (nocoDbApiToken)** anlegen und in diesen Bausteinen auswählen: Erfassungsbogen anlegen.
+4. Zugang für **postgres** anlegen und in diesen Bausteinen auswählen: Vorgangsprotokoll schreiben.
+5. NocoDB-Basisadresse und Tabellen-ID des Erfassungsbogens in EINTRAGEN_NOCODB_URL und EINTRAGEN_NOCODB_TABELLE_ID eintragen. (Baustein: Konfiguration)
+6. Absender- und Sachbearbeitungsadresse in EINTRAGEN_ABSENDER und EINTRAGEN_SACHBEARBEITUNG_EMAIL eintragen. (Baustein: Konfiguration)
+7. In NocoDB die Spalten kontakt_email und kontakt_telefon anlegen und status mit den Optionen zur_pruefung, rueckfrage_zur_freigabe, freigegeben, korrigiert, sonderfall versehen. (Baustein: Erfassungsbogen anlegen)
+8. Settings → Error Workflow: „kp-06 · Fehlerprotokoll“ wählen.
+9. Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 1/4 E-Mail Überwachung und Extraktion“ gestartet.
+
+## kp-06 · 3/4 Integrationsschicht für Aktionen
+
+1. Zugang für **postgres** anlegen und in diesen Bausteinen auswählen: Protokoll schreiben.
+2. Zugang für **emailSend** anlegen und in diesen Bausteinen auswählen: E-Mail Eskalation, E-Mail Kunde.
+3. EINTRAGEN_ABSENDER und EINTRAGEN_SACHBEARBEITUNG_EMAIL in Konfiguration setzen. (Baustein: Konfiguration)
+4. Formular-URL nur der Sachbearbeitung zugänglich machen (Zugriffsschutz). (Baustein: Formular)
 5. Settings → Error Workflow: „kp-06 · Fehlerprotokoll“ wählen.
-6. Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 1/5 E-Mail Extraktion“ gestartet.
+6. Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht.
 
-## kp-06 · 3/5 Erfassungsbogen Vorbereitung
+## kp-06 · 4/4 Portalabfragen und Trefferkombination
 
-1. Zugang für **HTTP (nocoDbApiToken)** anlegen und in diesen Bausteinen auswählen: Erfassungsbogen speichern.
-2. Zugang für **postgres** anlegen und in diesen Bausteinen auswählen: Protokoll schreiben, Protokoll Fehler.
-3. Zugang für **emailSend** anlegen und in diesen Bausteinen auswählen: Sachbearbeitung Pruefung melden, Rueckfrage zur Freigabe melden.
-4. Im Baustein „Konfiguration“ eintragen: `EINTRAGEN_NOCODB_URL`, `EINTRAGEN_NOCODB_TABELLE_ERFASSUNGSBOGEN`, `EINTRAGEN_ABSENDER`, `EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG`.
-5. NocoDB-URL, Tabellen-ID des Erfassungsbogens, Absender und Empfaenger der Sachbearbeitung eintragen. (Baustein: Konfiguration)
-6. NocoDB-Tabelle mit Spalten Vorgangs_ID, Reisedaten, Reiseziele, Personenzahl, Budget, Extrahierte_Urwerte, Fehlende_Felder, Bogen_Status, Entscheidung (Auswahl offen/freigeben/korrigieren/sonderfall), Rueckfrage_Entwurf, Rueckfrage_Freigegeben, KI_erzeugt anlegen. (Baustein: Erfassungsbogen speichern)
-7. Settings → Error Workflow: „kp-06 · Fehlerprotokoll“ wählen.
-8. Speichern und veröffentlichen (Publish). Lauscht nicht selbst, wird von „kp-06 · 2/5 Datenextraktion“ gestartet.
-
-## kp-06 · 4/5 Integrationsschicht
-
-1. Zugang für **HTTP (httpHeaderAuth)** anlegen und in diesen Bausteinen auswählen: Vorgang puffern, Portalaktion ausfuehren, Status eintragen, Fehler protokollieren.
-2. Zugang für **emailSend** anlegen und in diesen Bausteinen auswählen: Kundenmail senden, Eskalation senden.
-3. EINTRAGEN_NOCODB_URL und EINTRAGEN_NOCODB_TABELLE_VORGANGSLISTE setzen und Spalten zeitstempel, vorgangs_id, status, aktionsdetails, aktionstyp, angebotsnummer, benutzer_id, reservierungsnummer, buchungsstatus, zahlungsstatus, gueltig, stornierbar, bezahlt, stornierergebnis, gueltig_bis, zahlungsfrist, fehlermeldung, eskalation, kunden_email_bereitgestellt in NocoDB anlegen. (Baustein: Konfiguration)
-4. EINTRAGEN_PORTAL_URL (https) setzen und Header-Auth-Zugang fuer das Anbieterportal auswaehlen. (Baustein: Portalaktion ausfuehren)
-5. EINTRAGEN_ABSENDER und EINTRAGEN_SACHBEARBEITUNG_EMAIL setzen und SMTP-Zugang auswaehlen. (Baustein: Kundenmail senden)
+1. Zugang für **emailSend** anlegen und in diesen Bausteinen auswählen: Sachbearbeitung informieren.
+2. Zugang für **HTTP (nocoDbApiToken)** anlegen und in diesen Bausteinen auswählen: Optionen in NocoDB vorlegen.
+3. Zugang für **postgres** anlegen und in diesen Bausteinen auswählen: Vorgangsprotokoll schreiben.
+4. NocoDB-Basisadresse und Tabellen-ID der Angebotsliste eintragen (EINTRAGEN_NOCODB_URL, EINTRAGEN_NOCODB_TABELLE_ANGEBOTE). (Baustein: Konfiguration)
+5. Absender und E-Mail-Adresse der Sachbearbeitung eintragen (EINTRAGEN_ABSENDER, EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG). (Baustein: Konfiguration)
 6. Settings → Error Workflow: „kp-06 · Fehlerprotokoll“ wählen.
 7. Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht.
-
-## kp-06 · 5/5 Portalabfrage
-
-1. Zugang für **HTTP (httpHeaderAuth)** anlegen und in diesen Bausteinen auswählen: Portal Flug, Portal Hotel, Portal Mietwagen, Angebotsliste NocoDB schreiben.
-2. Zugang für **postgres** anlegen und in diesen Bausteinen auswählen: Vorgangsprotokoll schreiben.
-3. Zugang für **emailSend** anlegen und in diesen Bausteinen auswählen: Sachbearbeitung benachrichtigen.
-4. Im Baustein „Konfiguration“ eintragen: `EINTRAGEN_PORTAL_HOTEL_URL`, `EINTRAGEN_PORTAL_MIETWAGEN_URL`.
-5. Portal-URLs EINTRAGEN_PORTAL_FLUG_URL, _HOTEL_URL, _MIETWAGEN_URL setzen und Header-Zugang waehlen. (Baustein: Konfiguration)
-6. EINTRAGEN_NOCODB_URL und EINTRAGEN_NOCODB_TABELLE_ANGEBOTSLISTE setzen, Header-Zugang xc-token anlegen. (Baustein: Angebotsliste NocoDB schreiben)
-7. In NocoDB-Angebotsliste zusaetzliche Spalten erfassungsbogen_id, gesamtpreis, ausserhalb_budget anlegen. (Baustein: Angebotsliste NocoDB schreiben)
-8. EINTRAGEN_ABSENDER und EINTRAGEN_EMPFAENGER_SACHBEARBEITUNG setzen und SMTP-Zugang waehlen. (Baustein: Sachbearbeitung benachrichtigen)
-9. Rechtliche Zulaessigkeit fuer Web-Scraping-Portale dokumentieren, bevor sie angebunden werden.
-10. Settings → Error Workflow: „kp-06 · Fehlerprotokoll“ wählen.
-11. Veröffentlichen (Publish, oben rechts), damit der Auslöser lauscht.
 
 ## Pflichten der Organisation
 
